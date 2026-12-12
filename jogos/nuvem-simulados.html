@@ -1,0 +1,2908 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuvem Simulados · CLF-C02</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#f2f0ea; --panel:#fffef9; --panel2:#eef3ee; --ink:#22313a; --muted:#6d7d85; --line:#d9e2e0;
+    --teal:#4fb3a3; --blue:#5b8fd6; --amber:#e8b04b; --violet:#9b8cd6; --green:#3fa97a; --red:#d9667f;
+  }
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    background:
+      radial-gradient(900px 520px at 8% -6%, #e3f1ec 0, transparent 52%),
+      radial-gradient(820px 500px at 98% 2%, #efe9f8 0, transparent 48%),
+      var(--bg);
+  }
+  [hidden]{display:none !important}
+  button{font-family:inherit}
+  h1,h2,h3,p{margin:0}
+  :focus-visible{outline:3px solid #1f6feb; outline-offset:2px}
+  main:focus, main:focus-visible{outline:none}
+  .skip{position:fixed; left:12px; top:-64px; z-index:500; background:var(--amber); color:var(--ink); padding:9px 16px; border-radius:8px; font-weight:900; text-decoration:none; transition:top .15s}
+  .skip:focus{top:12px}
+
+  /* ---------- barra fixa ---------- */
+  .top{
+    position:sticky; top:0; z-index:60; display:flex; align-items:center; gap:10px;
+    padding:10px 16px; background:rgba(255,254,249,.94); border-bottom:1px solid var(--line);
+    backdrop-filter:blur(6px);
+  }
+  .brand{font-weight:900; font-size:17px; display:flex; align-items:center; gap:8px}
+  .badge{font-size:10px; letter-spacing:.1em; background:var(--amber); color:#3b2a05; border-radius:99px; padding:3px 8px; font-weight:900}
+  .hudBtns{margin-left:auto; display:flex; gap:6px}
+  .iconbtn{
+    width:34px; height:34px; border-radius:10px; border:1px solid var(--line); background:var(--panel);
+    color:var(--ink); font-size:15px; cursor:pointer; display:grid; place-items:center;
+  }
+  .iconbtn:hover{border-color:var(--teal)}
+
+  main{padding:14px 16px 26px; max-width:1080px; margin:0 auto}
+  .view{display:none}
+  .view.on{display:block}
+
+  /* ---------- catálogo ---------- */
+  .hero{margin:6px 0 18px}
+  .hero h1{font-size:26px; letter-spacing:.2px}
+  .hero p{margin-top:6px; color:var(--muted); font-size:14px; line-height:1.5; max-width:70ch}
+  .groupTit{display:flex; align-items:center; gap:8px; margin:22px 0 10px; font-size:12px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+  .groupTit small{font-size:9.5px; letter-spacing:0; background:var(--panel2); border:1px solid var(--line); border-radius:99px; padding:1px 7px}
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px}
+  .cardSim{
+    position:relative; display:flex; flex-direction:column; gap:7px; padding:14px 15px 15px;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; cursor:pointer;
+    text-align:left; width:100%; transition:transform .12s, border-color .12s, box-shadow .12s;
+  }
+  .cardSim:hover{transform:translateY(-2px); border-color:var(--teal); box-shadow:0 10px 22px rgba(34,49,58,.09)}
+  .cardSim .num{font-size:10.5px; font-weight:900; letter-spacing:.1em; color:var(--muted); text-transform:uppercase}
+  .cardSim h3{font-size:15.5px; line-height:1.25}
+  .cardSim p{font-size:12px; color:var(--muted); line-height:1.45; flex:1}
+  .cardSim .meta{display:flex; gap:5px; flex-wrap:wrap; margin-top:2px}
+  .cardSim .meta span{font-size:10px; background:var(--panel2); border:1px solid var(--line); border-radius:99px; padding:2px 7px; color:var(--muted)}
+  .cardSim .best{position:absolute; top:11px; right:12px; font-size:10px; font-weight:900; background:#e4f6ee; color:#1c6b4c; border:1px solid #b6e3d0; border-radius:99px; padding:2px 7px}
+  .cardSim .best.low{background:#fdeaea; color:#8d2f3f; border-color:#f2c6cd}
+  .cardSim .kind{position:absolute; top:11px; right:12px; font-size:10px; font-weight:900; background:var(--panel2); border:1px solid var(--line); border-radius:99px; padding:2px 7px; color:var(--muted)}
+  .aviso{margin-top:16px; font-size:11.5px; color:var(--muted); line-height:1.5; background:var(--panel2); border:1px dashed var(--line); border-radius:10px; padding:10px 12px}
+
+  /* ---------- prova ---------- */
+  .examBar{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:8px}
+  .examBar .exInfo{min-width:0}
+  .examBar .exInfo b{display:block; font-size:15px}
+  .examBar .exInfo span{font-size:11.5px; color:var(--muted)}
+  .examStats{margin-left:auto; display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+  .stat{display:flex; align-items:baseline; gap:5px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:4px 10px; font-size:12px; color:var(--muted)}
+  .stat b{font-size:13.5px; color:var(--ink); font-variant-numeric:tabular-nums}
+  .stat.urgente{border-color:var(--red); background:#fdeff1}
+  .stat.urgente b{color:#b3273f}
+  .progress{height:6px; background:#e6e2d9; border-radius:99px; overflow:hidden; margin:0 0 14px}
+  .progress i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--teal),var(--violet)); transition:width .25s}
+
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px 20px 18px; box-shadow:0 10px 26px rgba(70,90,80,.07)}
+  .qTop{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px}
+  .domTag{font-size:10px; font-weight:900; letter-spacing:.05em; text-transform:uppercase; border-radius:99px; padding:4px 10px; background:var(--panel2); border:1px solid var(--line); color:var(--muted)}
+  .domTag.d1{background:#e7f4ef; color:#1d6b55; border-color:#bfe2d5}
+  .domTag.d2{background:#fdecef; color:#8d2f3f; border-color:#f2c6cd}
+  .domTag.d3{background:#e9eefb; color:#2f4a86; border-color:#c6d3ef}
+  .domTag.d4{background:#fdf3e0; color:#7a5a12; border-color:#efdcb4}
+  .qNum{margin-left:auto; font-size:10.5px; font-weight:800; color:var(--muted)}
+  .qText{font-size:16.5px; line-height:1.45; font-weight:600; margin-bottom:14px}
+  .opts{display:flex; flex-direction:column; gap:8px}
+  .opt{
+    display:flex; align-items:flex-start; gap:10px; text-align:left; cursor:pointer; width:100%;
+    background:var(--panel); border:1px solid var(--line); border-radius:11px; padding:11px 12px;
+    font-size:13.5px; line-height:1.4; color:var(--ink); transition:.12s;
+  }
+  .opt:hover:not(:disabled){border-color:var(--teal); background:#f5fbf9}
+  .opt .letter{
+    flex:none; width:22px; height:22px; border-radius:7px; background:var(--panel2); border:1px solid var(--line);
+    font-size:11px; font-weight:900; display:grid; place-items:center; color:var(--muted);
+  }
+  .opt[aria-pressed="true"]{border-color:var(--teal); background:#e9f7f3}
+  .opt[aria-pressed="true"] .letter{background:var(--teal); color:#fff; border-color:var(--teal)}
+  .opt.correct{border-color:var(--green); background:#e9f7ef}
+  .opt.correct .letter{background:var(--green); color:#fff; border-color:var(--green)}
+  .opt.wrong{border-color:var(--red); background:#fdeff1}
+  .opt.wrong .letter{background:var(--red); color:#fff; border-color:var(--red)}
+  .opt:disabled{cursor:default}
+  .optWhy{font-size:11.5px; color:var(--muted); margin:5px 0 0 32px; line-height:1.45}
+  .optWhy b{color:var(--ink)}
+
+  .foot{display:flex; gap:8px; flex-wrap:wrap; margin-top:16px}
+  .btn{
+    border:1px solid var(--line); background:var(--panel); color:var(--ink); border-radius:10px;
+    padding:9px 15px; font-weight:800; font-size:12.5px; cursor:pointer;
+  }
+  .btn:hover:not(:disabled){border-color:var(--teal)}
+  .btn:disabled{opacity:.45; cursor:not-allowed}
+  .btn.primary{background:var(--teal); border-color:var(--teal); color:#fff}
+  .btn.primary:hover:not(:disabled){background:#3f9c8d; border-color:#3f9c8d}
+  .btn.ghost{background:transparent}
+  .btn.danger{border-color:#efc3cb; color:#a52c41; background:#fdf3f5}
+  .spacer{flex:1}
+  .msg{font-size:12px; color:var(--muted); margin-top:12px; line-height:1.5; min-height:18px}
+  .msg.ok{color:#1c6b4c; font-weight:700}
+  .msg.bad{color:#a52c41; font-weight:700}
+
+  /* mapa de questões */
+  .mapa{margin-top:14px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px}
+  .mapa h2{font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:10px}
+  .mapaGrid{display:flex; flex-wrap:wrap; gap:6px}
+  .mapaGrid button{
+    width:34px; height:30px; border-radius:8px; border:1px solid var(--line); background:var(--panel2);
+    font-size:11.5px; font-weight:800; color:var(--muted); cursor:pointer; font-variant-numeric:tabular-nums;
+  }
+  .mapaGrid button:hover{border-color:var(--teal)}
+  .mapaGrid button.resp{background:#e4f6ee; border-color:#b6e3d0; color:#1c6b4c}
+  .mapaGrid button.atual{background:var(--teal); border-color:var(--teal); color:#fff}
+
+  /* ---------- resultado ---------- */
+  .resCard{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px 22px 20px; box-shadow:0 12px 30px rgba(70,90,80,.08)}
+  .resTop{display:flex; align-items:center; gap:18px; flex-wrap:wrap}
+  .resScore{
+    font-size:44px; font-weight:900; line-height:1; padding:14px 20px; border-radius:16px;
+    background:var(--panel2); border:1px solid var(--line); font-variant-numeric:tabular-nums;
+  }
+  .resScore.aprovado{background:#e4f6ee; border-color:#b6e3d0; color:#1c6b4c}
+  .resScore.reprovado{background:#fdeaea; border-color:#f2c6cd; color:#a52c41}
+  .resTop h1{font-size:21px}
+  .resTop p{font-size:12.5px; color:var(--muted); margin-top:4px}
+  .pill{display:inline-flex; align-items:center; gap:6px; margin-top:8px; font-size:11.5px; font-weight:900; letter-spacing:.04em; border-radius:99px; padding:5px 12px}
+  .pill.ok{background:#e4f6ee; color:#1c6b4c; border:1px solid #b6e3d0}
+  .pill.bad{background:#fdeaea; color:#a52c41; border:1px solid #f2c6cd}
+  .resStats{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; margin:18px 0 6px}
+  .resStats div{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:9px 11px}
+  .resStats span{display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted)}
+  .resStats b{font-size:17px; font-variant-numeric:tabular-nums}
+  .motiva{display:flex; align-items:flex-start; gap:12px; margin:16px 0 2px; background:#fdf6e7; border:1px solid #ecd9ac; border-radius:14px; padding:14px 16px; break-inside:avoid}
+  .motiva .mIco{flex:none; width:38px; height:38px; border-radius:12px; display:grid; place-items:center; background:#fbe8bd; font-size:20px}
+  .motiva h2{font-size:15px; color:#5a3f06; margin-bottom:3px}
+  .motiva p{font-size:12.5px; line-height:1.55; color:#6b5218}
+  .motiva p + p{margin-top:5px}
+  .motiva .mDica b{color:#4a3508}
+  h2.sec{font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:22px 0 10px}
+  .domRow{display:grid; grid-template-columns:1fr 150px 62px; gap:10px; align-items:center; padding:6px 0; border-bottom:1px solid #eceee9; font-size:12.5px}
+  .domRow span.pct{text-align:right; font-weight:800; font-variant-numeric:tabular-nums}
+  .bar{height:8px; background:#e6e2d9; border-radius:99px; overflow:hidden}
+  .bar i{display:block; height:100%; background:linear-gradient(90deg,var(--teal),var(--violet))}
+  .revItem{border:1px solid var(--line); border-radius:11px; padding:11px 13px; margin-bottom:8px; background:var(--panel)}
+  .revHead{display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap}
+  .revHead .n{font-size:11px; font-weight:900; color:var(--muted)}
+  .st{font-size:10px; font-weight:900; letter-spacing:.05em; border-radius:99px; padding:2px 8px; text-transform:uppercase}
+  .st.ok{background:#e4f6ee; color:#1c6b4c; border:1px solid #b6e3d0}
+  .st.bad{background:#fdeaea; color:#a52c41; border:1px solid #f2c6cd}
+  .st.skip{background:#f1f1ec; color:#6d7d85; border:1px solid var(--line)}
+  .revQ{font-size:12.5px; font-weight:700; line-height:1.4; margin-bottom:6px}
+  .revLine{font-size:11.5px; line-height:1.5; color:var(--muted)}
+  .revLine b{color:var(--ink)}
+  .revExp{font-size:11.5px; line-height:1.55; margin-top:6px; background:var(--panel2); border-radius:8px; padding:8px 10px}
+  .revExp b{color:var(--ink)}
+  .actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:20px}
+
+  /* ---------- overlay / folha ---------- */
+  .overlay{position:fixed; inset:0; z-index:200; display:grid; place-items:center; padding:14px; background:rgba(20,32,38,.55)}
+  .sheet{
+    width:100%; max-width:560px; max-height:92vh; overflow:auto; background:var(--panel);
+    border:1px solid var(--line); border-radius:18px; padding:20px 22px; box-shadow:0 24px 70px rgba(0,0,0,.35);
+  }
+  .sheetTop{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px}
+  .sheetTop h1{font-size:19px}
+  .sheet p.lead{font-size:12.5px; color:var(--muted); line-height:1.5}
+  .iniGrid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:14px 0}
+  .iniGrid div{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:8px 10px}
+  .iniGrid span{display:block; font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted)}
+  .iniGrid b{font-size:15px}
+  .field{display:block; font-size:11.5px; font-weight:800; color:var(--muted); margin:10px 0 4px}
+  .field input{
+    width:100%; margin-top:5px; padding:9px 11px; border-radius:9px; border:1px solid var(--line);
+    background:#fff; color:var(--ink); font-size:13.5px; font-family:inherit;
+  }
+  fieldset{border:1px solid var(--line); border-radius:11px; padding:6px 12px 10px; margin:12px 0 0}
+  legend{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); padding:0 6px}
+  fieldset label{display:flex; align-items:center; gap:9px; font-size:12.5px; padding:6px 0; cursor:pointer}
+  fieldset input{accent-color:var(--teal); width:17px; height:17px}
+  .sheetActions{display:flex; gap:8px; flex-wrap:wrap; margin-top:16px}
+
+  /* ---------- acessibilidade ---------- */
+  .a11yPanel{position:fixed; inset:0; z-index:400; display:none; place-items:center; padding:16px; background:rgba(0,0,0,.6)}
+  .a11yPanel.open{display:grid}
+  .a11yBox{width:100%; max-width:390px; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:16px; padding:20px 22px}
+  .a11yBox h2{margin:0 0 10px; font-size:18px}
+  .a11yBox label{display:flex; align-items:center; gap:10px; padding:9px 2px; font-size:14px; cursor:pointer; border-bottom:1px solid rgba(0,0,0,.06)}
+  .a11yBox label:last-of-type{border-bottom:0}
+  .a11yBox input{width:19px; height:19px; accent-color:var(--teal); flex:none}
+  .a11yNote{font-size:11px; color:var(--muted); margin:6px 0 0}
+  .a11yBox .btn{width:100%; margin-top:12px}
+  .a11y-contrast{--bg:#000; --panel:#000; --panel2:#141414; --ink:#fff; --muted:#e6e6e6; --line:#8a8a8a; background:#000}
+  .a11y-contrast .card,.a11y-contrast .resCard,.a11y-contrast .sheet,.a11y-contrast .top{background:#000; color:#fff}
+  .a11y-contrast .opt.correct{background:#123322; color:#fff}
+  .a11y-contrast .opt.wrong{background:#3a1420; color:#fff}
+  .a11y-contrast .opt[aria-pressed="true"]{background:#241a44; color:#fff}
+  .a11y-contrast .optWhy{color:#ddd}
+  .a11y-contrast .motiva{background:#000; border-color:#fff; color:#fff}
+  .a11y-contrast .motiva h2,.a11y-contrast .motiva p{color:#fff}
+  .a11y-big .qText{font-size:19px} .a11y-big .opt{font-size:15px} .a11y-big .msg{font-size:14px}
+  .a11y-big .revQ{font-size:14px} .a11y-big .revExp,.a11y-big .revLine{font-size:13px}
+  .a11y-nomotion *, .a11y-nomotion *::before, .a11y-nomotion *::after{animation:none !important; transition:none !important}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001s !important; transition-duration:.001s !important}}
+
+  @media (max-width:640px){
+    main{padding:10px 10px 22px}
+    .hero h1{font-size:21px}
+    .card{padding:14px 12px}
+    .qText{font-size:15px}
+    .opt{font-size:12.5px; padding:10px 10px}
+    .cards{grid-template-columns:1fr}
+    .domRow{grid-template-columns:1fr 90px 54px; font-size:11.5px}
+    .resScore{font-size:34px; padding:11px 16px}
+    .top{padding:8px 10px}
+    .brand{font-size:15px}
+  }
+
+  /* ---------- testes unitários ---------- */
+  body.travado{overflow:hidden}
+  .testesOverlay{position:fixed; inset:0; z-index:900; overflow:auto; background:var(--bg); padding:16px 16px 44px}
+  .testesWrap{max-width:1020px; margin:0 auto}
+  .testesTop{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:4px 0 12px}
+  .testesTop h1{font-size:22px; letter-spacing:.2px}
+  .testesTop .badge{font-size:10px}
+  .tResumo{display:flex; align-items:center; gap:16px; flex-wrap:wrap; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px 18px}
+  .tBig{font-size:38px; font-weight:900; line-height:1; font-variant-numeric:tabular-nums; color:#1c6b4c}
+  .tBig.bad{color:#a52c41}
+  .tResumo p{font-size:12.5px; color:var(--muted); line-height:1.5}
+  .tCats{display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 14px}
+  .tCat{font-size:11px; background:var(--panel); border:1px solid var(--line); border-radius:99px; padding:4px 10px; color:var(--muted); display:inline-flex; align-items:center; gap:5px}
+  .tCat b{color:var(--ink)}
+  .tCat.bad{border-color:#f2c6cd; background:#fdeaea; color:#a52c41}
+  .tList{border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel); margin-top:8px}
+  .tGroup{padding:9px 12px; border-bottom:1px solid var(--line)}
+  .tGroup:last-child{border-bottom:0}
+  .tGroup h3{font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:5px}
+  .tGroup h3 span{float:right; letter-spacing:0; color:var(--ink)}
+  .tItem{display:flex; gap:7px; align-items:flex-start; font-size:11.5px; line-height:1.45; padding:2px 0; color:var(--muted)}
+  .tItem .ico{flex:none; width:14px}
+  .tItem.bad{color:#a52c41; font-weight:700}
+  .tFalhas{margin-top:14px; border:1px solid #f2c6cd; background:#fdf3f5; border-radius:12px; padding:12px 14px}
+  .tFalhas h2{font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:#a52c41; margin-bottom:6px}
+  .tOk{margin-top:14px; border:1px solid #b6e3d0; background:#e9f7ef; border-radius:12px; padding:12px 14px; font-size:12.5px; color:#1c6b4c; font-weight:800}
+  details.tDetalhes{margin-top:14px}
+  details.tDetalhes summary{cursor:pointer; font-size:12.5px; font-weight:900; color:var(--ink); padding:8px 0}
+  .tActions{display:flex; gap:8px; flex-wrap:wrap; margin-top:18px}
+  .testLink{margin-top:10px; font-size:11.5px; color:var(--muted); display:flex; flex-direction:column; align-items:flex-start; gap:6px}
+  .testLink a{color:var(--ink); font-weight:800; text-decoration:none; border-bottom:1px dotted var(--muted)}
+
+  /* ---------- impressão / PDF ---------- */
+  @media print{
+    body{background:#fff !important; color:#000 !important; font-size:11pt}
+    .top,.no-print,.skip,.overlay,.testesOverlay,.a11yPanel,#catalogo,#prova{display:none !important}
+    main{padding:0; max-width:none}
+    #resultado{display:block !important}
+    .resCard{border:0; box-shadow:none; padding:0}
+    .revItem{break-inside:avoid; page-break-inside:avoid; border:1px solid #999}
+    .resScore{background:#fff !important; border:2px solid #333 !important; color:#000 !important}
+    .bar{background:#ddd !important} .bar i{background:#333 !important}
+    .revExp{background:#f2f2f2 !important}
+    .printOnly{display:block !important}
+    a{color:#000; text-decoration:none}
+  }
+  .printOnly{display:none}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+
+<header class="top">
+  <div class="brand">📝 Nuvem Simulados <span class="badge">CLF-C02</span></div>
+  <div class="hudBtns">
+    <button class="iconbtn" id="btnA11y" type="button" title="Acessibilidade" aria-haspopup="dialog" aria-expanded="false">♿</button>
+    <button class="iconbtn" id="btnMute" type="button" title="Som ligado" aria-label="Desligar som">🎵</button>
+    <button class="iconbtn" id="btnHub" type="button" title="Voltar ao hub de jogos" aria-label="Voltar ao hub de jogos">🏠</button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- ================= CATÁLOGO ================= -->
+  <section class="view on" id="catalogo">
+    <div class="hero">
+      <h1>Escolha um simulado</h1>
+      <p>
+        <b>10 simulados curtos</b> de 10 questões (até 10 minutos), cada um com um foco diferente,
+        e <b>5 simulados longos</b> de até 65 questões (até 65 minutos), com conteúdo mais avançado.
+        Todos têm cronômetro, nota em porcentagem, aprovação a partir de <b>70%</b> e exportação do resultado.
+      </p>
+    </div>
+
+    <p class="testLink no-print">
+      <button class="btn ghost" id="btnTestes" type="button">🧪 Rodar os testes unitários <span id="btnTestesN"></span></button>
+      <span>Verificação automática do motor e do conteúdo, sem internet.</span>
+    </p>
+
+    <h2 class="groupTit">⚡ Simulados curtos <small>10 questões · até 10 min</small></h2>
+    <div class="cards" id="gridCurtos"></div>
+
+    <h2 class="groupTit">🧠 Simulados longos <small>até 65 questões · até 65 min</small></h2>
+    <div class="cards" id="gridLongos"></div>
+
+    <p class="aviso">
+      <b>Como usar:</b> o cronômetro começa ao clicar em <b>Começar</b> e não pausa. Quando o tempo acaba, a prova é
+      entregue automaticamente com o que você já marcou. No modo <b>prova</b> a correção aparece só no final; no modo
+      <b>estudo</b> você vê ✅/❌ e a explicação a cada questão. Ao terminar, use <b>Baixar .txt</b>, <b>Copiar</b> ou
+      <b>Imprimir/PDF</b> para guardar o comprovante com a sua nota.
+    </p>
+  </section>
+
+  <!-- ================= PROVA ================= -->
+  <section class="view" id="prova">
+    <div class="examBar">
+      <div class="exInfo">
+        <b id="exTitulo"></b>
+        <span id="exFoco"></span>
+      </div>
+      <div class="examStats">
+        <span class="stat">Questão <b id="exNum">1/10</b></span>
+        <span class="stat" id="exTimerBox">⏱ <b id="exTimer">10:00</b></span>
+        <button class="btn ghost" id="btnMapa" type="button" aria-expanded="false">🗺️ Mapa</button>
+        <button class="btn danger" id="btnSair" type="button">Sair</button>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="exProgress"></i></div>
+
+    <div class="card">
+      <div class="qTop">
+        <span class="domTag" id="exDom"></span>
+        <span class="qNum" id="exQnum">Questão 1 de 10</span>
+      </div>
+      <p class="qText" id="exQ"></p>
+      <div class="opts" id="exOpts" role="group" aria-label="Alternativas"></div>
+      <div class="foot">
+        <button class="btn" id="btnAnterior" type="button">◀ Anterior</button>
+        <button class="btn" id="btnProxima" type="button">Próxima ▶</button>
+        <span class="spacer"></span>
+        <button class="btn primary" id="btnFinalizar" type="button">Finalizar prova 🏁</button>
+      </div>
+    </div>
+    <p class="msg" id="exMsg" role="status" aria-live="polite"></p>
+
+    <div class="mapa" id="mapaPanel" hidden>
+      <h2>Mapa das questões</h2>
+      <div class="mapaGrid" id="mapaGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= RESULTADO ================= -->
+  <section class="view" id="resultado">
+    <div class="resCard">
+      <div class="printOnly" style="margin-bottom:12px; font-size:11pt">
+        <b>Escola da Nuvem · Simulado CLF-C02</b>
+      </div>
+      <div class="resTop">
+        <div class="resScore" id="resScore">0%</div>
+        <div>
+          <h1 id="resTitulo" tabindex="-1">Resultado</h1>
+          <p id="resSub"></p>
+          <div id="resStatus"></div>
+        </div>
+      </div>
+
+      <div class="resStats" id="resStats"></div>
+
+      <div class="motiva" id="resMotiva" hidden>
+        <span class="mIco" aria-hidden="true">💪</span>
+        <div>
+          <h2 id="motivaTitulo"></h2>
+          <p id="motivaTexto"></p>
+          <p class="mDica" id="motivaDica"></p>
+        </div>
+      </div>
+
+      <h2 class="sec">Desempenho por domínio</h2>
+      <div id="resDoms"></div>
+
+      <h2 class="sec">Revisão das questões</h2>
+      <div id="resRevisao"></div>
+
+      <div class="actions no-print">
+        <button class="btn primary" id="btnRefazer" type="button">Refazer 🔁</button>
+        <button class="btn" id="btnBaixar" type="button">⬇ Baixar .txt</button>
+        <button class="btn" id="btnCopiar" type="button">📋 Copiar resultado</button>
+        <button class="btn" id="btnImprimir" type="button">🖨️ Imprimir / PDF</button>
+        <button class="btn ghost" id="btnCatalogo" type="button">← Catálogo</button>
+      </div>
+      <p class="msg" id="resMsg" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+
+<!-- ================= FOLHA DE INÍCIO ================= -->
+<div class="overlay" id="inicio" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="iniTitulo">
+    <div class="sheetTop">
+      <span class="badge" id="iniBadge">CURTO</span>
+      <h1 id="iniTitulo">Simulado</h1>
+    </div>
+    <p class="lead" id="iniFoco"></p>
+
+    <div class="iniGrid">
+      <div><span>Questões</span><b id="iniQtd">10</b></div>
+      <div><span>Tempo</span><b id="iniTempo">10 min</b></div>
+      <div><span>Aprovação</span><b>70%</b></div>
+    </div>
+
+    <label class="field" for="iniNome">Seu nome (opcional — sai no comprovante)
+      <input id="iniNome" type="text" maxlength="60" autocomplete="off" placeholder="Ex.: Maria Silva">
+    </label>
+
+    <fieldset>
+      <legend>Correção</legend>
+      <label><input type="radio" name="modo" value="imediato" id="modoImediato"> Na hora (modo estudo) — vê ✅/❌ e explicação a cada questão</label>
+      <label><input type="radio" name="modo" value="final" id="modoFinal"> Só no final (modo prova) — igual ao exame</label>
+    </fieldset>
+
+    <div class="sheetActions">
+      <button class="btn primary" id="btnComecar" type="button">Começar ▶</button>
+      <button class="btn ghost" id="btnCancelar" type="button">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ACESSIBILIDADE ================= -->
+<div class="a11yPanel" id="a11yPanel" role="dialog" aria-modal="true" aria-labelledby="a11yTitle">
+  <div class="a11yBox">
+    <h2 id="a11yTitle">♿ Acessibilidade</h2>
+    <label><input type="checkbox" data-a11y="contrast"> Alto contraste</label>
+    <label><input type="checkbox" data-a11y="big"> Texto maior</label>
+    <label><input type="checkbox" data-a11y="nomotion"> Reduzir animações</label>
+    <p class="a11yNote">As preferências ficam salvas neste navegador.</p>
+    <button class="btn primary" id="a11yClose" type="button">Fechar</button>
+  </div>
+</div>
+
+<!-- ================= TESTES UNITÁRIOS ================= -->
+<div class="testesOverlay" id="testes" role="dialog" aria-modal="true" aria-labelledby="tTitulo" hidden>
+  <div class="testesWrap">
+    <div class="testesTop">
+      <h1 id="tTitulo">🧪 Testes unitários</h1>
+      <span class="badge" id="tTotal">—</span>
+      <span class="spacer"></span>
+      <button class="btn" id="tRodar" type="button">🔁 Rodar de novo</button>
+      <button class="btn ghost" id="tFechar" type="button">Fechar</button>
+    </div>
+
+    <div class="tResumo" id="tResumo"></div>
+    <div class="tCats" id="tCats"></div>
+    <div class="tFalhas" id="tFalhas" hidden></div>
+    <div class="tOk" id="tOk" hidden></div>
+
+    <details class="tDetalhes" id="tDetalhesBox">
+      <summary>Ver todos os testes</summary>
+      <div class="tList" id="tLista"></div>
+    </details>
+
+    <div class="tActions">
+      <button class="btn" id="tCopiar" type="button">📋 Copiar relatório</button>
+      <button class="btn ghost" id="tFechar2" type="button">Voltar ao catálogo</button>
+    </div>
+    <p class="testLink" id="tRodape"></p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const LETRAS = 'ABCD';
+
+const DOMS = {
+  1:{nome:'Cloud Concepts', curto:'Conceitos', peso:24, cls:'d1'},
+  2:{nome:'Security & Compliance', curto:'Segurança', peso:30, cls:'d2'},
+  3:{nome:'Cloud Technology & Services', curto:'Tecnologia', peso:34, cls:'d3'},
+  4:{nome:'Billing, Pricing & Support', curto:'Custos', peso:12, cls:'d4'},
+};
+
+/* ================================================================
+   DADOS — cada questão: d (domínio 1-4), q (enunciado),
+   o (4 alternativas), a (índice da correta), e (explicação de cada)
+   ================================================================ */
+const CURTOS = [];
+const BANCO_LONGO = [];
+
+/* Os 5 longos sorteiam 65 questões do banco avançado, respeitando os pesos oficiais.
+   O sorteio é determinístico (seed fixa): o mesmo simulado traz sempre as mesmas questões. */
+const LONGOS = [
+  {id:'l01', tipo:'longo', titulo:'Longo 01 · Revisão geral', tempo:65, imediato:false, n:65, qtdLabel:'65 questões', seed:202601,
+   foco:'Todos os domínios no peso oficial do exame. Cenários variados para medir o quanto você já domina antes da prova.'},
+  {id:'l02', tipo:'longo', titulo:'Longo 02 · Segurança em profundidade', tempo:65, imediato:false, n:65, qtdLabel:'65 questões', seed:202602, tags:['sec'],
+   foco:'IAM, criptografia, detecção de ameaças, conformidade, auditoria e governança de várias contas.'},
+  {id:'l03', tipo:'longo', titulo:'Longo 03 · Arquitetura e tecnologia', tempo:65, imediato:false, n:65, qtdLabel:'65 questões', seed:202603, tags:['arq'],
+   foco:'Computação, contêineres, armazenamento, bancos de dados, rede, desacoplamento e resiliência.'},
+  {id:'l04', tipo:'longo', titulo:'Longo 04 · Custos, suporte e governança', tempo:65, imediato:false, n:65, qtdLabel:'65 questões', seed:202604, tags:['cost'],
+   foco:'Modelos de preço, ferramentas de custo, planos de suporte, faturamento e AWS Organizations.'},
+  {id:'l05', tipo:'longo', titulo:'Longo 05 · Simulado final', tempo:65, imediato:false, n:65, qtdLabel:'65 questões', seed:202605,
+   foco:'Mistura mais difícil de todos os domínios, no formato da prova oficial: leia com calma e elimine alternativas.'},
+];
+
+/* =================== SIMULADOS CURTOS =================== */
+
+CURTOS.push({
+  id:'c01', tipo:'curto', titulo:'Fundamentos da nuvem', tempo:10, imediato:true, qtdLabel:'10 questões',
+  foco:'Conceitos de nuvem, modelos de implantação, Well-Architected, CAF, elasticidade e alta disponibilidade.',
+  questoes:[
+    {d:1, q:'Uma empresa quer deixar de comprar servidores e passar a pagar apenas pelo consumo. Qual benefício econômico da nuvem descreve essa mudança?',
+     o:['Troca de despesa de capital (CapEx) por despesa operacional (OpEx)','Aumento do custo fixo mensal','Fim da necessidade de monitorar custos','Migração automática para o modelo híbrido'],
+     a:0,
+     e:['Correta: em vez de investir antes, você paga pelo que usar, mês a mês.','O custo fixo cai, não aumenta.','Os custos continuam existindo e precisam de monitoramento.','Modelo de implantação é outra decisão, independente da forma de pagamento.']},
+    {d:1, q:'Uma empresa mantém o ERP no data center próprio e usa a AWS para o site. Qual modelo de implantação é esse?',
+     o:['Nuvem pública','Nuvem privada','Híbrido','Comunidade'],
+     a:2,
+     e:['Nuvem pública usa só a nuvem do provedor.','Nuvem privada é exclusiva de uma organização.','Correta: recursos próprios integrados com a nuvem.','Nuvem de comunidade é compartilhada por organizações com necessidades comuns.']},
+    {d:1, q:'No modelo IaaS (como o Amazon EC2), qual tarefa continua sendo responsabilidade do cliente?',
+     o:['Manter a virtualização e o hardware','Aplicar patches no sistema operacional da instância','Garantir a energia dos data centers','Trocar discos defeituosos'],
+     a:1,
+     e:['Hipervisor e hardware são da AWS.','Correta: no IaaS o cliente administra o SO convidado.','Energia e instalações são da AWS.','Hardware é responsabilidade da AWS.']},
+    {d:1, q:'Qual pilar do AWS Well-Architected trata de recuperação de desastres e de atender à demanda de forma consistente?',
+     o:['Excelência operacional','Segurança','Confiabilidade','Sustentabilidade'],
+     a:2,
+     e:['Excelência operacional cuida de processos e automação.','Segurança protege dados e acessos.','Correta: confiabilidade cobre recuperação, tolerância a falhas e escala.','Sustentabilidade trata do impacto ambiental.']},
+    {d:1, q:'Na AWS Cloud Adoption Framework (CAF), qual perspectiva cuida de cultura, papéis e capacitação das pessoas?',
+     o:['Governança','Pessoas','Plataforma','Operações'],
+     a:1,
+     e:['Governança cuida de riscos, orçamento e portfólio.','Correta: a perspectiva Pessoas trata de cultura, funções e treinamento.','Plataforma trata da arquitetura e dos serviços.','Operações trata da execução do dia a dia.']},
+    {d:1, q:'Qual característica da nuvem permite aumentar e reduzir recursos automaticamente conforme a demanda?',
+     o:['Elasticidade','Multi-AZ','Criptografia em repouso','Alta disponibilidade'],
+     a:0,
+     e:['Correta: elasticidade ajusta a capacidade para cima e para baixo, pagando pelo uso.','Multi-AZ é redundância entre zonas.','Criptografia protege dados armazenados.','Alta disponibilidade reduz tempo fora do ar, sem relação com ajuste automático.']},
+    {d:1, q:'Escalar verticalmente (scale up) significa:',
+     o:['Adicionar mais instâncias ao conjunto','Aumentar o porte da instância, com mais CPU e memória','Distribuir a carga entre regiões','Trocar o banco relacional por NoSQL'],
+     a:1,
+     e:['Adicionar instâncias é scale out (horizontal).','Correta: vertical é aumentar o tamanho de um único recurso.','Distribuir entre regiões é outra estratégia de alcance.','Trocar o banco é mudança de tecnologia, não de escala.']},
+    {d:1, q:'Implantar a aplicação em duas Zonas de Disponibilidade da mesma região protege principalmente contra:',
+     o:['Erro de configuração de IAM','Falha de uma única zona de disponibilidade','Ataques de negação de serviço','Aumento do custo de transferência de dados'],
+     a:1,
+     e:['IAM é permissão, não infraestrutura.','Correta: se uma zona falhar, a outra mantém o serviço.','DDoS é tratado com Shield e WAF.','Custo é consequência, não o objetivo da medida.']},
+    {d:1, q:'Uma região da AWS é composta por:',
+     o:['Uma única zona de disponibilidade','Duas ou mais zonas de disponibilidade isoladas','Apenas edge locations','Um data center compartilhado com outros clientes'],
+     a:1,
+     e:['Uma região sempre tem múltiplas zonas.','Correta: cada região tem 2 ou mais AZs isoladas.','Edge locations fazem parte da entrega de conteúdo, não definem a região.','Regiões não são um único data center compartilhado.']},
+    {d:1, q:'Qual afirmação sobre o modelo de responsabilidade compartilhada é correta?',
+     o:['A AWS responde pela segurança da nuvem e o cliente pela segurança na nuvem','O cliente responde por tudo, inclusive pelo hardware','A AWS responde pelos dados dos clientes','A responsabilidade é idêntica em todos os serviços'],
+     a:0,
+     e:['Correta: AWS cuida da infraestrutura; o cliente, dos dados, acessos e configurações.','Hardware é responsabilidade da AWS.','Os dados são sempre do cliente.','A divisão muda conforme o serviço (IaaS, PaaS, SaaS).']},
+  ]
+});
+
+CURTOS.push({
+  id:'c02', tipo:'curto', titulo:'Segurança e responsabilidade compartilhada', tempo:10, imediato:true, qtdLabel:'10 questões',
+  foco:'IAM, MFA, menor privilégio, proteção contra ameaças, criptografia e relatórios de conformidade.',
+  questoes:[
+    {d:2, q:'Em instâncias EC2, aplicar os patches do sistema operacional é responsabilidade de quem?',
+     o:['Da AWS','Do cliente','Do AWS Support, sem custo','Do provedor do sistema operacional'],
+     a:1,
+     e:['A AWS cuida do hipervisor e do hardware.','Correta: em IaaS o SO convidado é do cliente.','O Support orienta, mas não aplica patches por você.','Quem instala e mantém o SO é o cliente.']},
+    {d:2, q:'Qual é a prática recomendada para a conta root da AWS?',
+     o:['Usá-la no dia a dia para ter mais permissões','Ativar MFA, não criar access keys e usá-la só em tarefas específicas','Compartilhar a senha com a equipe de plantão','Desativar o MFA para facilitar a recuperação'],
+     a:1,
+     e:['A root tem poder total e não deve ser usada rotineiramente.','Correta: MFA ativo, sem access keys e uso excepcional.','Compartilhar credenciais elimina a auditoria individual.','MFA é justamente a proteção que deve ficar ligada.']},
+    {d:2, q:'Como conceder a um analista acesso de leitura a apenas um bucket S3 específico?',
+     o:['Anexar uma política IAM com a ação s3:GetObject limitada ao ARN do bucket','Adicionar o analista ao grupo de administradores','Usar as credenciais da conta root','Criar uma regra de Security Group liberando a porta 443'],
+     a:0,
+     e:['Correta: política específica segue o menor privilégio.','Administrador dá acesso total, acima do necessário.','Root nunca deve ser usada para acesso de trabalho.','Security Group controla rede, não permissão de API do S3.']},
+    {d:2, q:'Qual serviço protege aplicações contra ataques de negação de serviço (DDoS)?',
+     o:['AWS WAF','AWS Shield','Amazon Inspector','AWS Config'],
+     a:1,
+     e:['WAF filtra requisições web maliciosas, mas não é a proteção DDoS dedicada.','Correta: Shield Standard é automático e o Advanced amplia a proteção.','Inspector avalia vulnerabilidades.','Config avalia conformidade de configurações.']},
+    {d:2, q:'Qual serviço detecta atividade suspeita e ameaças usando inteligência da AWS, sem instalar agentes?',
+     o:['Amazon GuardDuty','AWS CloudTrail','Amazon Macie','AWS Artifact'],
+     a:0,
+     e:['Correta: GuardDuty analisa logs de VPC, DNS e CloudTrail para achar ameaças.','CloudTrail registra chamadas de API, não detecta ameaças.','Macie classifica dados sensíveis no S3.','Artifact entrega relatórios de conformidade.']},
+    {d:2, q:'Qual serviço gerencia chaves de criptografia e permite criptografar dados em repouso?',
+     o:['AWS KMS','AWS Certificate Manager','AWS Secrets Manager','AWS CloudHSM'],
+     a:0,
+     e:['Correta: KMS cria e controla chaves usadas por vários serviços.','Certificate Manager cuida de certificados TLS.','Secrets Manager guarda senhas e segredos de aplicação.','CloudHSM é módulo de hardware dedicado, para requisitos específicos.']},
+    {d:2, q:'Onde uma empresa baixa relatórios de auditoria e certificações da AWS, como SOC e ISO 27001?',
+     o:['AWS Artifact','AWS Trusted Advisor','AWS Config','AWS Organizations'],
+     a:0,
+     e:['Correta: o Artifact reúne relatórios e acordos de conformidade.','Trusted Advisor dá recomendações, não relatórios de auditoria.','Config acompanha configurações dos recursos.','Organizations administra várias contas.']},
+    {d:2, q:'Qual recurso impede que um bucket S3 seja exposto publicamente por engano?',
+     o:['S3 Block Public Access','S3 Lifecycle','S3 Transfer Acceleration','S3 Versioning'],
+     a:0,
+     e:['Correta: o Block Public Access bloqueia políticas e ACLs públicas.','Lifecycle move ou expira objetos.','Transfer Acceleration acelera uploads.','Versioning mantém versões dos objetos.']},
+    {d:2, q:'Qual é a diferença entre Security Group e Network ACL?',
+     o:['Security Group é stateless; Network ACL é stateful','Security Group é stateful e só permite; Network ACL é stateless e permite/nega','Os dois são idênticos, apenas com nomes diferentes','Security Group atua na conta; Network ACL na região'],
+     a:1,
+     e:['Está invertido.','Correta: SG é stateful e só tem regras de permissão; NACL é stateless e tem permitir/negar.','São camadas diferentes de proteção.','Ambos atuam na VPC, em níveis diferentes (instância e sub-rede).']},
+    {d:2, q:'Uma aplicação em EC2 precisa ler objetos do S3 sem guardar credenciais no código. Qual é a forma correta?',
+     o:['Criar access keys e colocar em variável de ambiente','Anexar um IAM role à instância','Usar as credenciais da conta root','Desativar o IAM e liberar o bucket publicamente'],
+     a:1,
+     e:['Access keys em variáveis ainda são credenciais de longa duração.','Correta: o role entrega credenciais temporárias automaticamente.','Root nunca deve ser usada pela aplicação.','Bucket público expõe os dados a qualquer pessoa.']},
+  ]
+});
+
+CURTOS.push({
+  id:'c03', tipo:'curto', titulo:'IAM na prática', tempo:10, imediato:true, qtdLabel:'10 questões',
+  foco:'Usuários, grupos, roles, políticas, federação, menor privilégio e proteção da conta root.',
+  questoes:[
+    {d:2, q:'Uma aplicação em uma instância EC2 precisa ler uma tabela do DynamoDB sem guardar credenciais no código. Qual é a solução correta?',
+     o:['Criar um usuário IAM e gravar as access keys no código','Anexar um IAM role à instância','Usar as credenciais da conta root','Liberar a tabela para acesso público'],
+     a:1,
+     e:['Chaves no código vazam com facilidade e não expiram.','Correta: o role fornece credenciais temporárias e rotativas.','A root nunca deve ser usada por aplicações.','Isso exporia os dados a qualquer pessoa.']},
+    {d:2, q:'Qual estrutura do IAM aplica as mesmas permissões a vários usuários de uma só vez?',
+     o:['Grupo','Role','Política gerenciada','Alias de conta'],
+     a:0,
+     e:['Correta: o grupo reúne usuários e recebe as políticas.','Role é para identidades temporárias.','A política é o documento de permissões, não o agrupamento.','Alias é o apelido da conta.']},
+    {d:2, q:'Uma empresa quer definir o limite máximo de permissões que uma política de usuário pode conceder. Qual recurso usar?',
+     o:['Service control policy','Permissions boundary','Access Analyzer','SAML'],
+     a:1,
+     e:['SCP atua em contas de uma organização.','Correta: a boundary limita o teto de permissões do usuário ou role.','Analyzer analisa acesso, não define teto.','SAML é protocolo de federação.']},
+    {d:2, q:'Qual ação corta imediatamente o acesso de um usuário que tem access keys ativas?',
+     o:['Trocar a senha do usuário','Desativar ou excluir as access keys e revisar as políticas','Ativar o MFA do usuário','Renomear o usuário'],
+     a:1,
+     e:['Senha não afeta chamadas de API com chaves.','Correta: as chaves precisam ser desativadas ou removidas.','MFA não invalida chaves já em uso.','Renomear não revoga credenciais.']},
+    {d:2, q:'Qual serviço centraliza o login único das contas AWS usando o diretório corporativo?',
+     o:['IAM Identity Center','Amazon Cognito','AWS Directory Service for Microsoft AD','AWS Organizations'],
+     a:0,
+     e:['Correta: o Identity Center faz SSO com Active Directory ou provedor SAML.','Cognito é para usuários de aplicações, não para o console AWS.','Directory Service fornece o diretório, sem o SSO das contas.','Organizations agrupa contas, não autentica pessoas.']},
+    {d:2, q:'Uma empresa quer permitir login social (Google e Facebook) no aplicativo. Qual serviço é indicado?',
+     o:['IAM Identity Center','Amazon Cognito','AWS STS','AWS Artifact'],
+     a:1,
+     e:['Identity Center é para acesso ao console e às contas.','Correta: o Cognito gerencia usuários e identidades federadas de apps.','STS emite credenciais temporárias, não faz login social.','Artifact entrega relatórios de conformidade.']},
+    {d:2, q:'Qual ferramenta identifica um bucket S3 compartilhado com o mundo e valida políticas de acesso?',
+     o:['AWS Config','IAM Access Analyzer','Amazon GuardDuty','AWS CloudTrail'],
+     a:1,
+     e:['Config avalia configurações, mas a análise de acesso externo é do Analyzer.','Correta: o Analyzer aponta recursos acessíveis fora da zona de confiança.','GuardDuty detecta ameaças.','CloudTrail registra chamadas de API.']},
+    {d:2, q:'Qual é a recomendação para a conta root recém-criada?',
+     o:['Usá-la para o trabalho diário','Ativar MFA, não criar access keys e usar apenas em tarefas específicas','Compartilhar a senha com o time','Desativar o MFA para não perder acesso'],
+     a:1,
+     e:['A root tem poder irrevogável e não deve ser rotina.','Correta: MFA ativo, sem chaves e uso excepcional.','Compartilhar elimina a responsabilização individual.','MFA protege a conta justamente nos casos críticos.']},
+    {d:2, q:'Uma bucket policy pode conceder acesso a uma entidade de outra conta AWS?',
+     o:['Não, só o proprietário do bucket acessa','Sim, desde que a política permita e a outra conta confie na entidade','Só com a conta root','Apenas por VPN'],
+     a:1,
+     e:['O acesso entre contas é possível com política de recurso.','Correta: é o acesso entre contas baseado em recurso.','A root não é necessária para isso.','VPN não tem relação com permissão do S3.']},
+    {d:2, q:'O que um "Deny" explícito em uma política IAM provoca?',
+     o:['Nada, se houver um Allow em outra política','Nega a ação mesmo que outra política permita','Só vale para a conta root','É ignorado em roles'],
+     a:1,
+     e:['O Deny explícito tem prioridade sobre qualquer Allow.','Correta: a negação explícita vence.','Vale para qualquer identidade.','Roles também obedecem ao Deny.']},
+  ]
+});
+
+CURTOS.push({
+  id:'c04', tipo:'curto', titulo:'Computação e contêineres', tempo:10, imediato:true, qtdLabel:'10 questões',
+  foco:'EC2, Lambda, contêineres, orquestração, escalabilidade e escolha do serviço de computação.',
+  questoes:[
+    {d:3, q:'Qual opção de compra de EC2 é mais barata para cargas tolerantes a interrupções, como processamento em lote?',
+     o:['On-Demand','Reserved Instances','Spot Instances','Dedicated Hosts'],
+     a:2,
+     e:['On-Demand é o preço cheio, sem desconto.','Reserved exige compromisso e não tolera interrupção.','Correta: Spot usa capacidade ociosa com grande desconto, podendo ser interrompida.','Dedicated é a opção mais cara.']},
+    {d:3, q:'Qual é o tempo máximo de execução de uma função AWS Lambda?',
+     o:['5 minutos','15 minutos','1 hora','Sem limite'],
+     a:1,
+     e:['O limite atual é maior que 5 minutos.','Correta: 15 minutos por invocação.','Acima disso, use contêiner ou EC2.','Funções têm limite de tempo.']},
+    {d:3, q:'Uma empresa quer rodar contêineres sem administrar servidores nem clusters. Qual serviço usar?',
+     o:['Amazon ECS com EC2','AWS Fargate','Amazon EKS com nodes','AWS Batch'],
+     a:1,
+     e:['ECS com EC2 exige gerenciar as instâncias.','Correta: o Fargate executa contêineres sem servidor para administrar.','EKS com nodes também exige administrar instâncias.','Batch é para jobs em lote, não para servir contêineres.']},
+    {d:3, q:'Qual serviço oferece Kubernetes gerenciado na AWS?',
+     o:['Amazon ECS','Amazon EKS','AWS Fargate','AWS Elastic Beanstalk'],
+     a:1,
+     e:['ECS é orquestrador próprio da AWS, não Kubernetes.','Correta: o EKS é o Kubernetes gerenciado.','Fargate é o modelo de execução, não o orquestrador.','Beanstalk implanta aplicações sem expor o Kubernetes.']},
+    {d:3, q:'Qual serviço implanta uma aplicação web sem que a equipe administre servidores, balanceador ou escalabilidade?',
+     o:['Amazon EC2','AWS Elastic Beanstalk','AWS CloudFormation','Amazon ECR'],
+     a:1,
+     e:['EC2 exige administrar a instância.','Correta: o Beanstalk provisiona e escala a infraestrutura por você.','CloudFormation cria recursos, mas você define e mantém a infraestrutura.','ECR é repositório de imagens.']},
+    {d:3, q:'Qual família de instâncias EC2 é indicada para treinamento de modelos de machine learning?',
+     o:['Instâncias de uso geral','Instâncias com GPU (aceleradas)','Instâncias de armazenamento','Instâncias burstable'],
+     a:1,
+     e:['Uso geral não tem aceleradores.','Correta: as famílias aceleradas trazem GPUs para ML e gráficos.','Armazenamento prioriza disco, não processamento paralelo.','Burstable é para cargas variáveis de CPU.']},
+    {d:3, q:'Qual combinação distribui tráfego e ajusta a quantidade de instâncias conforme a demanda?',
+     o:['Route 53 e CloudFront','Auto Scaling group e Elastic Load Balancer','S3 e Glacier','IAM e KMS'],
+     a:1,
+     e:['Route 53 e CloudFront cuidam de DNS e entrega.','Correta: o ELB distribui e o Auto Scaling ajusta a capacidade.','Armazenamento não escala computação.','Identidade e chaves não participam da escala.']},
+    {d:3, q:'Qual serviço executa jobs de computação em lote de forma gerenciada?',
+     o:['AWS Batch','AWS Lambda','Amazon Lightsail','AWS WAF'],
+     a:0,
+     e:['Correta: o Batch agenda e executa jobs em lote.','Lambda tem limite de 15 minutos e é orientada a eventos.','Lightsail é para servidores simples.','WAF protege aplicações web.']},
+    {d:3, q:'O que caracteriza os processadores AWS Graviton?',
+     o:['São GPUs para Machine Learning','São processadores ARM com melhor relação preço/desempenho','São discos de alta performance','São aceleradores de rede'],
+     a:1,
+     e:['GPUs são as famílias aceleradas.','Correta: Graviton é ARM e costuma reduzir custo por desempenho.','Discos são EBS e instance store.','Rede é outro tipo de recurso.']},
+    {d:3, q:'Uma empresa precisa de servidores físicos dedicados por exigência de licenciamento por soquete. Qual opção atende?',
+     o:['Instâncias Spot','Dedicated Hosts','Instâncias burstable','Savings Plans'],
+     a:1,
+     e:['Spot pode ser interrompida e não garante hardware dedicado.','Correta: o Dedicated Host dá controle do servidor físico para BYOL.','Burstable compartilha hardware.','Savings Plans é modelo de preço, não de hardware.']},
+  ]
+});
+
+CURTOS.push({
+  id:'c05', tipo:'curto', titulo:'Armazenamento', tempo:10, imediato:true, qtdLabel:'10 questões',
+  foco:'S3 e classes de armazenamento, EBS, EFS, FSx, ciclo de vida, versionamento e gateway.',
+  questoes:[
+    {d:3, q:'Arquivos acessados raramente, mas que precisam ficar disponíveis em milissegundos quando solicitados. Qual classe S3 é mais econômica?',
+     o:['S3 Standard','S3 Standard-IA','S3 Glacier Deep Archive','S3 One Zone-IA'],
+     a:1,
+     e:['Standard é para acesso frequente e custa mais.','Correta: Standard-IA é para acesso infrequente com recuperação imediata.','Deep Archive leva horas para recuperar.','One Zone-IA perde dados se a AZ falhar e é para réplicas.']},
+    {d:3, q:'Qual serviço oferece sistema de arquivos compartilhado e elástico para instâncias Linux?',
+     o:['Amazon EBS','Amazon EFS','Amazon S3','AWS Storage Gateway'],
+     a:1,
+     e:['EBS é um disco ligado a uma instância e uma AZ.','Correta: o EFS é compartilhado entre várias instâncias Linux.','S3 é armazenamento de objetos, não sistema de arquivos POSIX.','Storage Gateway integra o ambiente local.']},
+    {d:3, q:'Qual serviço fornece sistema de arquivos compatível com Windows e SMB?',
+     o:['Amazon EFS','Amazon FSx for Windows File Server','Amazon S3 Glacier','Amazon EBS'],
+     a:1,
+     e:['EFS é para Linux e NFS.','Correta: o FSx for Windows atende SMB e Active Directory.','Glacier é arquivo de longo prazo.','EBS não é compartilhado como sistema de arquivos de rede.']},
+    {d:3, q:'Qual recurso do S3 move automaticamente objetos entre classes ou os expira após um tempo?',
+     o:['Versionamento','Lifecycle policy','Bucket policy','Transfer Acceleration'],
+     a:1,
+     e:['Versionamento mantém versões, sem mover classes.','Correta: a política de ciclo de vida define transições e expiração.','Bucket policy controla acesso.','Transfer Acceleration acelera upload.']},
+    {d:3, q:'Qual combinação protege contra exclusão acidental e sobrescrita de objetos no S3?',
+     o:['Versionamento e MFA Delete','Lifecycle e Intelligent-Tiering','CloudFront e Route 53','EBS e instance store'],
+     a:0,
+     e:['Correta: versões guardam o histórico e o MFA Delete exige segundo fator para excluir.','Lifecycle e Intelligent-Tiering só otimizam custo.','CloudFront e Route 53 são de entrega.','Esses são de computação e disco.']},
+    {d:3, q:'Uma empresa quer usar o S3 como extensão do armazenamento de arquivos local. Qual serviço usar?',
+     o:['AWS Storage Gateway (File Gateway)','AWS Snowball','Amazon EFS','AWS Backup'],
+     a:0,
+     e:['Correta: o File Gateway expõe o S3 como compartilhamento de arquivos local.','Snowball é para transferência em massa.','EFS não é local.','Backup protege dados, não estende o armazenamento.']},
+    {d:3, q:'Qual recurso acelera uploads de longa distância para o S3?',
+     o:['S3 Transfer Acceleration','S3 Versioning','S3 Block Public Access','S3 Object Lock'],
+     a:0,
+     e:['Correta: usa as edge locations para encurtar o caminho do upload.','Versioning guarda versões.','Block Public Access restringe acesso público.','Object Lock impede exclusão por retenção.']},
+    {d:3, q:'Como funcionam os snapshots do Amazon EBS?',
+     o:['São completos e copiados a cada hora','São incrementais e armazenados no S3','São temporários e somem ao desligar','São compartilhados entre regiões automaticamente'],
+     a:1,
+     e:['São incrementais, não completos.','Correta: só os blocos alterados são gravados, no S3.','Persistem após o desligamento.','Precisam ser copiados para outra região.']},
+    {d:3, q:'Qual armazenamento é temporário e some quando a instância EC2 é interrompida?',
+     o:['Amazon EBS','Instance store','Amazon EFS','Amazon S3'],
+     a:1,
+     e:['EBS persiste de forma independente.','Correta: o instance store é efêmero e ligado ao host.','EFS é persistente e compartilhado.','S3 é durável e externo à instância.']},
+    {d:3, q:'Qual classe S3 otimiza custo automaticamente sem mover dados manualmente entre camadas?',
+     o:['S3 Standard','S3 Intelligent-Tiering','S3 Glacier Flexible Retrieval','S3 One Zone-IA'],
+     a:1,
+     e:['Standard não muda de camada sozinho.','Correta: o Intelligent-Tiering monitora o acesso e move os objetos.','Glacier exige configuração de ciclo de vida.','One Zone-IA é uma camada fixa.']},
+  ]
+});
+
+CURTOS.push({
+  id:'c06', tipo:'curto', titulo:'Bancos de dados', tempo:10, imediato:true, qtdLabel:'10 questões',
+  foco:'RDS, Aurora, DynamoDB, Redshift, cache, grafos e migração de dados.',
+  questoes:[
+    {d:3, q:'Qual recurso do RDS mantém uma réplica em outra AZ para assumir em caso de falha?',
+     o:['Read replica','Multi-AZ','Snapshot manual','Backup automático'],
+     a:1,
+     e:['Read replica é para leitura, não failover automático.','Correta: o Multi-AZ faz failover automático para a réplica.','Snapshot é cópia pontual.','Backup protege os dados, mas não troca a instância na hora.']},
+    {d:3, q:'Qual é a finalidade principal de uma read replica?',
+     o:['Substituir a instância principal em falhas','Distribuir consultas de leitura','Guardar backups de longo prazo','Criptografar os dados'],
+     a:1,
+     e:['Failover automático é papel do Multi-AZ.','Correta: a réplica alivia a leitura do banco principal.','Backups são feitos por snapshots.','Criptografia é configurada no banco.']},
+    {d:3, q:'O que diferencia o Amazon Aurora?',
+     o:['É um banco NoSQL de chave-valor','É compatível com MySQL e PostgreSQL e mantém seis cópias em três AZs','É um data warehouse colunar','É um cache em memória'],
+     a:1,
+     e:['NoSQL de chave-valor é o DynamoDB.','Correta: Aurora é relacional e replica seis cópias em três AZs.','Data warehouse é o Redshift.','Cache é o ElastiCache.']},
+    {d:3, q:'Qual banco é indicado para milhões de requisições por segundo com latência de milissegundos e modelo chave-valor?',
+     o:['Amazon RDS','Amazon DynamoDB','Amazon Redshift','Amazon Neptune'],
+     a:1,
+     e:['RDS é relacional e escala verticalmente.','Correta: o DynamoDB é NoSQL gerenciado e altamente escalável.','Redshift é analítico.','Neptune é para grafos.']},
+    {d:3, q:'Qual serviço é um data warehouse para consultas analíticas em grandes volumes?',
+     o:['Amazon Redshift','Amazon Aurora','Amazon DynamoDB','Amazon ElastiCache'],
+     a:0,
+     e:['Correta: o Redshift é colunar e otimizado para OLAP.','Aurora é transacional.','DynamoDB é chave-valor.','ElastiCache é cache.']},
+    {d:3, q:'Qual serviço reduz a latência de leitura guardando dados em memória?',
+     o:['Amazon ElastiCache','Amazon RDS','Amazon S3','AWS Glue'],
+     a:0,
+     e:['Correta: ElastiCache usa Redis ou Memcached em memória.','RDS lê do disco.','S3 é armazenamento de objetos.','Glue é catálogo e ETL.']},
+    {d:3, q:'Qual banco é especializado em relacionamentos e consultas de grafos?',
+     o:['Amazon Neptune','Amazon Keyspaces','Amazon DocumentDB','Amazon QLDB'],
+     a:0,
+     e:['Correta: o Neptune é o banco de grafos gerenciado.','Keyspaces é Cassandra compatível.','DocumentDB é para documentos.','QLDB é livro-razão imutável.']},
+    {d:3, q:'Qual serviço migra bancos de dados para a AWS com replicação contínua e mínima interrupção?',
+     o:['AWS DMS','AWS DataSync','AWS Backup','AWS Glue'],
+     a:0,
+     e:['Correta: o DMS migra bancos com replicação contínua.','DataSync move arquivos.','Backup protege dados.','Glue prepara e cataloga dados.']},
+    {d:3, q:'Qual opção do Aurora ajusta a capacidade automaticamente e é indicada para cargas intermitentes?',
+     o:['Aurora Serverless','Aurora Global Database','Aurora Multi-Master','Aurora Parallel Query'],
+     a:0,
+     e:['Correta: o Serverless liga e desliga a capacidade conforme a demanda.','Global Database replica entre regiões.','Multi-Master é para escrita em vários nós.','Parallel Query acelera consultas.']},
+    {d:3, q:'Qual recurso acelera a leitura do DynamoDB para microssegundos?',
+     o:['DynamoDB Accelerator (DAX)','DynamoDB Streams','Global Tables','On-Demand capacity'],
+     a:0,
+     e:['Correta: o DAX é um cache em memória na frente da tabela.','Streams captura alterações.','Global Tables replica entre regiões.','On-Demand ajusta a capacidade, não a latência.']},
+  ]
+});
+
+CURTOS.push({
+  id:'c07', tipo:'curto', titulo:'Rede e entrega de conteúdo', tempo:10, imediato:true, qtdLabel:'10 questões',
+  foco:'VPC, sub-redes, NAT, balanceadores, Route 53, CloudFront, Direct Connect e endpoints.',
+  questoes:[
+    {d:3, q:'O que torna uma sub-rede pública dentro de uma VPC?',
+     o:['Estar na região us-east-1','Ter uma rota para o Internet Gateway','Ter um Security Group aberto','Estar associada a um Elastic IP'],
+     a:1,
+     e:['A região não define se a sub-rede é pública.','Correta: a tabela de rotas precisa apontar para o IGW.','Security Group não define sub-rede pública.','EIP é do recurso, não da sub-rede.']},
+    {d:3, q:'Como instâncias em sub-redes privadas acessam a internet para baixar atualizações?',
+     o:['Internet Gateway direto','NAT Gateway em sub-rede pública','VPC Peering','Elastic IP'],
+     a:1,
+     e:['O IGW exige endereço público e rota pública.','Correta: o NAT Gateway traduz o tráfego de saída.','Peering conecta VPCs, não dá internet.','EIP em subnet privada não resolve a saída.']},
+    {d:3, q:'Uma empresa tem 20 VPCs e quer conectividade centralizada sem malha de peering. Qual serviço usar?',
+     o:['AWS Transit Gateway','VPC Peering','AWS Direct Connect','Route 53 Resolver'],
+     a:0,
+     e:['Correta: o Transit Gateway atua como hub central.','Peering não é transitivo e gera muitas conexões.','Direct Connect liga o ambiente local.','Resolver cuida de DNS.']},
+    {d:3, q:'Qual balanceador é indicado para tráfego HTTP/HTTPS com roteamento por caminho e host?',
+     o:['Network Load Balancer','Application Load Balancer','Gateway Load Balancer','Classic Load Balancer'],
+     a:1,
+     e:['NLB atua na camada 4, sem regras de caminho.','Correta: o ALB entende HTTP e roteia por caminho e host.','Gateway LB é para appliances de rede.','Classic é legado e não tem esses recursos.']},
+    {d:3, q:'Como entregar conteúdo do S3 por CloudFront mantendo o bucket privado?',
+     o:['Tornar o bucket público','Usar Origin Access Control (OAC)','Desativar o Block Public Access','Usar uma NAT Gateway'],
+     a:1,
+     e:['Bucket público expõe os objetos.','Correta: o OAC permite que só o CloudFront leia o bucket.','Desativar a proteção aumenta a exposição.','NAT é para saída de rede, não para entrega de conteúdo.']},
+    {d:3, q:'Qual política de roteamento do Route 53 envia tráfego para a região com menor latência?',
+     o:['Failover','Latency','Weighted','Geolocation'],
+     a:1,
+     e:['Failover usa saúde do endpoint.','Correta: a política de latência escolhe a região mais rápida para o usuário.','Weighted divide por peso.','Geolocation usa a localização geográfica.']},
+    {d:3, q:'Qual é a diferença entre AWS Direct Connect e Site-to-Site VPN?',
+     o:['Direct Connect usa a internet; VPN usa link dedicado','Direct Connect é link dedicado; VPN passa pela internet com criptografia','Os dois são idênticos','VPN só funciona entre regiões'],
+     a:1,
+     e:['Está invertido.','Correta: Direct Connect é privado e dedicado; a VPN usa a internet criptografada.','São opções diferentes de conectividade.','VPN conecta redes local e VPC.']},
+    {d:3, q:'Qual recurso permite acessar o S3 de dentro de uma VPC sem passar pela internet?',
+     o:['VPC Gateway Endpoint','Internet Gateway','NAT Gateway','Elastic IP'],
+     a:0,
+     e:['Correta: o Gateway Endpoint mantém o tráfego na rede da AWS.','IGW é justamente a saída para a internet.','NAT também usa a internet.','EIP é endereço público.']},
+    {d:3, q:'Qual serviço melhora a disponibilidade global de aplicações TCP/UDP com failover rápido entre regiões?',
+     o:['Amazon CloudFront','AWS Global Accelerator','Amazon Route 53 somente','AWS WAF'],
+     a:1,
+     e:['CloudFront é para conteúdo HTTP em cache.','Correta: o Global Accelerator usa a rede global da AWS para TCP/UDP.','Route 53 sozinho não acelera o caminho.','WAF filtra requisições web.']},
+    {d:3, q:'Qual componente da VPC define para onde o tráfego de uma sub-rede deve ir?',
+     o:['Security Group','Network ACL','Route table','Internet Gateway'],
+     a:2,
+     e:['Security Group filtra por instância.','NACL filtra por sub-rede, mas não define rotas.','Correta: a tabela de rotas decide o destino do tráfego.','O IGW é um destino de rota.']},
+  ]
+});
+
+CURTOS.push({
+  id:'c08', tipo:'curto', titulo:'Custos e faturamento', tempo:10, imediato:true, qtdLabel:'10 questões',
+  foco:'Modelos de preço, ferramentas de custo, orçamento, tags e otimização do gasto.',
+  questoes:[
+    {d:4, q:'Qual modelo de preço oferece desconto em troca de compromisso de uso por 1 ou 3 anos?',
+     o:['On-Demand','Savings Plans e Reserved Instances','Spot','Free Tier'],
+     a:1,
+     e:['On-Demand não tem compromisso nem desconto.','Correta: os dois exigem compromisso e reduzem o preço.','Spot é capacidade ociosa, com interrupção.','Free Tier é limite gratuito inicial.']},
+    {d:4, q:'Qual ferramenta mostra o histórico de custos e permite prever o gasto futuro?',
+     o:['AWS Cost Explorer','AWS Budgets','AWS Trusted Advisor','AWS Config'],
+     a:0,
+     e:['Correta: o Cost Explorer visualiza, filtra e projeta custos.','Budgets cria alertas e limites.','Trusted Advisor recomenda boas práticas.','Config avalia configurações.']},
+    {d:4, q:'Qual serviço envia alerta quando o gasto mensal se aproxima de um limite definido?',
+     o:['AWS Budgets','AWS Cost Explorer','AWS Pricing Calculator','AWS Marketplace'],
+     a:0,
+     e:['Correta: o Budgets dispara alertas por custo ou uso.','Cost Explorer analisa, mas o alerta é do Budgets.','A Calculadora estima antes de contratar.','Marketplace é a loja de software.']},
+    {d:4, q:'Qual relatório traz o custo mais detalhado, por recurso e por hora, para análise em planilha?',
+     o:['CUR (Cost and Usage Report)','Fatura mensal em PDF','Cost Explorer','AWS Budgets'],
+     a:0,
+     e:['Correta: o CUR é o dado mais granular disponível.','A fatura é resumida.','O Cost Explorer é visual e menos detalhado.','Budgets é de alerta.']},
+    {d:4, q:'Como estimar o custo de uma arquitetura antes de implantá-la?',
+     o:['AWS Pricing Calculator','AWS Cost Explorer','AWS Billing Conductor','AWS Artifact'],
+     a:0,
+     e:['Correta: a Calculadora estima cenários antes da contratação.','O Cost Explorer mostra o que já foi gasto.','Billing Conductor organiza cobrança.','Artifact entrega relatórios de conformidade.']},
+    {d:4, q:'Qual afirmação sobre transferência de dados é correta?',
+     o:['Entrada de dados na AWS é gratuita; a saída para a internet é cobrada','Toda transferência é gratuita','A saída é gratuita e a entrada é cobrada','Só há cobrança dentro da mesma AZ'],
+     a:0,
+     e:['Correta: a entrada normalmente é gratuita e a saída é cobrada.','A saída para a internet gera custo.','Está invertido.','Tráfego entre AZs também pode ser cobrado.']},
+    {d:4, q:'Qual benefício o faturamento consolidado do AWS Organizations traz?',
+     o:['Cada conta perde o próprio acesso','Os descontos por volume somam o uso de todas as contas','Elimina a necessidade de tags','Desativa o Cost Explorer'],
+     a:1,
+     e:['As contas continuam existindo.','Correta: o uso agregado alcança faixas de desconto maiores.','Tags continuam sendo necessárias.','O Cost Explorer segue disponível.']},
+    {d:4, q:'Qual opção de compra é indicada para um job tolerante a interrupção e com prazo flexível?',
+     o:['On-Demand','Spot Instances','Dedicated Hosts','Reserved Instances'],
+     a:1,
+     e:['On-Demand é mais caro.','Correta: Spot aproveita capacidade ociosa com desconto.','Dedicated é caro e para licenciamento.','Reserved exige compromisso de longo prazo.']},
+    {d:4, q:'Qual prática permite separar os custos por projeto e por centro de custo?',
+     o:['Usar tags de alocação de custos','Criar uma conta root por projeto','Desativar o faturamento','Usar somente On-Demand'],
+     a:0,
+     e:['Correta: as tags alimentam relatórios de alocação de custos.','A root não deve ser multiplicada.','O faturamento é obrigatório.','O modelo de compra não separa custos.']},
+    {d:4, q:'Qual recurso reduz custo de armazenamento sem intervenção manual conforme o padrão de acesso muda?',
+     o:['S3 Intelligent-Tiering','S3 Standard','EBS gp2','Amazon EFS Standard'],
+     a:0,
+     e:['Correta: ele monitora o acesso e move os objetos automaticamente.','Standard tem preço fixo mais alto.','gp2 não muda de camada por acesso.','EFS Standard não faz esse ajuste automático.']},
+  ]
+});
+
+CURTOS.push({
+  id:'c09', tipo:'curto', titulo:'Suporte e governança', tempo:10, imediato:true, qtdLabel:'10 questões',
+  foco:'Planos de suporte, Trusted Advisor, Organizations, Control Tower, Config e CloudTrail.',
+  questoes:[
+    {d:4, q:'Qual plano de suporte oferece atendimento 24x7 por telefone e resposta em até 1 hora para sistema de produção fora do ar?',
+     o:['Basic','Developer','Business','Enterprise'],
+     a:2,
+     e:['Basic é só documentação e fóruns.','Developer tem suporte por e-mail em horário comercial.','Correta: o Business atende 24x7 com 1 hora para produção parada.','Enterprise também atende, mas é o plano mais caro.']},
+    {d:4, q:'Qual serviço faz recomendações de custo, segurança, desempenho e tolerância a falhas?',
+     o:['AWS Trusted Advisor','AWS Config','AWS CloudTrail','Amazon Inspector'],
+     a:0,
+     e:['Correta: o Trusted Advisor compara a conta com boas práticas.','Config registra configurações.','CloudTrail registra chamadas de API.','Inspector avalia vulnerabilidades.']},
+    {d:4, q:'Como impedir que uma conta membro crie recursos fora das regiões permitidas?',
+     o:['Service control policy (SCP) no AWS Organizations','Bucket policy no S3','Security Group','IAM role'],
+     a:0,
+     e:['Correta: a SCP define o limite de permissões da conta.','Bucket policy vale para o S3.','Security Group é rede.','Role é identidade, não limite de conta.']},
+    {d:4, q:'Qual serviço cria uma landing zone multi-conta com boas práticas aplicadas?',
+     o:['AWS Control Tower','AWS Config','AWS CloudFormation','AWS Service Catalog'],
+     a:0,
+     e:['Correta: o Control Tower monta e governa a landing zone.','Config avalia conformidade.','CloudFormation cria recursos como código.','Service Catalog publica produtos aprovados.']},
+    {d:4, q:'Qual serviço acompanha se os recursos continuam conformes com as regras definidas?',
+     o:['AWS Config','AWS CloudTrail','Amazon CloudWatch','AWS Shield'],
+     a:0,
+     e:['Correta: o Config avalia a conformidade das configurações.','CloudTrail registra quem fez o quê.','CloudWatch monitora métricas e logs.','Shield protege contra DDoS.']},
+    {d:4, q:'Qual serviço registra quem chamou qual API da AWS, quando e de onde?',
+     o:['AWS CloudTrail','AWS Config','Amazon GuardDuty','AWS Artifact'],
+     a:0,
+     e:['Correta: o CloudTrail é a trilha de auditoria das APIs.','Config avalia configurações.','GuardDuty detecta ameaças.','Artifact entrega documentos de conformidade.']},
+    {d:4, q:'Qual serviço permite publicar apenas produtos de TI aprovados para os times?',
+     o:['AWS Service Catalog','AWS Marketplace','AWS Organizations','AWS Config'],
+     a:0,
+     e:['Correta: o Service Catalog organiza portfólios aprovados.','Marketplace é a loja de software de terceiros.','Organizations agrupa contas.','Config avalia conformidade.']},
+    {d:4, q:'Onde acompanhar eventos e manutenções que afetam os serviços da AWS usados pela empresa?',
+     o:['AWS Health Dashboard','AWS Trusted Advisor','AWS Budgets','AWS Artifact'],
+     a:0,
+     e:['Correta: o Health Dashboard mostra eventos e manutenções da conta.','Trusted Advisor recomenda boas práticas.','Budgets é de custo.','Artifact é de conformidade.']},
+    {d:4, q:'Qual plano inclui um Technical Account Manager (TAM) dedicado?',
+     o:['Developer','Business','Enterprise','Basic'],
+     a:2,
+     e:['Developer não inclui TAM.','Business não inclui TAM dedicado.','Correta: o Enterprise tem TAM dedicado e concierge.','Basic não tem suporte técnico.']},
+    {d:4, q:'Qual recurso do AWS Organizations aplica políticas a várias contas ao mesmo tempo?',
+     o:['Unidades organizacionais (OUs) com SCPs','Usuários IAM individuais','Security Groups','Route tables'],
+     a:0,
+     e:['Correta: as OUs agrupam contas para receber as mesmas SCPs.','Usuários são por conta.','Security Groups são de rede.','Route tables são de VPC.']},
+  ]
+});
+
+CURTOS.push({
+  id:'c10', tipo:'curto', titulo:'Arquitetura e operações', tempo:10, imediato:true, qtdLabel:'10 questões',
+  foco:'Desacoplamento, monitoramento, recuperação de desastres, automação e menor esforço operacional.',
+  questoes:[
+    {d:3, q:'Qual serviço desacopla dois componentes guardando mensagens em fila até serem processadas?',
+     o:['Amazon SQS','Amazon SNS','Amazon EventBridge','AWS Step Functions'],
+     a:0,
+     e:['Correta: o SQS é fila e permite processamento assíncrono.','SNS é publicação e assinatura, sem retenção de fila.','EventBridge roteia eventos.','Step Functions orquestra fluxos.']},
+    {d:3, q:'Um evento precisa ser entregue a vários assinantes ao mesmo tempo. Qual serviço usar?',
+     o:['Amazon SQS','Amazon SNS','AWS Glue','Amazon Kinesis Data Analytics'],
+     a:1,
+     e:['SQS entrega para um consumidor por mensagem.','Correta: o SNS faz fanout para vários assinantes.','Glue é ETL.','Kinesis Analytics analisa streams.']},
+    {d:3, q:'Qual serviço reage a mudanças de estado, como um objeto criado no S3, e aciona destinos?',
+     o:['Amazon EventBridge','Amazon EFS','AWS Backup','Amazon Route 53'],
+     a:0,
+     e:['Correta: o EventBridge recebe eventos e os encaminha a regras.','EFS é armazenamento de arquivos.','Backup protege dados.','Route 53 é DNS.']},
+    {d:3, q:'Qual recurso dispara uma ação quando uma métrica ultrapassa um limite?',
+     o:['CloudWatch alarm','CloudWatch Logs Insights','AWS CloudTrail','AWS Config'],
+     a:0,
+     e:['Correta: o alarme monitora a métrica e aciona SNS ou Auto Scaling.','Logs Insights consulta logs.','CloudTrail audita APIs.','Config avalia configuração.']},
+    {d:3, q:'Qual serviço ajuda a identificar a causa de lentidão em uma aplicação distribuída?',
+     o:['AWS X-Ray','Amazon CloudFront','AWS WAF','Amazon S3'],
+     a:0,
+     e:['Correta: o X-Ray rastreia requisições entre serviços.','CloudFront entrega conteúdo.','WAF filtra tráfego.','S3 armazena objetos.']},
+    {d:3, q:'No plano de recuperação "pilot light", qual é a característica principal?',
+     o:['Só o essencial fica replicado e pronto para ser escalado','Tudo roda ativo em duas regiões','Só existe backup em fita','Não há cópia dos dados'],
+     a:0,
+     e:['Correta: o mínimo fica ligado e o restante é implantado no desastre.','Isso descreve multi-site ativo-ativo.','Backup é a estratégia backup and restore.','Toda estratégia de DR exige cópia dos dados.']},
+    {d:3, q:'Qual é a diferença entre Multi-AZ e multi-região?',
+     o:['Multi-AZ protege contra falha de zona; multi-região protege contra falha regional','São a mesma coisa','Multi-AZ é mais caro que multi-região','Multi-região não replica dados'],
+     a:0,
+     e:['Correta: cada uma cobre um escopo de falha diferente.','Os escopos são diferentes.','O custo depende do desenho.','Multi-região replica dados entre regiões.']},
+    {d:3, q:'Qual política de Auto Scaling mantém uma métrica em um valor-alvo, como 50% de CPU?',
+     o:['Target tracking','Step scaling','Scheduled scaling','Manual scaling'],
+     a:0,
+     e:['Correta: o target tracking ajusta para manter a métrica no alvo.','Step scaling usa degraus de alarme.','Scheduled segue um horário.','Manual exige ação humana.']},
+    {d:3, q:'Para que serve uma dead-letter queue (DLQ) no SQS?',
+     o:['Guardar mensagens que não puderam ser processadas após várias tentativas','Acelerar a entrega das mensagens','Criptografar a fila','Aumentar o limite de mensagens'],
+     a:0,
+     e:['Correta: a DLQ isola as mensagens com falha para análise.','Ela não acelera a entrega.','Criptografia é configurada na fila.','O limite é outra configuração.']},
+    {d:3, q:'Uma empresa quer o menor esforço operacional para uma API eventual. Qual escolha é mais adequada?',
+     o:['Servidores EC2 com patches manuais','Lambda com API Gateway','Instâncias em data center próprio','Contêineres em EC2 sem orquestração'],
+     a:1,
+     e:['EC2 exige administrar SO e patches.','Correta: a combinação serverless reduz a operação.','Data center próprio aumenta o esforço.','Contêineres sem orquestração dão trabalho manual.']},
+  ]
+});
+
+/* =================== BANCO DOS SIMULADOS LONGOS ===================
+   Conteúdo mais avançado, ainda dentro do nível Cloud Practitioner.
+   tags: sec (segurança) · arq (arquitetura/tecnologia) · cost (custos/suporte)
+   ================================================================= */
+
+BANCO_LONGO.push(
+  /* ---------- Domínio 1: Cloud Concepts ---------- */
+  {d:1, tags:['geral'], q:'Migrar uma aplicação para a AWS sem alterar o código, apenas movendo as máquinas virtuais, é qual estratégia dos 6 Rs?',
+   o:['Rehost (lift and shift)','Replatform','Refactor','Retire'],
+   a:0,
+   e:['Correta: rehost move como está, sem redesenhar.','Replatform faz pequenos ajustes, como trocar o banco por um gerenciado.','Refactor reescreve a aplicação.','Retire desliga o que não é mais usado.']},
+  {d:1, tags:['geral'], q:'Trocar um banco autogerenciado por Amazon RDS, mantendo a aplicação quase igual, é qual estratégia?',
+   o:['Rehost','Replatform','Repurchase','Retain'],
+   a:1,
+   e:['Rehost não troca o banco.','Correta: replatform moderniza partes sem reescrever tudo.','Repurchase troca por um SaaS.','Retain mantém como está.']},
+  {d:1, tags:['arq'], q:'Dividir um monólito em microsserviços com filas e serviços gerenciados é qual estratégia?',
+   o:['Rehost','Replatform','Refactor / re-architect','Retire'],
+   a:2,
+   e:['Rehost mantém a arquitetura.','Replatform faz ajustes pontuais.','Correta: refactor redesenha a aplicação para a nuvem.','Retire elimina a aplicação.']},
+  {d:1, tags:['cost'], q:'Uma empresa identificou um sistema legado sem uso que consome licenças. Qual estratégia dos 6 Rs aplicar?',
+   o:['Retire','Rehost','Replatform','Refactor'],
+   a:0,
+   e:['Correta: retire descomissiona o que não gera valor.','Rehost manteria o custo.','Replatform modernizaria algo inútil.','Refactor gastaria esforço sem retorno.']},
+  {d:1, tags:['geral'], q:'No AWS CAF, qual perspectiva constrói o caso de negócio e alinha a migração aos resultados esperados?',
+   o:['Business','People','Platform','Operations'],
+   a:0,
+   e:['Correta: Business cuida de estratégia, caso de negócio e prioridades.','People cuida de cultura e capacitação.','Platform cuida da arquitetura.','Operations cuida da execução.']},
+  {d:1, tags:['geral'], q:'No AWS CAF, qual perspectiva trata de risco, orçamento e priorização do portfólio?',
+   o:['Governance','Security','Platform','Operations'],
+   a:0,
+   e:['Correta: Governance cuida de riscos, finanças e portfólio.','Security cuida de proteção e conformidade técnica.','Platform cuida dos serviços e da arquitetura.','Operations cuida do dia a dia.']},
+  {d:1, tags:['geral'], q:'Qual pilar do Well-Architected avalia o impacto ambiental e a eficiência energética das cargas?',
+   o:['Sustentabilidade','Confiabilidade','Excelência operacional','Segurança'],
+   a:0,
+   e:['Correta: o pilar de sustentabilidade reduz o impacto ambiental.','Confiabilidade trata de disponibilidade.','Excelência operacional trata de processos.','Segurança protege dados e acessos.']},
+  {d:1, tags:['sec'], q:'Qual pilar do Well-Architected recomenda aplicar o menor privilégio e criptografar dados em repouso e em trânsito?',
+   o:['Segurança','Confiabilidade','Sustentabilidade','Otimização de custos'],
+   a:0,
+   e:['Correta: são práticas centrais do pilar de segurança.','Confiabilidade trata de recuperação e escala.','Sustentabilidade trata do impacto ambiental.','Custos trata de evitar gastos desnecessários.']},
+  {d:1, tags:['geral'], q:'Qual benefício da nuvem permite lançar um produto em vários países sem construir data centers locais?',
+   o:['Alcance global','Elasticidade','Custo fixo menor','Segurança compartilhada'],
+   a:0,
+   e:['Correta: a infraestrutura global da AWS permite atender regiões distantes.','Elasticidade é ajuste de capacidade.','Custo é consequência, não o nome do benefício.','Segurança compartilhada é modelo de responsabilidade.']},
+  {d:1, tags:['arq'], q:'Qual é a diferença entre elasticidade e escalabilidade?',
+     o:['Elasticidade ajusta a capacidade automaticamente conforme a demanda; escalabilidade é a capacidade de crescer','São sinônimos exatos','Elasticidade é só para bancos de dados','Escalabilidade só existe em data center próprio'],
+     a:0,
+     e:['Correta: elasticidade é o ajuste dinâmico; escalabilidade é a capacidade de crescer.','Os conceitos são próximos, mas não idênticos.','Elasticidade vale para qualquer recurso.','Escalabilidade também existe na nuvem.']},
+  {d:1, tags:['arq'], q:'Tolerância a falhas significa:',
+     o:['Continuar operando mesmo com a falha de um componente','Nunca sofrer falhas','Ter apenas backups diários','Reduzir o custo de armazenamento'],
+     a:0,
+     e:['Correta: o sistema absorve a falha sem parar.','Nenhum sistema é imune a falhas.','Backup é recuperação, não tolerância.','Custo é outro objetivo.']},
+  {d:1, tags:['geral'], q:'Manter um banco no data center local e usar a AWS para análise de dados é qual modelo de implantação?',
+     o:['Híbrido','Nuvem pública','Nuvem privada','Comunidade'],
+     a:0,
+     e:['Correta: combina recursos próprios com a nuvem.','Pública usaria só a nuvem.','Privada seria só o data center.','Comunidade é compartilhada entre organizações.']},
+  {d:1, tags:['sec'], q:'Quem aplica os patches do sistema operacional de uma instância RDS?',
+     o:['O cliente','A AWS','O usuário root da conta','O parceiro de suporte'],
+     a:1,
+     e:['No RDS o SO é gerenciado pela AWS.','Correta: o RDS é serviço gerenciado e a AWS cuida do SO.','A root não administra o RDS.','O suporte orienta, mas não aplica patches.']},
+  {d:1, tags:['arq'], q:'O que caracteriza uma arquitetura serverless?',
+     o:['Não há servidores em nenhuma camada','A AWS gerencia a capacidade e você paga por execução','Só usa contêineres','Exige instâncias reservadas'],
+     a:1,
+     e:['Existem servidores, mas você não os administra.','Correta: a capacidade é gerenciada e o cobrança é por uso.','Contêineres não são obrigatórios.','Reserved é modelo de preço de EC2.']},
+  {d:1, tags:['arq'], q:'Qual é o papel das edge locations na infraestrutura global da AWS?',
+     o:['Hospedar bancos relacionais','Armazenar cópias de conteúdo perto dos usuários','Executar instâncias EC2 de uso geral','Guardar backups de longo prazo'],
+     a:1,
+     e:['Bancos ficam nas regiões.','Correta: elas servem o CloudFront e reduzem a latência.','EC2 roda nas AZs.','Backups ficam no S3 e no Glacier.']},
+  {d:1, tags:['arq'], q:'Uma Zona de Disponibilidade é:',
+     o:['Um único data center','Um ou mais data centers isolados dentro de uma região','O conjunto de todas as regiões','Uma edge location'],
+     a:1,
+     e:['Pode haver mais de um data center.','Correta: a AZ é isolada e ligada às outras por rede de baixa latência.','Regiões são o conjunto maior.','Edge location é para entrega de conteúdo.']},
+  {d:1, tags:['cost'], q:'Por que a AWS consegue praticar preços menores que um data center próprio?',
+     o:['Porque não cobra energia','Pelas economias de escala do volume agregado de clientes','Porque usa apenas software livre','Porque não oferece suporte'],
+     a:1,
+     e:['Energia está embutida no preço.','Correta: o volume reduz o custo unitário.','Licenças não explicam a escala.','Há planos de suporte pagos.']},
+  {d:1, tags:['cost'], q:'Uma aplicação crítica continuará no data center por exigência regulatória. Qual estratégia dos 6 Rs descreve isso?',
+     o:['Retain','Retire','Rehost','Repurchase'],
+     a:0,
+     e:['Correta: retain mantém a aplicação onde está.','Retire desliga.','Rehost migraria.','Repurchase trocaria por SaaS.']},
+  {d:1, tags:['geral'], q:'Qual benefício da nuvem permite testar uma ideia em dias, em vez de esperar a compra de servidores?',
+     o:['Agilidade','Durabilidade','Latência','Conformidade'],
+     a:0,
+     e:['Correta: recursos sob demanda aceleram a experimentação.','Durabilidade é do armazenamento.','Latência é tempo de resposta.','Conformidade é aderência a normas.']},
+  {d:1, tags:['cost'], q:'Qual prática reduz o impacto ambiental de uma carga na AWS?',
+     o:['Superdimensionar as instâncias','Ajustar o tamanho e desligar recursos ociosos','Usar apenas uma região distante','Desativar o monitoramento'],
+     a:1,
+     e:['Superdimensionar desperdiça energia.','Correta: right-sizing e desligamento reduzem consumo.','Distância não reduz impacto.','Sem monitoramento não há controle.']},
+
+  /* ---------- Domínio 2: Security & Compliance ---------- */
+  {d:2, tags:['sec'], q:'Uma service control policy (SCP) permite uma ação que a política IAM do usuário não permite. O acesso é concedido?',
+   o:['Sim, a SCP prevalece','Não, a SCP limita, mas não concede','Sim, se o usuário for root','Não, porque SCP só vale para o S3'],
+   a:1,
+   e:['A SCP não é concessão de permissão.','Correta: é a interseção entre SCP e política IAM.','Root da conta de gerenciamento também é limitada.','SCP vale para todos os serviços.']},
+  {d:2, tags:['sec'], q:'Um usuário tem uma política que permite s3:* e uma permissions boundary que só permite s3:GetObject. O que ele pode fazer?',
+   o:['Tudo no S3','Somente s3:GetObject','Nada','Somente excluir objetos'],
+   a:1,
+   e:['A boundary corta o excesso.','Correta: vale a interseção das duas políticas.','Ainda há a permissão comum.','Excluir não está na boundary.']},
+  {d:2, tags:['sec'], q:'O que a trust policy de um IAM role define?',
+   o:['Quais ações o role pode executar','Quem pode assumir o role','Quais buckets ele acessa','O tempo de vida da conta'],
+   a:1,
+   e:['As ações ficam na política de permissões.','Correta: a trust policy lista as entidades confiáveis.','Buckets dependem das permissões.','A conta não expira.']},
+  {d:2, tags:['sec'], q:'Qual serviço identifica permissões não utilizadas e acesso externo não intencional?',
+   o:['IAM Access Analyzer','Amazon Inspector','AWS Config','AWS CloudTrail'],
+   a:0,
+   e:['Correta: o Analyzer gera findings de acesso e de permissões ociosas.','Inspector avalia vulnerabilidades.','Config avalia configurações.','CloudTrail registra chamadas.']},
+  {d:2, tags:['sec'], q:'Onde consultar quando cada usuário IAM fez login pela última vez e se usa MFA?',
+   o:['Credential report do IAM','AWS Artifact','Amazon Macie','AWS Budgets'],
+   a:0,
+   e:['Correta: o relatório de credenciais traz senha, MFA, chaves e último uso.','Artifact é de conformidade.','Macie classifica dados no S3.','Budgets é de custo.']},
+  {d:2, tags:['sec'], q:'Qual é a vantagem de uma customer managed key no KMS?',
+   o:['Permite controlar política, rotação e auditoria da chave','É gratuita em qualquer volume','Dispensa criptografia','Só funciona no S3'],
+   a:0,
+   e:['Correta: você controla a política e a rotação da chave.','O uso do KMS é cobrado.','Ela é o próprio mecanismo de criptografia.','Funciona com vários serviços.']},
+  {d:2, tags:['sec'], q:'Quando usar AWS CloudHSM em vez de KMS?',
+   o:['Quando precisa de módulo de hardware dedicado e controle exclusivo','Quando quer o menor custo possível','Quando não precisa de criptografia','Quando usa apenas o console'],
+   a:0,
+   e:['Correta: o CloudHSM entrega um HSM single-tenant.','O CloudHSM costuma ser mais caro.','Ele existe justamente para criptografia.','Não é limitado ao console.']},
+  {d:2, tags:['sec'], q:'Qual serviço armazena e rotaciona automaticamente senhas de banco de dados?',
+   o:['AWS Secrets Manager','AWS KMS','AWS Artifact','AWS Config'],
+   a:0,
+   e:['Correta: o Secrets Manager guarda e rotaciona segredos.','KMS gerencia chaves, não senhas de aplicação.','Artifact é de conformidade.','Config avalia configuração.']},
+  {d:2, tags:['sec'], q:'Qual serviço descobre dados sensíveis, como CPF e cartão, armazenados no S3?',
+   o:['Amazon Macie','Amazon GuardDuty','AWS Shield','AWS WAF'],
+   a:0,
+   e:['Correta: o Macie classifica e alerta sobre dados sensíveis.','GuardDuty detecta ameaças.','Shield protege contra DDoS.','WAF filtra requisições web.']},
+  {d:2, tags:['sec'], q:'Qual serviço avalia vulnerabilidades em instâncias EC2, imagens de contêiner e funções Lambda?',
+   o:['Amazon Inspector','Amazon Macie','AWS CloudTrail','AWS Artifact'],
+   a:0,
+   e:['Correta: o Inspector faz avaliação contínua de vulnerabilidades.','Macie é para dados sensíveis.','CloudTrail audita APIs.','Artifact é documentação de conformidade.']},
+  {d:2, tags:['sec'], q:'Qual característica marca o Amazon GuardDuty?',
+   o:['Detecta ameaças analisando logs, sem instalar agentes','Faz backup dos volumes','Gerencia certificados TLS','Cria políticas IAM'],
+   a:0,
+   e:['Correta: ele usa fontes de log gerenciadas pela AWS.','Backup é do AWS Backup.','Certificados são do ACM.','Políticas são do IAM.']},
+  {d:2, tags:['sec'], q:'Qual serviço agrega findings de segurança de várias contas em um painel único?',
+   o:['AWS Security Hub','AWS Config','Amazon CloudWatch','AWS Trusted Advisor'],
+   a:0,
+   e:['Correta: o Security Hub centraliza e prioriza findings.','Config avalia conformidade.','CloudWatch monitora métricas.','Trusted Advisor recomenda boas práticas.']},
+  {d:2, tags:['sec'], q:'Qual serviço ajuda a investigar a causa raiz de uma atividade suspeita usando grafos de comportamento?',
+   o:['Amazon Detective','Amazon Macie','AWS WAF','AWS Artifact'],
+   a:0,
+   e:['Correta: o Detective correlaciona eventos para investigação.','Macie é para dados no S3.','WAF filtra tráfego.','Artifact é conformidade.']},
+  {d:2, tags:['sec'], q:'Qual recurso do AWS WAF bloqueia requisições com padrões de injeção SQL?',
+   o:['Regras gerenciadas e regras personalizadas','Um Security Group','Uma NACL','Um bucket policy'],
+   a:0,
+   e:['Correta: o WAF inspeciona o conteúdo HTTP e aplica regras.','Security Group atua em rede.','NACL atua em sub-rede.','Bucket policy é do S3.']},
+  {d:2, tags:['sec'], q:'Qual benefício do AWS Shield Advanced?',
+   o:['Proteção DDoS ampliada e suporte de resposta a incidentes','Criptografia de buckets','Backup automático','Login único'],
+   a:0,
+   e:['Correta: inclui proteção avançada e apoio do time de resposta.','Criptografia é KMS.','Backup é AWS Backup.','Login único é Identity Center.']},
+  {d:2, tags:['sec'], q:'Qual serviço aplica políticas de WAF e Shield a várias contas e recursos de uma organização?',
+   o:['AWS Firewall Manager','AWS Config','AWS Control Tower','AWS Organizations'],
+   a:0,
+   e:['Correta: o Firewall Manager centraliza a administração das proteções.','Config avalia configuração.','Control Tower monta a landing zone.','Organizations agrupa contas.']},
+  {d:2, tags:['sec'], q:'Onde baixar o relatório SOC 2 e assinar o NDA com a AWS?',
+   o:['AWS Artifact','AWS Trusted Advisor','AWS CloudTrail','AWS Config'],
+   a:0,
+   e:['Correta: o Artifact entrega relatórios e acordos.','Trusted Advisor recomenda.','CloudTrail audita.','Config avalia.']},
+  {d:2, tags:['sec'], q:'Qual serviço automatiza a coleta de evidências para auditorias de conformidade?',
+   o:['AWS Audit Manager','AWS Artifact','AWS Config','Amazon Inspector'],
+   a:0,
+   e:['Correta: o Audit Manager monta evidências para auditoria.','Artifact entrega documentos prontos.','Config avalia configurações.','Inspector avalia vulnerabilidades.']},
+  {d:2, tags:['sec'], q:'Qual é a diferença entre user pool e identity pool no Cognito?',
+   o:['User pool autentica usuários; identity pool dá credenciais AWS temporárias','Os dois fazem a mesma coisa','User pool é só para empresas','Identity pool guarda senhas'],
+   a:0,
+   e:['Correta: o user pool é o diretório; o identity pool troca o login por credenciais AWS.','São papéis diferentes.','User pool atende qualquer aplicação.','Senhas ficam no user pool.']},
+  {d:2, tags:['sec'], q:'Uma instância pode ser acessada porque um Security Group referencia outro Security Group. O que isso significa?',
+   o:['O tráfego é liberado para instâncias associadas ao grupo referenciado','O grupo foi desativado','A regra vale apenas para a internet','O acesso é negado por padrão'],
+   a:0,
+   e:['Correta: a referência libera o tráfego entre os membros dos grupos.','A referência é uma regra ativa.','Vale dentro da VPC.','A regra é de permissão.']},
+  {d:2, tags:['sec'], q:'Por que uma Network ACL precisa liberar portas efêmeras na resposta?',
+   o:['Porque a NACL é stateless e a resposta usa porta alta','Porque a NACL é stateful','Porque o Security Group bloqueia tudo','Porque o S3 exige isso'],
+   a:0,
+   e:['Correta: sem a regra de saída/entrada efêmera a resposta é descartada.','A NACL é stateless.','O Security Group é stateful.','S3 não usa NACL.']},
+  {d:2, tags:['sec'], q:'Qual recurso do S3 impede a exclusão de objetos por um período, no modelo WORM?',
+   o:['S3 Object Lock','S3 Versioning','S3 Lifecycle','S3 Transfer Acceleration'],
+   a:0,
+   e:['Correta: o Object Lock mantém os objetos imutáveis pelo prazo.','Versioning guarda versões, mas permite excluir.','Lifecycle expira objetos.','Transfer Acceleration acelera upload.']},
+  {d:2, tags:['sec'], q:'Qual recurso do AWS Backup protege os backups contra exclusão e alteração?',
+   o:['Vault Lock','Lifecycle','Cross-Region Copy','Backup plan'],
+   a:0,
+   e:['Correta: o Vault Lock aplica retenção imutável.','Lifecycle define expiração.','Cross-Region Copy replica.','Backup plan agenda.']},
+  {d:2, tags:['sec'], q:'Uma instância EC2 pode ter sido comprometida. Qual é a primeira ação recomendada?',
+   o:['Isolar a instância, trocando o Security Group e preservando evidências','Excluir a instância imediatamente','Desligar o CloudTrail','Remover o MFA da conta'],
+   a:0,
+   e:['Correta: isolar reduz o impacto e preserva a investigação.','Excluir apaga evidências.','O CloudTrail deve ser mantido.','Remover MFA piora a segurança.']},
+);
+
+BANCO_LONGO.push(
+  /* ---------- Domínio 3: Cloud Technology & Services ---------- */
+  {d:3, tags:['arq'], q:'Qual recurso do EC2 preserva o conteúdo da memória RAM ao desligar a instância?',
+   o:['Hibernação','Stop','Terminate','Reboot'],
+   a:0,
+   e:['Correta: a hibernação grava a RAM no disco e restaura depois.','Stop desliga sem preservar a RAM.','Terminate destrói a instância.','Reboot reinicia sem preservar o estado.']},
+  {d:3, tags:['cost'], q:'Como tornar um job resiliente às interrupções de instâncias Spot?',
+   o:['Salvar checkpoints e permitir retomada','Usar apenas uma instância','Desativar o Auto Scaling','Guardar tudo na memória'],
+   a:0,
+   e:['Correta: checkpoints permitem continuar de onde parou.','Uma instância aumenta o risco de parada total.','Auto Scaling ajuda a repor capacidade.','A memória é perdida na interrupção.']},
+  {d:3, tags:['arq'], q:'O que são os CPU credits das instâncias burstable (família T)?',
+   o:['Créditos que permitem picos de CPU acima da linha de base','Descontos no preço da instância','Limites de armazenamento','Licenças de sistema operacional'],
+   a:0,
+   e:['Correta: a instância acumula créditos e os usa nos picos.','Créditos não são desconto financeiro.','Não têm relação com disco.','Não são licenças.']},
+  {d:3, tags:['arq'], q:'Qual placement group é indicado para HPC com baixa latência entre instâncias?',
+   o:['Cluster','Spread','Partition','Elastic'],
+   a:0,
+   e:['Correta: o cluster agrupa instâncias próximas no mesmo rack.','Spread espalha para reduzir falhas simultâneas.','Partition separa em partições.','Elastic não é tipo de placement group.']},
+  {d:3, tags:['arq'], q:'Qual placement group reduz o risco de falhas simultâneas distribuindo instâncias em hardwares distintos?',
+   o:['Cluster','Spread','Partition','Dedicated'],
+   a:1,
+   e:['Cluster concentra e aumenta o risco comum.','Correta: o spread separa as instâncias em hardwares diferentes.','Partition é para grandes cargas distribuídas.','Dedicated é modelo de tenancy, não placement group.']},
+  {d:3, tags:['arq'], q:'Como reduzir o cold start de uma função Lambda crítica?',
+   o:['Configurar provisioned concurrency','Aumentar o timeout para 15 minutos','Usar instâncias Spot','Desativar o CloudWatch'],
+   a:0,
+   e:['Correta: a concorrência provisionada mantém ambientes prontos.','O timeout não elimina o cold start.','Spot é de EC2.','Sem logs você perde a observabilidade.']},
+  {d:3, tags:['arq'], q:'Qual recurso encaminha o resultado de uma invocação Lambda que falhou para uma fila ou tópico?',
+   o:['Destinos (destinations) da Lambda','Security Group','Placement group','Bucket policy'],
+   a:0,
+   e:['Correta: os destinos tratam sucesso e falha de execuções assíncronas.','Security Group é rede.','Placement group é de EC2.','Bucket policy é do S3.']},
+  {d:3, tags:['arq'], q:'Qual recurso do API Gateway limita a taxa de requisições por cliente?',
+   o:['Usage plans com throttling e API keys','Security Groups','Route tables','Bucket policies'],
+   a:0,
+   e:['Correta: os usage plans aplicam limites por consumidor.','Security Groups não controlam taxa de API.','Route tables são de rede.','Bucket policies são do S3.']},
+  {d:3, tags:['arq'], q:'Qual serviço orquestra um fluxo com várias etapas e esperas longas, mantendo o estado?',
+   o:['AWS Step Functions','AWS Lambda sozinho','Amazon SQS','Amazon SNS'],
+   a:0,
+   e:['Correta: o Step Functions mantém o estado do fluxo.','Lambda tem limite de 15 minutos por execução.','SQS é fila.','SNS é publicação.']},
+  {d:3, tags:['arq'], q:'Quando escolher Amazon EKS em vez de Amazon ECS?',
+   o:['Quando a equipe já usa Kubernetes e quer portabilidade','Quando quer evitar contêineres','Quando precisa de banco relacional','Quando não quer orquestração'],
+   a:0,
+   e:['Correta: o EKS faz sentido para quem padronizou Kubernetes.','Os dois executam contêineres.','Banco é outro serviço.','Sem orquestração seria outro modelo.']},
+  {d:3, tags:['sec'], q:'Qual recurso do Amazon ECR verifica vulnerabilidades nas imagens de contêiner?',
+   o:['Image scanning','Lifecycle policy','Repository policy','Cross-region replication'],
+   a:0,
+   e:['Correta: o scanning aponta CVEs na imagem.','Lifecycle limpa imagens antigas.','Repository policy controla acesso.','Replication copia imagens entre regiões.']},
+  {d:3, tags:['arq'], q:'Qual serviço executa uma aplicação web em contêiner sem exigir a administração de cluster?',
+   o:['AWS App Runner','Amazon EKS com nodes','Amazon EC2','AWS Batch'],
+   a:0,
+   e:['Correta: o App Runner entrega o serviço pronto para escalar.','EKS com nodes exige administrar o cluster.','EC2 exige administrar a instância.','Batch é para jobs em lote.']},
+  {d:3, tags:['arq'], q:'Qual recurso do S3 é recomendado para arquivos grandes e uploads instáveis?',
+   o:['Multipart upload','Versioning','Object Lock','Static website hosting'],
+   a:0,
+   e:['Correta: o multipart divide o arquivo e permite retomar partes.','Versioning guarda versões.','Object Lock impede exclusão.','Website hosting serve conteúdo.']},
+  {d:3, tags:['cost'], q:'Como fazer o consumidor de um bucket pagar pela transferência de dados?',
+   o:['Ativar Requester Pays','Ativar Transfer Acceleration','Usar Versioning','Usar Block Public Access'],
+   a:0,
+   e:['Correta: o Requester Pays transfere o custo de download ao solicitante.','Transfer Acceleration acelera e cobra.','Versioning guarda versões.','Block Public Access restringe acesso.']},
+  {d:3, tags:['arq'], q:'Qual volume EBS é indicado para bancos com IOPS altíssimo e latência baixa?',
+   o:['io2 Block Express','st1','sc1','gp2'],
+   a:0,
+   e:['Correta: o io2 Block Express entrega alto IOPS e baixa latência.','st1 é HDD para throughput.','sc1 é HDD frio e barato.','gp2 é uso geral e inferior ao io2.']},
+  {d:3, tags:['cost'], q:'Qual classe do EFS reduz custo para arquivos acessados raramente?',
+   o:['EFS Infrequent Access','EFS Standard','EFS One Zone Standard','EFS Provisioned'],
+   a:0,
+   e:['Correta: a classe IA cobra menos pelo armazenamento ocioso.','Standard é para acesso frequente.','One Zone reduz durabilidade, não é a classe de acesso.','Provisioned é modo de throughput.']},
+  {d:3, tags:['arq'], q:'Qual serviço de arquivos é otimizado para cargas de HPC e machine learning?',
+   o:['Amazon FSx for Lustre','Amazon EFS','Amazon S3 Glacier','Amazon EBS'],
+   a:0,
+   e:['Correta: o Lustre é paralelo e de alta performance.','EFS é uso geral Linux.','Glacier é arquivo frio.','EBS é disco de instância.']},
+  {d:3, tags:['arq'], q:'Qual dispositivo transfere petabytes de dados para a AWS em locais com pouca banda?',
+   o:['AWS Snowball Edge','AWS DataSync','AWS Storage Gateway','AWS Backup'],
+   a:0,
+   e:['Correta: o Snowball é um dispositivo físico enviado ao cliente.','DataSync usa a rede.','Storage Gateway integra de forma contínua.','Backup protege dados existentes.']},
+  {d:3, tags:['arq'], q:'Qual serviço sincroniza arquivos entre armazenamento local, EFS e S3 de forma gerenciada?',
+   o:['AWS DataSync','AWS Snowball','AWS Backup','Amazon CloudFront'],
+   a:0,
+   e:['Correta: o DataSync automatiza a cópia pela rede.','Snowball é para volume físico.','Backup é para proteger dados.','CloudFront entrega conteúdo.']},
+  {d:3, tags:['arq'], q:'Qual serviço oferece SFTP, FTPS e FTP gerenciados sobre o S3 e o EFS?',
+   o:['AWS Transfer Family','AWS DataSync','AWS Direct Connect','AWS Storage Gateway'],
+   a:0,
+   e:['Correta: o Transfer Family mantém os protocolos de arquivo.','DataSync é cópia em lote.','Direct Connect é link de rede.','Storage Gateway expõe protocolos de arquivo locais.']},
+  {d:3, tags:['arq'], q:'Qual serviço mantém um pool de conexões para o RDS e reduz a sobrecarga de conexões?',
+   o:['Amazon RDS Proxy','Amazon ElastiCache','Amazon Redshift','AWS DMS'],
+   a:0,
+   e:['Correta: o RDS Proxy multiplexa e gerencia conexões.','ElastiCache é cache.','Redshift é analítico.','DMS migra bancos.']},
+  {d:3, tags:['cost'], q:'Qual recurso do DynamoDB exclui itens automaticamente após uma data?',
+   o:['TTL','DAX','Streams','Global Tables'],
+   a:0,
+   e:['Correta: o TTL apaga itens expirados sem custo de escrita.','DAX é cache.','Streams captura alterações.','Global Tables replica entre regiões.']},
+  {d:3, tags:['arq'], q:'Qual recurso do DynamoDB permite leitura e escrita em várias regiões?',
+   o:['Global Tables','DAX','TTL','On-Demand capacity'],
+   a:0,
+   e:['Correta: as Global Tables replicam a tabela entre regiões.','DAX é cache local.','TTL expira itens.','On-Demand ajusta capacidade.']},
+  {d:3, tags:['arq'], q:'Qual recurso do Redshift consulta dados diretamente no S3 sem carregá-los no cluster?',
+   o:['Redshift Spectrum','Redshift Serverless','Aurora Global Database','DynamoDB Streams'],
+   a:0,
+   e:['Correta: o Spectrum consulta o data lake externo.','Serverless ajusta a capacidade do cluster.','Aurora é outro banco.','Streams é do DynamoDB.']},
+  {d:3, tags:['arq'], q:'Qual é a diferença entre Kinesis Data Streams e Data Firehose?',
+   o:['Streams dá controle em tempo real; Firehose entrega em lote para destinos','Firehose é banco relacional','Streams só grava no S3','Os dois são de backup'],
+   a:0,
+   e:['Correta: Streams é para processamento próprio; Firehose faz a entrega gerenciada.','Firehose não é banco.','Streams pode alimentar vários consumidores.','Não são serviços de backup.']},
+  {d:3, tags:['arq'], q:'Qual serviço cataloga dados e executa jobs de ETL sem servidor?',
+   o:['AWS Glue','Amazon Athena','Amazon EMR','AWS DataSync'],
+   a:0,
+   e:['Correta: o Glue tem catálogo e jobs de ETL.','Athena consulta com SQL.','EMR executa clusters Hadoop/Spark.','DataSync copia arquivos.']},
+
+  /* ---------- Domínio 4: Billing, Pricing & Support ---------- */
+  {d:4, tags:['cost'], q:'Qual é a principal vantagem do Compute Savings Plan sobre uma Reserved Instance de EC2?',
+   o:['Aplica o desconto a EC2, Lambda e Fargate em qualquer região','Dispensa qualquer compromisso','Só vale para o S3','Dobra a capacidade'],
+   a:0,
+   e:['Correta: o Compute Savings Plan é mais flexível que a RI.','Ele exige compromisso de 1 ou 3 anos.','Não cobre S3.','Não altera a capacidade contratada.']},
+  {d:4, tags:['cost'], q:'Qual diferença existe entre Reserved Instance convertible e standard?',
+   o:['A convertible pode ser trocada por outra família de instância','A standard pode ser trocada a qualquer momento','As duas são idênticas','A convertible não dá desconto'],
+   a:0,
+   e:['Correta: a convertible permite troca, com desconto um pouco menor.','A standard não permite troca de família.','São modelos diferentes.','As duas oferecem desconto.']},
+  {d:4, tags:['cost'], q:'Qual opção oferece o maior desconto, mas pode ser interrompida com pouco aviso?',
+   o:['Spot','On-Demand','Reserved','Dedicated Host'],
+   a:0,
+   e:['Correta: o Spot pode chegar a descontos muito altos, com interrupção.','On-Demand é o preço cheio.','Reserved tem desconto menor e sem interrupção.','Dedicated é caro.']},
+  {d:4, tags:['cost'], q:'O que é necessário para que as tags apareçam nos relatórios de alocação de custos?',
+   o:['Ativar as tags de alocação de custos no faturamento','Criar a tag na instância apenas','Usar a conta root','Desativar o Cost Explorer'],
+   a:0,
+   e:['Correta: a tag precisa ser ativada como chave de alocação.','Criar sem ativar não gera relatório.','A root não é requisito.','O Cost Explorer é necessário.']},
+  {d:4, tags:['cost'], q:'Como receber um alerta quando o gasto estimado do mês passar de um valor?',
+   o:['Criar um budget de custo com alerta','Criar um bucket no S3','Ativar o MFA','Criar uma VPC'],
+   a:0,
+   e:['Correta: o AWS Budgets envia alerta por e-mail ou SNS.','S3 não monitora custos.','MFA é segurança.','VPC é rede.']},
+  {d:4, tags:['cost'], q:'Como é calculado o preço dos planos de suporte Business e Enterprise?',
+   o:['Com base no uso mensal da conta','Com base no número de buckets','É um valor fixo igual para todos','Com base no número de usuários IAM'],
+   a:0,
+   e:['Correta: o valor acompanha o gasto mensal.','Buckets não entram no cálculo.','O valor varia com o uso.','Usuários IAM não definem o preço.']},
+  {d:4, tags:['cost'], q:'Uma empresa com gasto muito alto quer negociar preços e condições específicas. Qual caminho?',
+   o:['Enterprise Discount Program / contrato privado com a AWS','Comprar tudo no Marketplace','Usar somente Free Tier','Desativar o faturamento consolidado'],
+   a:0,
+   e:['Correta: contratos privados e EDP atendem grandes volumes.','Marketplace é para software de terceiros.','Free Tier é limitado.','O consolidado costuma ajudar no desconto.']},
+  {d:4, tags:['cost'], q:'Como aparece a cobrança de um software comprado no AWS Marketplace?',
+   o:['Na mesma fatura da AWS','Em uma fatura separada do fornecedor','Nunca é cobrada','Só em dólar na conta root'],
+   a:0,
+   e:['Correta: o Marketplace é consolidado na fatura AWS.','A AWS centraliza a cobrança.','O software é cobrado.','A moeda depende da conta, não da root.']},
+  {d:4, tags:['cost'], q:'O que acontece com os serviços do Free Tier após os 12 meses iniciais?',
+   o:['Passam a ser cobrados pelo preço normal','Continuam gratuitos para sempre','São desativados automaticamente','Viram Reserved Instances'],
+   a:0,
+   e:['Correta: o período gratuito termina e o uso passa a ser cobrado.','Só algumas ofertas são sempre gratuitas.','Os recursos continuam ativos.','O modelo de compra não muda sozinho.']},
+  {d:4, tags:['cost'], q:'Qual transferência de dados gera cobrança?',
+   o:['Saída para a internet e entre regiões','Entrada na AWS pela internet','Upload para o S3','Tráfego dentro da mesma AZ'],
+   a:0,
+   e:['Correta: saída para a internet e tráfego entre regiões são cobrados.','A entrada costuma ser gratuita.','Upload é entrada.','Dentro da AZ normalmente não há cobrança.']},
+);
+
+/*__DADOS__*/
+
+/* ================================================================
+   MOTOR
+   ================================================================ */
+const LS_BEST = 'nuvemSimuladosBest';
+const LS_PREFS = 'nuvemSimuladosPrefs';
+const LS_A11Y = 'nuvemA11ySimulados';
+
+let S = null;
+let simAtual = null;
+let prefs = {mute:false};
+try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(LS_PREFS) || '{}')); } catch (e) {}
+let best = {};
+try { best = JSON.parse(localStorage.getItem(LS_BEST) || '{}'); } catch (e) {}
+
+/* ---- utilidades ---- */
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function mmss(seg){
+  seg = Math.max(0, Math.round(seg));
+  const m = Math.floor(seg / 60), s = seg % 60;
+  return pad2(m) + ':' + pad2(s);
+}
+function pctDe(acertos, total){ return total ? Math.round(acertos / total * 100) : 0; }
+function rngSemente(seed){
+  let a = seed >>> 0;
+  return function(){
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function embaralhar(arr, rand){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(rand() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function distribuir(n){
+  const pesos = [24, 30, 34, 12].map(w => n * w / 100);
+  const base = pesos.map(Math.floor);
+  let sobra = n - base.reduce((s, x) => s + x, 0);
+  const ordem = pesos
+    .map((v, i) => ({i, frac: v - Math.floor(v)}))
+    .sort((a, b) => b.frac - a.frac);
+  for (let k = 0; k < sobra; k++) base[ordem[k % 4].i]++;
+  return base;
+}
+
+/* ---- motivação para quem fica abaixo da nota de corte ---- */
+const FRASES_MOTIVO = [
+  'Quase lá! Cada erro é um mapa do que revisar — e agora você sabe exatamente onde olhar.',
+  'Nota de corte é meta, não sentença. Respire, leia os comentários e volte mais forte.',
+  'Errar no simulado é barato; errar na prova custa caro. Use este resultado a seu favor.',
+  'Você não precisa acertar tudo: precisa acertar 70%. E isso se treina, questão por questão.',
+  'Aprovação é repetição bem feita. Esta tentativa já mostrou o caminho.',
+  'Conferiu o gabarito? Então o estudo já começou. A próxima rodada tende a ser melhor.',
+  'Hoje o simulado ganhou. Na próxima, a revanche é sua.',
+  'Foco no ponto mais fraco: é ali que a sua nota sobe mais rápido.',
+  'Não é sorte, é prática acumulada. Você já está no jogo.',
+  'Transforme a frustração em revisão: 15 minutos no gabarito valem mais que uma hora de releitura.',
+  'Respira. Lê o comentário de cada erro. Tenta de novo. É assim que se chega aos 70%.',
+  'Cada tentativa reduz o que você não sabe. Continue: a curva é de subida.',
+  'O exame cobra consistência, não perfeição. Revise os erros e mantenha o ritmo.',
+  'Ainda não foi desta vez — mas foi mais perto do que você imagina. Vamos de novo?',
+];
+const DICAS_DOM = {
+  1:'Reveja conceitos de nuvem, modelos de implantação, Well-Architected e CAF.',
+  2:'Reforce IAM, responsabilidade compartilhada, criptografia e conformidade.',
+  3:'Revise computação, contêineres, armazenamento, bancos de dados e rede.',
+  4:'Volte aos modelos de preço, Budgets, Cost Explorer, planos de suporte e faturamento.',
+};
+
+function minimoAprovacao(total){
+  return total ? Math.ceil(total * 0.695) : 0;
+}
+function hashTexto(txt){
+  let h = 0;
+  for (let i = 0; i < txt.length; i++) h = (Math.imul(h, 31) + txt.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+function dominioParaReforcar(porDom){
+  let alvo = null, maiorPerda = -1, menorPct = 101;
+  [1, 2, 3, 4].forEach(d => {
+    const info = porDom[d];
+    if (!info || !info.n) return;
+    const pct = Math.round(info.ok / info.n * 100);
+    const perda = info.n - info.ok;
+    if (perda > maiorPerda || (perda === maiorPerda && pct < menorPct)){
+      alvo = d; maiorPerda = perda; menorPct = pct;
+    }
+  });
+  return {d: alvo, pct: alvo == null ? 0 : menorPct, perda: Math.max(0, maiorPerda)};
+}
+function motivacaoDe(r, simId){
+  const faltam = Math.max(0, minimoAprovacao(r.total) - r.acertos);
+  const frase = FRASES_MOTIVO[hashTexto(simId + '|' + r.pct + '|' + r.acertos + '|' + r.total) % FRASES_MOTIVO.length];
+  return {faltam, frase, alvo: dominioParaReforcar(r.porDom)};
+}
+
+/* ---- som ---- */
+const sfx = (() => {
+  let ctx = null;
+  function ac(){
+    if (!ctx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tom(freq, ini, dur, tipo, vol){
+    const c = ac(); if (!c || prefs.mute) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = tipo || 'sine';
+    o.frequency.value = freq;
+    const t0 = c.currentTime + (ini || 0);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(vol == null ? .08 : vol, t0 + .015);
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + .03);
+  }
+  return {
+    unlock(){ ac(); },
+    click(){ tom(520, 0, .06, 'triangle', .05); },
+    ok(){ tom(660, 0, .1); tom(880, .1, .14); },
+    bad(){ tom(220, 0, .16, 'sawtooth', .05); },
+    fim(){ tom(523, 0, .12); tom(659, .12, .12); tom(784, .24, .22); },
+    tick(){ tom(440, 0, .05, 'square', .03); }
+  };
+})();
+
+/* ---- acessibilidade ---- */
+const a11y = {contrast:false, big:false, nomotion:false};
+try { Object.assign(a11y, JSON.parse(localStorage.getItem(LS_A11Y) || '{}')); } catch (e) {}
+function applyA11y(){
+  document.body.classList.toggle('a11y-contrast', !!a11y.contrast);
+  document.body.classList.toggle('a11y-big', !!a11y.big);
+  document.body.classList.toggle('a11y-nomotion', !!a11y.nomotion);
+  $$('[data-a11y]').forEach(i => { i.checked = !!a11y[i.dataset.a11y]; });
+  try { localStorage.setItem(LS_A11Y, JSON.stringify(a11y)); } catch (e) {}
+}
+let focoA11y = null;
+function abrirA11y(origem){
+  focoA11y = origem || document.activeElement;
+  $('#a11yPanel').classList.add('open');
+  $('#btnA11y').setAttribute('aria-expanded', 'true');
+  $('#a11yClose').focus();
+}
+function fecharA11y(){
+  $('#a11yPanel').classList.remove('open');
+  $('#btnA11y').setAttribute('aria-expanded', 'false');
+  if (focoA11y && focoA11y.focus) focoA11y.focus();
+}
+
+/* ---- navegação entre telas ---- */
+function ver(id){
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === id));
+  window.scrollTo({top:0, behavior: 'auto'});
+}
+
+/* ---- catálogo ---- */
+function todosSimulados(){
+  return CURTOS.concat(LONGOS);
+}
+function melhorDe(id){ return best[id]; }
+
+function cardSimulado(sim, indice){
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = 'cardSim';
+  el.setAttribute('data-id', sim.id);
+  const nota = melhorDe(sim.id);
+  const badge = (nota == null)
+    ? '<span class="kind">' + (sim.tipo === 'curto' ? 'curto' : 'longo') + '</span>'
+    : '<span class="best' + (nota < 70 ? ' low' : '') + '">melhor ' + nota + '%</span>';
+  el.innerHTML =
+    badge +
+    '<span class="num">' + String(indice).padStart(2, '0') + ' · ' + (sim.tipo === 'curto' ? 'CURTO' : 'LONGO') + '</span>' +
+    '<h3>' + sim.titulo + '</h3>' +
+    '<p>' + sim.foco + '</p>' +
+    '<span class="meta"><span>' + sim.qtdLabel + '</span><span>' + sim.tempo + ' min</span>' +
+      '<span>' + (sim.imediato ? 'correção na hora' : 'correção no final') + '</span></span>';
+  el.addEventListener('click', () => abrirInicio(sim));
+  return el;
+}
+
+function montarCatalogo(){
+  const gc = $('#gridCurtos'), gl = $('#gridLongos');
+  gc.innerHTML = ''; gl.innerHTML = '';
+  CURTOS.forEach((s, i) => gc.appendChild(cardSimulado(s, i + 1)));
+  LONGOS.forEach((s, i) => gl.appendChild(cardSimulado(s, i + 1)));
+}
+
+/* ---- folha de início ---- */
+function abrirInicio(sim){
+  simAtual = sim;
+  $('#iniBadge').textContent = sim.tipo === 'curto' ? 'SIMULADO CURTO' : 'SIMULADO LONGO';
+  $('#iniTitulo').textContent = sim.titulo;
+  $('#iniFoco').textContent = sim.foco;
+  $('#iniQtd').textContent = sim.qtdLabel;
+  $('#iniTempo').textContent = sim.tempo + ' min';
+  $('#modoImediato').checked = !!sim.imediato;
+  $('#modoFinal').checked = !sim.imediato;
+  $('#inicio').hidden = false;
+  $('#iniNome').value = '';
+  sfx.click();
+  $('#iniNome').focus();
+}
+
+function fecharInicio(){
+  $('#inicio').hidden = true;
+  simAtual = null;
+}
+
+/* ---- montagem do simulado longo (determinística) ---- */
+function montarLongo(sim){
+  const rand = rngSemente(sim.seed);
+  const alvo = distribuir(sim.n);
+  const porDom = {1:[], 2:[], 3:[], 4:[]};
+  BANCO_LONGO.forEach(q => { (porDom[q.d] || (porDom[q.d] = [])).push(q); });
+
+  let escolhidas = [];
+  [1, 2, 3, 4].forEach((d, k) => {
+    const lista = embaralhar(porDom[d] || [], rand);
+    let pool = lista;
+    /* simulados com foco (segurança, arquitetura, custos) priorizam as questões com a tag */
+    if (sim.tags && sim.tags.length){
+      const pref = lista.filter(q => q.tags && q.tags.some(t => sim.tags.indexOf(t) >= 0));
+      const resto = lista.filter(q => pref.indexOf(q) < 0);
+      pool = pref.concat(resto);
+    }
+    escolhidas = escolhidas.concat(pool.slice(0, alvo[k]));
+  });
+
+  if (escolhidas.length < sim.n){
+    const usados = new Set(escolhidas);
+    const resto = embaralhar(BANCO_LONGO.filter(q => !usados.has(q)), rand);
+    escolhidas = escolhidas.concat(resto.slice(0, sim.n - escolhidas.length));
+  }
+  return embaralhar(escolhidas, rand);
+}
+
+/* ---- prova ---- */
+function iniciarProva(){
+  const sim = simAtual;
+  if (!sim) return;
+  const imediato = $('#modoImediato').checked;
+  const nome = ($('#iniNome').value || '').trim();
+  const perguntas = sim.tipo === 'longo' ? montarLongo(sim) : sim.questoes.slice();
+
+  S = {
+    sim, perguntas, nome,
+    idx: 0,
+    respostas: new Array(perguntas.length).fill(null),
+    reveladas: new Array(perguntas.length).fill(false),
+    imediato,
+    total: sim.tempo * 60,
+    restante: sim.tempo * 60,
+    timer: null,
+    iniciadoEm: Date.now(),
+    finalizado: false
+  };
+
+  fecharInicio();
+  ver('prova');
+  $('#exTitulo').textContent = sim.titulo;
+  $('#exFoco').textContent = sim.foco;
+  $('#btnMapa').setAttribute('aria-expanded', 'false');
+  $('#mapaPanel').hidden = true;
+  renderQuestao();
+  iniciarTimer();
+  sfx.unlock();
+  $('#main').focus();
+}
+
+function iniciarTimer(){
+  clearInterval(S.timer);
+  atualizarTimer();
+  S.timer = setInterval(() => {
+    S.restante--;
+    if (S.restante <= 0){
+      S.restante = 0;
+      atualizarTimer();
+      finalizar('tempo');
+      return;
+    }
+    atualizarTimer();
+    if (S.restante <= 60 && S.restante % 10 === 0) sfx.tick();
+  }, 1000);
+}
+
+function atualizarTimer(){
+  $('#exTimer').textContent = mmss(S.restante);
+  $('#exTimerBox').classList.toggle('urgente', S.restante <= 60);
+}
+
+function renderQuestao(){
+  const q = S.perguntas[S.idx];
+  const dom = DOMS[q.d] || DOMS[3];
+  const tag = $('#exDom');
+  tag.textContent = dom.nome + ' · ' + dom.peso + '%';
+  tag.className = 'domTag ' + dom.cls;
+
+  $('#exNum').textContent = (S.idx + 1) + '/' + S.perguntas.length;
+  $('#exQnum').textContent = 'Questão ' + (S.idx + 1) + ' de ' + S.perguntas.length;
+  $('#exQ').textContent = q.q;
+  $('#exProgress').style.width = ((S.idx) / S.perguntas.length * 100) + '%';
+
+  const revelada = S.imediato && S.reveladas[S.idx];
+  const escolhida = S.respostas[S.idx];
+  const box = $('#exOpts');
+  box.innerHTML = '';
+
+  q.o.forEach((texto, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt';
+    b.setAttribute('aria-pressed', escolhida === i ? 'true' : 'false');
+    b.innerHTML = '<span class="letter" aria-hidden="true">' + LETRAS[i] + '</span><span>' + texto + '</span>';
+    if (revelada){
+      b.disabled = true;
+      if (i === q.a) b.classList.add('correct');
+      else if (i === escolhida) b.classList.add('wrong');
+    } else {
+      b.addEventListener('click', () => responder(i));
+    }
+    box.appendChild(b);
+
+    if (revelada && (i !== q.a)){
+      const why = document.createElement('p');
+      why.className = 'optWhy';
+      why.innerHTML = '<b>' + LETRAS[i] + ')</b> ' + q.e[i];
+      box.appendChild(why);
+    }
+  });
+
+  if (revelada){
+    const exp = document.createElement('p');
+    exp.className = 'optWhy';
+    exp.innerHTML = '<b>Por que ' + LETRAS[q.a] + ' é a certa:</b> ' + q.e[q.a];
+    box.appendChild(exp);
+    aviso(escolhida === q.a
+      ? '✅ Correto! ' + q.e[q.a]
+      : '❌ Errou. A resposta certa é ' + LETRAS[q.a] + ') ' + q.o[q.a] + '. ' + q.e[q.a],
+      escolhida === q.a ? 'ok' : 'bad');
+  } else {
+    aviso('Escolha uma alternativa. ' + (S.imediato ? 'A correção aparece na hora.' : 'A correção aparece no final.'), '');
+  }
+
+  $('#btnAnterior').disabled = S.idx === 0;
+  const ultima = S.idx === S.perguntas.length - 1;
+  $('#btnProxima').hidden = ultima;
+  $('#btnProxima').textContent = 'Próxima ▶';
+  $('#btnFinalizar').hidden = !ultima;
+  renderMapa();
+}
+
+function aviso(texto, tipo){
+  const el = $('#exMsg');
+  el.textContent = texto;
+  el.className = 'msg' + (tipo ? ' ' + tipo : '');
+}
+
+function responder(i){
+  if (S.finalizado) return;
+  if (S.imediato && S.reveladas[S.idx]) return;
+  S.respostas[S.idx] = i;
+  const q = S.perguntas[S.idx];
+
+  if (S.imediato){
+    S.reveladas[S.idx] = true;
+    if (i === q.a) sfx.ok(); else sfx.bad();
+  } else {
+    sfx.click();
+  }
+  renderQuestao();
+  renderMapa();
+}
+
+function irPara(i){
+  if (i < 0 || i >= S.perguntas.length) return;
+  S.idx = i;
+  renderQuestao();
+  $('#exQ').scrollIntoView({block:'nearest', behavior:'auto'});
+}
+
+function proxima(){ irPara(S.idx + 1); }
+
+function renderMapa(){
+  const g = $('#mapaGrid');
+  if (!g) return;
+  g.innerHTML = '';
+  S.perguntas.forEach((q, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = i + 1;
+    b.setAttribute('aria-label', 'Ir para a questão ' + (i + 1) + (S.respostas[i] != null ? ' (respondida)' : ' (em branco)'));
+    if (S.respostas[i] != null) b.classList.add('resp');
+    if (i === S.idx) b.classList.add('atual');
+    b.addEventListener('click', () => irPara(i));
+    g.appendChild(b);
+  });
+}
+
+/* ---- finalização ---- */
+function calcularResultado(perguntas, respostas, totalSeg, restanteSeg, motivo){
+  const total = perguntas.length;
+  let acertos = 0;
+  const porDom = {1:{ok:0, n:0}, 2:{ok:0, n:0}, 3:{ok:0, n:0}, 4:{ok:0, n:0}};
+  perguntas.forEach((q, i) => {
+    const d = porDom[q.d] || (porDom[q.d] = {ok:0, n:0});
+    d.n++;
+    if (respostas[i] === q.a){ acertos++; d.ok++; }
+  });
+  const pct = pctDe(acertos, total);
+  return {
+    acertos, total, pct,
+    aprovado: pct >= 70,
+    porDom,
+    usados: Math.max(0, totalSeg - restanteSeg),
+    motivo
+  };
+}
+
+function finalizar(motivo){
+  if (!S || S.finalizado) return;
+  S.finalizado = true;
+  clearInterval(S.timer);
+
+  const r = calcularResultado(S.perguntas, S.respostas, S.total, S.restante, motivo);
+  r.motivacao = motivacaoDe(r, S.sim.id + '#' + S.iniciadoEm);
+  S.resultado = r;
+
+  if (!best[S.sim.id] || r.pct > best[S.sim.id]){
+    best[S.sim.id] = r.pct;
+    try { localStorage.setItem(LS_BEST, JSON.stringify(best)); } catch (e) {}
+  }
+
+  renderResultado();
+  ver('resultado');
+  sfx.fim();
+  $('#resTitulo').focus && $('#resTitulo').focus();
+}
+
+function nomeExibicao(estado){
+  const st = estado || S;
+  return (st && st.nome) ? st.nome : 'Aluno(a)';
+}
+function dataHora(){
+  const d = new Date();
+  return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() +
+    ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+
+function renderResultado(){
+  const r = S.resultado;
+  const score = $('#resScore');
+  score.textContent = r.pct + '%';
+  score.className = 'resScore ' + (r.aprovado ? 'aprovado' : 'reprovado');
+
+  $('#resTitulo').textContent = r.aprovado ? 'Aprovado no simulado 🎉' : 'Ainda não foi aprovado';
+  $('#resSub').textContent = nomeExibicao() + ' · ' + S.sim.titulo + ' · ' + dataHora() +
+    (r.motivo === 'tempo' ? ' · tempo esgotado' : '');
+
+  $('#resStatus').innerHTML = r.aprovado
+    ? '<span class="pill ok">✅ ' + r.pct + '% — aprovado (mínimo 70%)</span>'
+    : '<span class="pill bad">⚠️ ' + r.pct + '% — abaixo de 70%</span>';
+
+  const erros = r.total - r.acertos;
+  const brancos = S.respostas.filter(x => x == null).length;
+  $('#resStats').innerHTML =
+    '<div><span>Acertos</span><b>' + r.acertos + '</b></div>' +
+    '<div><span>Erros</span><b>' + (erros - brancos) + '</b></div>' +
+    '<div><span>Em branco</span><b>' + brancos + '</b></div>' +
+    '<div><span>Nota</span><b>' + r.pct + '%</b></div>' +
+    '<div><span>Tempo usado</span><b>' + mmss(r.usados) + '</b></div>';
+
+  const caixa = $('#resMotiva');
+  if (r.aprovado){
+    caixa.hidden = true;
+  } else {
+    const mo = S.resultado.motivacao || motivacaoDe(r, S.sim.id);
+    caixa.hidden = false;
+    $('#motivaTitulo').textContent = mo.faltam <= 0
+      ? 'Você está no limite — garanta uma margem'
+      : (mo.faltam === 1 ? 'Faltou 1 acerto para a aprovação'
+                         : 'Faltaram ' + mo.faltam + ' acertos para a aprovação');
+    $('#motivaTexto').textContent = mo.frase;
+
+    let dica = '';
+    if (mo.alvo.d){
+      const info = r.porDom[mo.alvo.d];
+      dica = 'O caminho mais curto é ' + DOMS[mo.alvo.d].nome + ': você acertou ' +
+        info.ok + ' de ' + info.n + ' (' + mo.alvo.pct + '%). ' + DICAS_DOM[mo.alvo.d];
+    }
+    if (brancos > 0){
+      dica += (dica ? ' ' : '') + 'Você deixou ' + brancos +
+        (brancos === 1 ? ' questão em branco' : ' questões em branco') +
+        '; no exame, elimine alternativas e marque — zero é a única resposta que nunca pontua.';
+    }
+    $('#motivaDica').textContent = dica;
+    $('#motivaDica').hidden = !dica;
+  }
+
+  $('#resDoms').innerHTML = [1, 2, 3, 4].filter(d => (r.porDom[d] || {n:0}).n > 0).map(d => {
+    const info = r.porDom[d] || {ok:0, n:0};
+    const p = info.n ? Math.round(info.ok / info.n * 100) : 0;
+    return '<div class="domRow"><span>' + DOMS[d].nome + '</span>' +
+      '<span class="bar"><i style="width:' + p + '%"></i></span>' +
+      '<span class="pct">' + info.ok + '/' + info.n + '</span></div>';
+  }).join('');
+
+  $('#resRevisao').innerHTML = S.perguntas.map((q, i) => {
+    const marcada = S.respostas[i];
+    const certa = marcada === q.a;
+    const cls = marcada == null ? 'skip' : (certa ? 'ok' : 'bad');
+    const rotulo = marcada == null ? 'em branco' : (certa ? 'acertou' : 'errou');
+
+    const erradas = q.o.map((t, k) => k === q.a ? '' :
+      '<b>' + LETRAS[k] + ')</b> ' + t + ' — ' + q.e[k]).filter(Boolean).join('<br>');
+
+    return '<div class="revItem">' +
+      '<div class="revHead"><span class="n">' + (i + 1) + '.</span>' +
+        '<span class="st ' + cls + '">' + rotulo + '</span>' +
+        '<span class="domTag ' + DOMS[q.d].cls + '">' + DOMS[q.d].curto + '</span></div>' +
+      '<p class="revQ">' + q.q + '</p>' +
+      '<p class="revLine">Sua resposta: <b>' +
+        (marcada == null ? '—' : LETRAS[marcada] + ') ' + q.o[marcada]) + '</b></p>' +
+      (certa ? '' : '<p class="revLine">Resposta certa: <b>' + LETRAS[q.a] + ') ' + q.o[q.a] + '</b></p>') +
+      '<div class="revExp"><b>Por que ' + LETRAS[q.a] + ' é a certa:</b> ' + q.e[q.a] +
+        '<br><br><b>Por que as outras não servem:</b><br>' + erradas + '</div>' +
+      '</div>';
+  }).join('');
+
+  $('#resMsg').textContent = '';
+}
+
+/* ---- relatório / exportação ---- */
+function relatorioTexto(estado){
+  const st = estado || S;
+  const r = st.resultado;
+  const linhas = [];
+  linhas.push('ESCOLA DA NUVEM · SIMULADO CLF-C02');
+  linhas.push('='.repeat(46));
+  linhas.push('Simulado: ' + st.sim.titulo);
+  linhas.push('Aluno(a): ' + nomeExibicao(st));
+  linhas.push('Data: ' + dataHora());
+  linhas.push('Questões: ' + r.total + '   Acertos: ' + r.acertos + '   Erros: ' + (r.total - r.acertos - st.respostas.filter(x => x == null).length) +
+    '   Em branco: ' + st.respostas.filter(x => x == null).length);
+  linhas.push('NOTA: ' + r.pct + '%  —  ' + (r.aprovado ? 'APROVADO (mínimo 70%)' : 'REPROVADO (mínimo 70%)'));
+  if (!r.aprovado){
+    const mo = r.motivacao || motivacaoDe(r, st.sim.id);
+    linhas.push('FALTARAM: ' + mo.faltam + (mo.faltam === 1 ? ' acerto' : ' acertos') + ' para a nota de corte (70%)');
+    if (mo.alvo.d){
+      const info = r.porDom[mo.alvo.d];
+      linhas.push('FOCO: ' + DOMS[mo.alvo.d].nome + ' (' + info.ok + '/' + info.n + ') — ' + DICAS_DOM[mo.alvo.d]);
+    }
+    linhas.push('MENSAGEM: ' + mo.frase);
+  }
+  linhas.push('Tempo usado: ' + mmss(r.usados) + ' de ' + mmss(st.total) +
+    (r.motivo === 'tempo' ? ' (tempo esgotado)' : ''));
+  linhas.push('');
+  linhas.push('POR DOMÍNIO');
+  [1, 2, 3, 4].filter(d => (r.porDom[d] || {n:0}).n > 0).forEach(d => {
+    const info = r.porDom[d] || {ok:0, n:0};
+    linhas.push('  ' + DOMS[d].nome + ': ' + info.ok + '/' + info.n +
+      ' (' + (info.n ? Math.round(info.ok / info.n * 100) : 0) + '%)');
+  });
+  linhas.push('');
+  linhas.push('GABARITO COMENTADO');
+  linhas.push('-'.repeat(46));
+  st.perguntas.forEach((q, i) => {
+    const marcada = st.respostas[i];
+    const certa = marcada === q.a;
+    linhas.push('');
+    linhas.push((i + 1) + '. ' + (marcada == null ? '[EM BRANCO]' : (certa ? '[ACERTOU]' : '[ERROU]')) +
+      ' (' + DOMS[q.d].curto + ')');
+    linhas.push('   ' + q.q);
+    linhas.push('   Sua resposta: ' + (marcada == null ? '—' : LETRAS[marcada] + ') ' + q.o[marcada]));
+    if (!certa) linhas.push('   Resposta certa: ' + LETRAS[q.a] + ') ' + q.o[q.a]);
+    linhas.push('   Por que ' + LETRAS[q.a] + ' é a certa: ' + q.e[q.a]);
+    q.o.forEach((t, k) => {
+      if (k !== q.a) linhas.push('   - ' + LETRAS[k] + ') ' + t + ': ' + q.e[k]);
+    });
+  });
+  linhas.push('');
+  linhas.push('='.repeat(46));
+  linhas.push('Gerado em ' + dataHora() + ' · Nuvem Simulados CLF-C02');
+  return linhas.join('\n');
+}
+
+function nomeArquivo(){
+  const d = new Date();
+  return 'simulado-' + S.sim.id + '-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) +
+    '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.txt';
+}
+
+function baixarTxt(){
+  try {
+    const blob = new Blob([relatorioTexto()], {type:'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = nomeArquivo();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    $('#resMsg').textContent = 'Arquivo gerado: ' + nomeArquivo();
+  } catch (e) {
+    $('#resMsg').textContent = 'Não foi possível baixar o arquivo neste navegador. Use "Copiar" ou "Imprimir/PDF".';
+  }
+}
+
+function copiarResultado(){
+  const txt = relatorioTexto();
+  const fim = () => { $('#resMsg').textContent = 'Resultado copiado. Cole no WhatsApp, e-mail ou Drive.'; };
+  const falhou = () => {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); fim(); } catch (e) {
+      $('#resMsg').textContent = 'Use "Baixar .txt" ou "Imprimir/PDF".';
+    }
+    ta.remove();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(fim, falhou);
+  } else falhou();
+}
+
+function imprimir(){ window.print(); }
+
+/* ================================================================
+   TESTES UNITÁRIOS — rodam no próprio navegador, sem internet.
+   Botão 🧪 no catálogo (ou #testes na URL) abre o painel.
+   ================================================================ */
+const TESTES = [];
+function teste(cat, nome, fn){ TESTES.push({cat:cat, nome:nome, fn:fn}); }
+function tOk(cond, msg){ if (!cond) throw new Error(msg || 'condição falsa'); }
+function tEq(a, b, msg){
+  if (a !== b) throw new Error((msg ? msg + ': ' : '') + 'esperado ' + JSON.stringify(b) + ', obtido ' + JSON.stringify(a));
+}
+
+/* ---- base ---- */
+(function(){
+  teste('Base', 'LETRAS = ABCD', function(){
+    tEq(LETRAS, 'ABCD');
+    tEq(LETRAS.length, 4);
+  });
+  teste('Base', 'DOMS tem os 4 domínios', function(){
+    tEq(Object.keys(DOMS).sort().join(','), '1,2,3,4');
+  });
+  teste('Base', 'pesos dos domínios somam 100', function(){
+    let soma = 0;
+    [1, 2, 3, 4].forEach(d => { soma += DOMS[d].peso; });
+    tEq(soma, 100);
+    [1, 2, 3, 4].forEach(d => {
+      tOk(DOMS[d].nome.length > 3, 'nome do domínio ' + d);
+      tOk(DOMS[d].curto.length > 2, 'rótulo curto do domínio ' + d);
+      tOk(/^d[1-4]$/.test(DOMS[d].cls), 'classe do domínio ' + d);
+    });
+  });
+})();
+
+/* ---- mmss ---- */
+(function(){
+  const casos = [
+    [0, '00:00'], [1, '00:01'], [2, '00:02'], [5, '00:05'], [9, '00:09'], [10, '00:10'],
+    [11, '00:11'], [30, '00:30'], [59, '00:59'], [60, '01:00'], [61, '01:01'], [65, '01:05'],
+    [90, '01:30'], [119, '01:59'], [120, '02:00'], [125, '02:05'], [299, '04:59'], [300, '05:00'],
+    [359, '05:59'], [600, '10:00'], [601, '10:01'], [659, '10:59'], [660, '11:00'], [900, '15:00'],
+    [1800, '30:00'], [3570, '59:30'], [3599, '59:59'], [3600, '60:00'], [3900, '65:00'], [5400, '90:00'],
+    [3661, '61:01'], [7200, '120:00'], [-1, '00:00'], [-60, '00:00'], [0.4, '00:00'], [0.6, '00:01'],
+    [59.5, '01:00'], [59.4, '00:59'], [61.5, '01:02'], [5432, '90:32'],
+  ];
+  casos.forEach(c => {
+    teste('Utilidades · mmss', 'mmss(' + c[0] + ') = ' + c[1], function(){
+      tEq(mmss(c[0]), c[1]);
+    });
+  });
+})();
+
+/* ---- pctDe ---- */
+(function(){
+  const casos = [
+    [0, 10, 0], [1, 10, 10], [2, 10, 20], [3, 10, 30], [4, 10, 40], [5, 10, 50], [6, 10, 60],
+    [7, 10, 70], [8, 10, 80], [9, 10, 90], [10, 10, 100], [0, 0, 0], [5, 0, 0],
+    [1, 3, 33], [2, 3, 67], [1, 6, 17], [5, 6, 83], [1, 7, 14], [3, 7, 43], [5, 7, 71],
+    [16, 65, 25], [19, 65, 29], [22, 65, 34], [8, 65, 12], [65, 65, 100], [0, 65, 0],
+    [24, 100, 24], [30, 100, 30], [34, 100, 34], [12, 100, 12],
+    [1, 8, 13], [3, 8, 38], [5, 8, 63], [7, 8, 88],
+    [1, 9, 11], [2, 9, 22], [4, 9, 44], [5, 9, 56], [8, 9, 89],
+    [1, 40, 3], [39, 40, 98], [1, 2, 50],
+  ];
+  casos.forEach(c => {
+    teste('Utilidades · pctDe', c[0] + '/' + c[1] + ' = ' + c[2] + '%', function(){
+      tEq(pctDe(c[0], c[1]), c[2]);
+    });
+  });
+})();
+
+/* ---- rngSemente ---- */
+(function(){
+  teste('Sorteio · rngSemente', 'mesma semente gera a mesma sequência', function(){
+    const a = rngSemente(2026), b = rngSemente(2026);
+    for (let i = 0; i < 50; i++) tEq(a(), b(), 'posição ' + i);
+  });
+  teste('Sorteio · rngSemente', 'sementes diferentes divergem', function(){
+    const a = rngSemente(1), b = rngSemente(2);
+    let iguais = 0;
+    for (let i = 0; i < 20; i++) if (a() === b()) iguais++;
+    tOk(iguais < 2, iguais + ' valores iguais');
+  });
+  teste('Sorteio · rngSemente', 'valores ficam em [0, 1)', function(){
+    const r = rngSemente(99);
+    for (let i = 0; i < 2000; i++){
+      const x = r();
+      tOk(x >= 0 && x < 1, 'valor ' + x);
+    }
+  });
+  teste('Sorteio · rngSemente', 'não é constante', function(){
+    const r = rngSemente(7), vistos = {};
+    for (let i = 0; i < 20; i++) vistos[r().toFixed(9)] = 1;
+    tOk(Object.keys(vistos).length > 10, Object.keys(vistos).length);
+  });
+  teste('Sorteio · rngSemente', 'semente 0 funciona', function(){
+    const x = rngSemente(0)();
+    tOk(x >= 0 && x < 1, x);
+  });
+  teste('Sorteio · rngSemente', 'semente máxima funciona', function(){
+    const x = rngSemente(4294967295)();
+    tOk(x >= 0 && x < 1, x);
+  });
+  teste('Sorteio · rngSemente', 'geradores independentes não compartilham estado', function(){
+    const a = rngSemente(11), x = a();
+    a(); a();
+    tEq(rngSemente(11)(), x, 'novo gerador deve começar do início');
+  });
+  teste('Sorteio · rngSemente', 'média próxima de 0,5', function(){
+    const r = rngSemente(123);
+    let soma = 0;
+    const n = 5000;
+    for (let i = 0; i < n; i++) soma += r();
+    tOk(Math.abs(soma / n - 0.5) < 0.03, (soma / n).toFixed(3));
+  });
+})();
+
+/* ---- embaralhar ---- */
+(function(){
+  for (let n = 0; n <= 10; n++){
+    teste('Sorteio · embaralhar', 'mantém os ' + n + ' itens', function(){
+      const base = [];
+      for (let i = 0; i < n; i++) base.push(i);
+      tEq(embaralhar(base, rngSemente(7)).length, n);
+    });
+  }
+  for (let n = 1; n <= 12; n++){
+    teste('Sorteio · embaralhar', n + ' itens sem perder nem duplicar', function(){
+      const base = [];
+      for (let i = 0; i < n; i++) base.push('i' + i);
+      const out = embaralhar(base, rngSemente(50 + n)).slice().sort();
+      tEq(out.join(','), base.slice().sort().join(','));
+    });
+  }
+  teste('Sorteio · embaralhar', 'não altera o array original', function(){
+    const base = [1, 2, 3, 4, 5, 6], copia = base.slice();
+    embaralhar(base, rngSemente(3));
+    tEq(base.join(','), copia.join(','));
+  });
+  teste('Sorteio · embaralhar', 'retorna um novo array', function(){
+    const base = [1, 2, 3];
+    tOk(embaralhar(base, rngSemente(3)) !== base);
+  });
+  teste('Sorteio · embaralhar', 'determinístico com a mesma semente', function(){
+    const base = [];
+    for (let i = 0; i < 20; i++) base.push(i);
+    tEq(embaralhar(base, rngSemente(2026)).join(','), embaralhar(base, rngSemente(2026)).join(','));
+  });
+  teste('Sorteio · embaralhar', 'sementes diferentes mudam a ordem', function(){
+    const base = [];
+    for (let i = 0; i < 20; i++) base.push(i);
+    tOk(embaralhar(base, rngSemente(1)).join(',') !== embaralhar(base, rngSemente(2)).join(','));
+  });
+})();
+
+/* ---- distribuir ---- */
+(function(){
+  for (let n = 0; n <= 100; n++){
+    teste('Distribuição', 'soma ' + n + ' questões', function(){
+      const d = distribuir(n);
+      tEq(d.length, 4);
+      tEq(d.reduce((s, x) => s + x, 0), n);
+      tOk(d.every(x => x >= 0 && x === Math.floor(x)), d.join('/'));
+    });
+  }
+  teste('Distribuição', 'cota oficial de 65 = 16/19/22/8', function(){
+    tEq(distribuir(65).join('/'), '16/19/22/8');
+  });
+  teste('Distribuição', 'cota de 100 = 24/30/34/12', function(){
+    tEq(distribuir(100).join('/'), '24/30/34/12');
+  });
+  teste('Distribuição', 'nunca gera cota negativa até 200', function(){
+    for (let n = 0; n <= 200; n++){
+      tOk(distribuir(n).every(x => x >= 0), 'n=' + n + ' -> ' + distribuir(n).join('/'));
+    }
+  });
+})();
+
+/* ---- calcularResultado ---- */
+(function(){
+  function perguntasDe(n){
+    const qs = [];
+    for (let i = 0; i < n; i++){
+      qs.push({d: (i % 4) + 1, q: 'Pergunta ' + i, o: ['a', 'b', 'c', 'd'], a: i % 4, e: ['x', 'x', 'x', 'x']});
+    }
+    return qs;
+  }
+
+  for (let alvo = 0; alvo <= 9; alvo++){
+    teste('Correção', '10 questões · ' + alvo + ' acerto(s)', function(){
+      const qs = perguntasDe(10);
+      const resp = qs.map((q, i) => i < alvo ? q.a : (q.a + 1) % 4);
+      const r = calcularResultado(qs, resp, 600, 540, 'manual');
+      tEq(r.acertos, alvo);
+      tEq(r.total, 10);
+      tEq(r.pct, alvo * 10);
+      tEq(r.aprovado, alvo * 10 >= 70);
+      tEq(r.usados, 60);
+      tEq(r.motivo, 'manual');
+    });
+  }
+
+  teste('Correção', '69/100 reprovado', function(){
+    const qs = perguntasDe(100);
+    const resp = qs.map((q, i) => i < 69 ? q.a : (q.a + 1) % 4);
+    const r = calcularResultado(qs, resp, 6000, 0, 'manual');
+    tEq(r.pct, 69);
+    tEq(r.aprovado, false);
+  });
+  teste('Correção', '70/100 aprovado (limite)', function(){
+    const qs = perguntasDe(100);
+    const resp = qs.map((q, i) => i < 70 ? q.a : (q.a + 1) % 4);
+    const r = calcularResultado(qs, resp, 6000, 0, 'manual');
+    tEq(r.pct, 70);
+    tEq(r.aprovado, true);
+  });
+  teste('Correção', '71/100 aprovado', function(){
+    const qs = perguntasDe(100);
+    const resp = qs.map((q, i) => i < 71 ? q.a : (q.a + 1) % 4);
+    const r = calcularResultado(qs, resp, 6000, 0, 'manual');
+    tEq(r.pct, 71);
+    tEq(r.aprovado, true);
+  });
+  teste('Correção', '5 acertos e 5 em branco = 50%', function(){
+    const qs = perguntasDe(10);
+    const resp = qs.map((q, i) => i < 5 ? q.a : null);
+    const r = calcularResultado(qs, resp, 600, 300, 'manual');
+    tEq(r.acertos, 5);
+    tEq(r.pct, 50);
+    tEq(r.aprovado, false);
+  });
+  teste('Correção', 'todas em branco = 0%', function(){
+    const qs = perguntasDe(10);
+    const r = calcularResultado(qs, qs.map(() => null), 600, 0, 'manual');
+    tEq(r.acertos, 0);
+    tEq(r.pct, 0);
+  });
+  teste('Correção', 'prova sem questões = 0%', function(){
+    const r = calcularResultado([], [], 600, 600, 'manual');
+    tEq(r.total, 0);
+    tEq(r.pct, 0);
+    tEq(r.aprovado, false);
+  });
+  teste('Correção', 'tempo usado nunca fica negativo', function(){
+    const r = calcularResultado(perguntasDe(2), [0, 0], 600, 900, 'manual');
+    tEq(r.usados, 0);
+  });
+  teste('Correção', 'tempo usado = total - restante', function(){
+    const r = calcularResultado(perguntasDe(2), [0, 0], 600, 65, 'manual');
+    tEq(r.usados, 535);
+  });
+  teste('Correção', 'preserva o motivo', function(){
+    tEq(calcularResultado(perguntasDe(2), [0, 0], 600, 0, 'tempo').motivo, 'tempo');
+  });
+  teste('Correção', 'soma dos domínios = total', function(){
+    const r = calcularResultado(perguntasDe(13), perguntasDe(13).map(q => q.a), 600, 0, 'manual');
+    let n = 0;
+    [1, 2, 3, 4].forEach(d => { n += r.porDom[d].n; });
+    tEq(n, 13);
+  });
+  teste('Correção', 'acertos por domínio batem', function(){
+    const qs = perguntasDe(8);
+    const resp = qs.map((q, i) => i < 5 ? q.a : (q.a + 1) % 4);
+    const r = calcularResultado(qs, resp, 600, 0, 'manual');
+    tEq(r.porDom[1].ok, 2);
+    tEq(r.porDom[2].ok, 1);
+    tEq(r.porDom[3].ok, 1);
+    tEq(r.porDom[4].ok, 1);
+  });
+  teste('Correção', 'não altera perguntas nem respostas', function(){
+    const qs = perguntasDe(5);
+    const resp = [0, 1, 2, 3, 0];
+    const copiaQ = qs.map(q => q.a).join(',');
+    const copiaR = resp.join(',');
+    calcularResultado(qs, resp, 600, 0, 'manual');
+    tEq(qs.map(q => q.a).join(','), copiaQ);
+    tEq(resp.join(','), copiaR);
+  });
+  teste('Correção', 'resultado traz todos os campos', function(){
+    const r = calcularResultado(perguntasDe(3), [0, 1, 2], 600, 0, 'manual');
+    ['acertos', 'total', 'pct', 'aprovado', 'porDom', 'usados', 'motivo'].forEach(k => {
+      tOk(Object.prototype.hasOwnProperty.call(r, k), 'campo ' + k);
+    });
+  });
+  teste('Correção', '1/3 arredonda para 33%', function(){
+    tEq(calcularResultado(perguntasDe(3), [0, 0, 0], 600, 0, 'manual').pct, 33);
+  });
+  teste('Correção', '2/3 arredonda para 67%', function(){
+    tEq(calcularResultado(perguntasDe(3), [0, 0, 2], 600, 0, 'manual').pct, 67);
+  });
+})();
+
+/* ---- motivação abaixo da nota de corte ---- */
+(function(){
+  function resultadoDe(acertos, n){
+    const qs = [], resp = [];
+    for (let i = 0; i < n; i++){
+      qs.push({d: (i % 4) + 1, q: 'q' + i, o: ['a', 'b', 'c', 'd'], a: 0, e: ['x', 'x', 'x', 'x']});
+      resp.push(i < acertos ? 0 : 1);
+    }
+    return calcularResultado(qs, resp, 600, 0, 'manual');
+  }
+
+  const cotas = [[10, 7], [65, 46], [100, 70], [200, 139], [0, 0], [1, 1], [40, 28], [50, 35], [80, 56], [3, 3]];
+  cotas.forEach(c => {
+    teste('Motivação', 'mínimo para ' + c[0] + ' acertos = ' + c[1], function(){
+      tEq(minimoAprovacao(c[0]), c[1]);
+    });
+  });
+
+  teste('Motivação', 'há pelo menos 10 frases', function(){
+    tOk(FRASES_MOTIVO.length >= 10, FRASES_MOTIVO.length);
+  });
+  teste('Motivação', 'frases são únicas', function(){
+    tEq(new Set(FRASES_MOTIVO).size, FRASES_MOTIVO.length);
+  });
+  teste('Motivação', 'toda frase tem corpo suficiente', function(){
+    FRASES_MOTIVO.forEach((f, i) => tOk(f.length >= 40, 'frase ' + i + ' curta'));
+  });
+  teste('Motivação', 'há dica para os 4 domínios', function(){
+    [1, 2, 3, 4].forEach(d => tOk(DICAS_DOM[d] && DICAS_DOM[d].length >= 30, 'domínio ' + d));
+  });
+  teste('Motivação', 'faltam 4 acertos em 3/10', function(){
+    tEq(motivacaoDe(resultadoDe(3, 10), 'c01').faltam, 4);
+  });
+  teste('Motivação', 'faltam 0 acertos em 7/10 (aprovado)', function(){
+    tEq(motivacaoDe(resultadoDe(7, 10), 'c01').faltam, 0);
+  });
+  teste('Motivação', 'falta 1 acerto em 69/100', function(){
+    tEq(motivacaoDe(resultadoDe(69, 100), 'l01').faltam, 1);
+  });
+  teste('Motivação', 'frase vem da lista oficial', function(){
+    const mo = motivacaoDe(resultadoDe(4, 10), 'c01');
+    tOk(FRASES_MOTIVO.indexOf(mo.frase) >= 0);
+  });
+  teste('Motivação', 'mesma entrada gera a mesma frase', function(){
+    const a = motivacaoDe(resultadoDe(4, 10), 'c01').frase;
+    const b = motivacaoDe(resultadoDe(4, 10), 'c01').frase;
+    tEq(a, b);
+  });
+  teste('Motivação', 'escolhe o domínio com mais erros', function(){
+    const r = resultadoDe(0, 8);
+    r.porDom = {1:{ok:3, n:4}, 2:{ok:1, n:4}, 3:{ok:0, n:6}, 4:{ok:2, n:2}};
+    tEq(dominioParaReforcar(r.porDom).d, 3);
+  });
+  teste('Motivação', 'ignora domínio sem questões', function(){
+    const d = dominioParaReforcar({1:{ok:2, n:2}, 2:{ok:0, n:0}, 3:{ok:1, n:1}, 4:{ok:0, n:0}});
+    tEq(d.d, 1);
+  });
+  teste('Motivação', 'empate em erros prefere o menor percentual', function(){
+    const d = dominioParaReforcar({1:{ok:2, n:4}, 2:{ok:4, n:6}, 3:{ok:0, n:0}, 4:{ok:0, n:0}});
+    tEq(d.d, 1);
+  });
+})();
+
+/* ---- conteúdo dos simulados curtos ---- */
+(function(){
+  CURTOS.forEach(function(sim){
+    sim.questoes.forEach(function(q, i){
+      teste('Conteúdo curto · ' + sim.id, 'questão ' + pad2(i + 1), function(){
+        tEq(q.o.length, 4, 'alternativas');
+        tEq(new Set(q.o).size, 4, 'alternativas repetidas');
+        tOk(q.o.every(t => typeof t === 'string' && t.trim().length > 0), 'alternativa vazia');
+        tOk(q.a >= 0 && q.a < 4, 'índice da resposta = ' + q.a);
+        tEq(q.e.length, 4, 'explicações');
+        tOk(q.e.every(t => typeof t === 'string' && t.trim().length > 0), 'explicação vazia');
+        tOk(/^Correta/.test(q.e[q.a]), 'explicação da certa sem "Correta"');
+        tOk(q.d >= 1 && q.d <= 4, 'domínio = ' + q.d);
+        tOk(typeof q.q === 'string' && q.q.trim().length >= 30, 'enunciado curto');
+      });
+    });
+  });
+
+  teste('Conteúdo curto · geral', 'são exatamente 10 simulados', function(){
+    tEq(CURTOS.length, 10);
+  });
+  teste('Conteúdo curto · geral', 'ids únicos', function(){
+    tEq(new Set(CURTOS.map(s => s.id)).size, CURTOS.length);
+  });
+  teste('Conteúdo curto · geral', 'ids c01 a c10', function(){
+    tEq(CURTOS.map(s => s.id).sort().join(','), 'c01,c02,c03,c04,c05,c06,c07,c08,c09,c10');
+  });
+  teste('Conteúdo curto · geral', 'títulos únicos', function(){
+    tEq(new Set(CURTOS.map(s => s.titulo)).size, CURTOS.length);
+  });
+  teste('Conteúdo curto · geral', 'todos têm 10 questões', function(){
+    CURTOS.forEach(s => tEq(s.questoes.length, 10, s.id));
+  });
+  teste('Conteúdo curto · geral', 'todos duram 10 minutos', function(){
+    CURTOS.forEach(s => tEq(s.tempo, 10, s.id));
+  });
+  teste('Conteúdo curto · geral', 'todos corrigem na hora', function(){
+    CURTOS.forEach(s => tEq(s.imediato, true, s.id));
+  });
+  teste('Conteúdo curto · geral', 'todos exibem "10 questões"', function(){
+    CURTOS.forEach(s => tEq(s.qtdLabel, '10 questões', s.id));
+  });
+  teste('Conteúdo curto · geral', 'todos têm foco descritivo', function(){
+    CURTOS.forEach(s => tOk(typeof s.foco === 'string' && s.foco.length >= 40, s.id));
+  });
+  teste('Conteúdo curto · geral', 'somam 100 questões', function(){
+    let n = 0;
+    CURTOS.forEach(s => { n += s.questoes.length; });
+    tEq(n, 100);
+  });
+  teste('Conteúdo curto · geral', 'não repetem enunciado entre si', function(){
+    const vistos = {};
+    CURTOS.forEach(s => s.questoes.forEach(q => {
+      tOk(!vistos[q.q], 'repetiu: ' + q.q);
+      vistos[q.q] = 1;
+    }));
+  });
+  teste('Conteúdo curto · geral', 'cobrem os 4 domínios', function(){
+    const d = {1:0, 2:0, 3:0, 4:0};
+    CURTOS.forEach(s => s.questoes.forEach(q => { d[q.d]++; }));
+    [1, 2, 3, 4].forEach(k => tOk(d[k] > 0, 'domínio ' + k + ' sem questão'));
+  });
+})();
+
+/* ---- banco dos simulados longos ---- */
+(function(){
+  BANCO_LONGO.forEach(function(q, i){
+    teste('Banco longo', 'b' + pad2(i + 1), function(){
+      tEq(q.o.length, 4, 'alternativas');
+      tEq(new Set(q.o).size, 4, 'alternativas repetidas');
+      tOk(q.o.every(t => typeof t === 'string' && t.trim().length > 0), 'alternativa vazia');
+      tOk(q.a >= 0 && q.a < 4, 'índice da resposta = ' + q.a);
+      tEq(q.e.length, 4, 'explicações');
+      tOk(q.e.every(t => typeof t === 'string' && t.trim().length > 0), 'explicação vazia');
+      tOk(/^Correta/.test(q.e[q.a]), 'explicação da certa sem "Correta"');
+      tOk(q.d >= 1 && q.d <= 4, 'domínio = ' + q.d);
+      tOk(typeof q.q === 'string' && q.q.trim().length >= 25, 'enunciado curto');
+      tOk(!q.tags || q.tags.every(t => ['sec', 'arq', 'cost', 'geral'].indexOf(t) >= 0), 'tag inválida');
+    });
+  });
+
+  teste('Banco longo · geral', 'são exatamente 80 questões', function(){
+    tEq(BANCO_LONGO.length, 80);
+  });
+  teste('Banco longo · geral', 'cotas por domínio 20/24/26/10', function(){
+    const c = [0, 0, 0, 0];
+    BANCO_LONGO.forEach(q => { c[q.d - 1]++; });
+    tEq(c.join('/'), '20/24/26/10');
+  });
+  teste('Banco longo · geral', 'nenhum enunciado repetido', function(){
+    tEq(new Set(BANCO_LONGO.map(q => q.q)).size, BANCO_LONGO.length);
+  });
+  teste('Banco longo · geral', 'não repete questões dos curtos', function(){
+    const curtas = new Set();
+    CURTOS.forEach(s => s.questoes.forEach(q => curtas.add(q.q)));
+    BANCO_LONGO.forEach(q => tOk(!curtas.has(q.q), q.q));
+  });
+  teste('Banco longo · geral', 'tags conhecidas', function(){
+    BANCO_LONGO.forEach(q => {
+      if (q.tags) q.tags.forEach(t => tOk(['sec', 'arq', 'cost', 'geral'].indexOf(t) >= 0, t));
+    });
+  });
+  teste('Banco longo · geral', 'há pelo menos 27 questões "sec"', function(){
+    const n = BANCO_LONGO.filter(q => q.tags && q.tags.indexOf('sec') >= 0).length;
+    tOk(n >= 27, n);
+  });
+  teste('Banco longo · geral', 'há pelo menos 27 questões "arq"', function(){
+    const n = BANCO_LONGO.filter(q => q.tags && q.tags.indexOf('arq') >= 0).length;
+    tOk(n >= 27, n);
+  });
+  teste('Banco longo · geral', 'há pelo menos 18 questões "cost"', function(){
+    const n = BANCO_LONGO.filter(q => q.tags && q.tags.indexOf('cost') >= 0).length;
+    tOk(n >= 18, n);
+  });
+})();
+
+/* ---- montagem dos simulados longos ---- */
+(function(){
+  LONGOS.forEach(function(sim){
+    const rotulo = 'Montagem longa · ' + sim.id;
+    teste(rotulo, 'entrega ' + sim.n + ' questões', function(){
+      tEq(montarLongo(sim).length, sim.n);
+    });
+    teste(rotulo, 'entrega questões distintas', function(){
+      const qs = montarLongo(sim);
+      tEq(new Set(qs).size, qs.length);
+    });
+    teste(rotulo, 'respeita as cotas 16/19/22/8', function(){
+      const c = [0, 0, 0, 0];
+      montarLongo(sim).forEach(q => { c[q.d - 1]++; });
+      tEq(c.join('/'), '16/19/22/8');
+    });
+    teste(rotulo, 'todas as questões vêm do banco', function(){
+      montarLongo(sim).forEach(q => tOk(BANCO_LONGO.indexOf(q) >= 0, q.q));
+    });
+    teste(rotulo, 'é determinístico', function(){
+      const a = montarLongo(sim).map(q => q.q).join('|');
+      const b = montarLongo(sim).map(q => q.q).join('|');
+      tEq(a, b);
+    });
+    teste(rotulo, 'não repete questão', function(){
+      const vistos = {};
+      montarLongo(sim).forEach(q => {
+        tOk(!vistos[q.q], 'repetiu: ' + q.q);
+        vistos[q.q] = 1;
+      });
+    });
+    teste(rotulo, 'domínios válidos', function(){
+      montarLongo(sim).forEach(q => tOk(q.d >= 1 && q.d <= 4, 'd=' + q.d));
+    });
+    teste(rotulo, 'questões bem formadas', function(){
+      montarLongo(sim).forEach(q => {
+        tEq(q.o.length, 4);
+        tEq(q.e.length, 4);
+        tOk(q.a >= 0 && q.a < 4);
+      });
+    });
+  });
+
+  teste('Montagem longa · foco', 'l02 prioriza questões de segurança', function(){
+    const n = montarLongo(LONGOS[1]).filter(q => q.tags && q.tags.indexOf('sec') >= 0).length;
+    tOk(n >= 8, n);
+  });
+  teste('Montagem longa · foco', 'l03 prioriza questões de arquitetura', function(){
+    const n = montarLongo(LONGOS[2]).filter(q => q.tags && q.tags.indexOf('arq') >= 0).length;
+    tOk(n >= 8, n);
+  });
+  teste('Montagem longa · foco', 'l04 prioriza questões de custos', function(){
+    const n = montarLongo(LONGOS[3]).filter(q => q.tags && q.tags.indexOf('cost') >= 0).length;
+    tOk(n >= 6, n);
+  });
+  teste('Montagem longa · foco', 'l01 e l05 não usam prioridade de tag', function(){
+    tOk(!LONGOS[0].tags, 'l01 não deve ter tags');
+    tOk(!LONGOS[4].tags, 'l05 não deve ter tags');
+  });
+  teste('Montagem longa · variedade', 'l01 e l02 não são iguais', function(){
+    const a = montarLongo(LONGOS[0]).map(q => q.q).join('|');
+    const b = montarLongo(LONGOS[1]).map(q => q.q).join('|');
+    tOk(a !== b);
+  });
+})();
+
+/* ---- relatório / exportação ---- */
+(function(){
+  function estadoFalso(opt){
+    opt = opt || {};
+    const n = opt.n == null ? 10 : opt.n;
+    const acertos = opt.acertos == null ? 7 : opt.acertos;
+    const qs = [], resp = [];
+    for (let i = 0; i < n; i++){
+      qs.push({
+        d: (i % 4) + 1,
+        q: 'Enunciado ' + (i + 1) + '?',
+        o: ['Opção A', 'Opção B', 'Opção C', 'Opção D'],
+        a: 0,
+        e: ['Motivo certo ' + (i + 1), 'Motivo B ' + (i + 1), 'Motivo C ' + (i + 1), 'Motivo D ' + (i + 1)],
+      });
+      resp.push(i < acertos ? 0 : (opt.brancos ? null : 1));
+    }
+    const totalSeg = opt.totalSeg == null ? 600 : opt.totalSeg;
+    const restante = opt.restante == null ? totalSeg - 95 : opt.restante;
+    const resultado = calcularResultado(qs, resp, totalSeg, restante, opt.motivo || 'manual');
+    return {
+      sim: {id: 'fake', titulo: opt.titulo || 'Simulado sintético'},
+      nome: opt.nome || '',
+      perguntas: qs,
+      respostas: resp,
+      resultado: resultado,
+      total: totalSeg,
+    };
+  }
+
+  teste('Relatório', 'cabeçalho da Escola da Nuvem', function(){
+    tOk(relatorioTexto(estadoFalso()).indexOf('ESCOLA DA NUVEM · SIMULADO CLF-C02') === 0);
+  });
+  teste('Relatório', 'mostra o título do simulado', function(){
+    tOk(relatorioTexto(estadoFalso({titulo: 'Longo 99'})).indexOf('Simulado: Longo 99') >= 0);
+  });
+  teste('Relatório', 'aluno padrão quando o nome está vazio', function(){
+    tOk(relatorioTexto(estadoFalso()).indexOf('Aluno(a): Aluno(a)') >= 0);
+  });
+  teste('Relatório', 'usa o nome informado', function(){
+    tOk(relatorioTexto(estadoFalso({nome: 'Maria Silva'})).indexOf('Aluno(a): Maria Silva') >= 0);
+  });
+  teste('Relatório', 'nota 70% sai como aprovado', function(){
+    const txt = relatorioTexto(estadoFalso({acertos: 7}));
+    tOk(txt.indexOf('NOTA: 70%') >= 0, txt.split('\n')[6]);
+    tOk(txt.indexOf('APROVADO (mínimo 70%)') >= 0);
+  });
+  teste('Relatório', 'nota 60% sai como reprovado', function(){
+    const txt = relatorioTexto(estadoFalso({acertos: 6}));
+    tOk(txt.indexOf('NOTA: 60%') >= 0);
+    tOk(txt.indexOf('REPROVADO (mínimo 70%)') >= 0);
+  });
+  teste('Relatório', 'reprovado mostra quantos acertos faltaram', function(){
+    tOk(relatorioTexto(estadoFalso({acertos: 4})).indexOf('FALTARAM: 3 acertos') >= 0);
+  });
+  teste('Relatório', 'reprovado traz mensagem motivacional', function(){
+    const st = estadoFalso({acertos: 4});
+    const mo = motivacaoDe(st.resultado, 'fake');
+    tOk(relatorioTexto(st).indexOf('MENSAGEM: ' + mo.frase) >= 0);
+  });
+  teste('Relatório', 'reprovado aponta o domínio de foco', function(){
+    tOk(relatorioTexto(estadoFalso({acertos: 4})).indexOf('FOCO: ') >= 0);
+  });
+  teste('Relatório', 'aprovado não cobra nota nem motivação', function(){
+    const txt = relatorioTexto(estadoFalso({acertos: 8}));
+    tOk(txt.indexOf('FALTARAM:') < 0 && txt.indexOf('MENSAGEM:') < 0 && txt.indexOf('FOCO:') < 0);
+  });
+  teste('Relatório', 'tempo usado no formato mm:ss', function(){
+    tOk(relatorioTexto(estadoFalso()).indexOf('Tempo usado: 01:35 de 10:00') >= 0);
+  });
+  teste('Relatório', 'marca tempo esgotado', function(){
+    tOk(relatorioTexto(estadoFalso({motivo: 'tempo'})).indexOf('(tempo esgotado)') >= 0);
+  });
+  teste('Relatório', 'não marca tempo esgotado em entrega manual', function(){
+    tOk(relatorioTexto(estadoFalso({motivo: 'manual'})).indexOf('(tempo esgotado)') < 0);
+  });
+  teste('Relatório', 'tem a seção POR DOMÍNIO', function(){
+    tOk(relatorioTexto(estadoFalso()).indexOf('POR DOMÍNIO') >= 0);
+  });
+  teste('Relatório', 'lista os 4 domínios cobrados', function(){
+    tEq(relatorioTexto(estadoFalso()).split('\n').filter(l => /^\s{2}[A-Z].*: \d+\/\d+/.test(l)).length, 4);
+  });
+  teste('Relatório', 'Cloud Concepts 2/3 (67%)', function(){
+    tOk(relatorioTexto(estadoFalso()).indexOf('Cloud Concepts: 2/3 (67%)') >= 0);
+  });
+  teste('Relatório', 'Security & Compliance 2/3 (67%)', function(){
+    tOk(relatorioTexto(estadoFalso()).indexOf('Security & Compliance: 2/3 (67%)') >= 0);
+  });
+  teste('Relatório', 'Cloud Technology & Services 2/2 (100%)', function(){
+    tOk(relatorioTexto(estadoFalso()).indexOf('Cloud Technology & Services: 2/2 (100%)') >= 0);
+  });
+  teste('Relatório', 'Billing, Pricing & Support 1/2 (50%)', function(){
+    tOk(relatorioTexto(estadoFalso()).indexOf('Billing, Pricing & Support: 1/2 (50%)') >= 0);
+  });
+  teste('Relatório', 'tem GABARITO COMENTADO', function(){
+    tOk(relatorioTexto(estadoFalso()).indexOf('GABARITO COMENTADO') >= 0);
+  });
+  teste('Relatório', 'numera até a questão 10', function(){
+    tOk(relatorioTexto(estadoFalso()).indexOf('\n10. [') >= 0);
+  });
+  teste('Relatório', 'conta 7 acertos', function(){
+    tEq(relatorioTexto(estadoFalso({acertos: 7})).split('[ACERTOU]').length - 1, 7);
+  });
+  teste('Relatório', 'conta 3 erros', function(){
+    tEq(relatorioTexto(estadoFalso({acertos: 7})).split('[ERROU]').length - 1, 3);
+  });
+  teste('Relatório', 'marca questões em branco', function(){
+    const txt = relatorioTexto(estadoFalso({acertos: 5, brancos: true}));
+    tEq(txt.split('[EM BRANCO]').length - 1, 5);
+    tOk(txt.indexOf('Sua resposta: —') >= 0);
+  });
+  teste('Relatório', 'gabarito 100% não repete a resposta certa', function(){
+    tOk(relatorioTexto(estadoFalso({acertos: 10})).indexOf('Resposta certa:') < 0);
+  });
+  teste('Relatório', 'explica por que A é a certa', function(){
+    tOk(relatorioTexto(estadoFalso()).indexOf('Por que A é a certa: Motivo certo 1') >= 0);
+  });
+  teste('Relatório', 'lista as alternativas erradas', function(){
+    tOk(relatorioTexto(estadoFalso()).indexOf('- B) Opção B: Motivo B 1') >= 0);
+  });
+  teste('Relatório', 'não vaza undefined nem NaN', function(){
+    const txt = relatorioTexto(estadoFalso());
+    tOk(txt.indexOf('undefined') < 0 && txt.indexOf('NaN') < 0);
+  });
+  teste('Relatório', 'rodapé assinado', function(){
+    tOk(relatorioTexto(estadoFalso()).indexOf('Nuvem Simulados CLF-C02') >= 0);
+  });
+  teste('Relatório', 'prova longa gera 65 blocos de revisão', function(){
+    const txt = relatorioTexto(estadoFalso({n: 65, acertos: 50}));
+    tEq(txt.split('Sua resposta:').length - 1, 65);
+    tOk(txt.indexOf('\n65. [') >= 0);
+  });
+})();
+
+/* ---- painel dos testes ---- */
+const testesUI = {ultimo: null, foco: null};
+
+function agruparTestes(res){
+  const cats = [];
+  res.forEach(r => {
+    let c = cats.filter(x => x.nome === r.cat)[0];
+    if (!c){ c = {nome: r.cat, pass: 0, fail: 0, itens: []}; cats.push(c); }
+    if (r.ok) c.pass++; else c.fail++;
+    c.itens.push(r);
+  });
+  return cats;
+}
+
+function rodarTestes(){
+  const t0 = performance.now();
+  const res = TESTES.map(t => {
+    try {
+      t.fn();
+      return {cat: t.cat, nome: t.nome, ok: true, erro: ''};
+    } catch (e) {
+      return {cat: t.cat, nome: t.nome, ok: false, erro: (e && e.message) || String(e)};
+    }
+  });
+  const ms = Math.max(0, Math.round(performance.now() - t0));
+  const falhas = res.filter(r => !r.ok);
+  testesUI.ultimo = {res, falhas, ms, total: res.length, pass: res.length - falhas.length};
+  renderTestes();
+  return testesUI.ultimo;
+}
+
+function renderTestes(){
+  const u = testesUI.ultimo;
+  if (!u) return;
+  const pct = u.total ? Math.round(u.pass / u.total * 100) : 0;
+  const cats = agruparTestes(u.res);
+  const msTxt = u.ms < 1 ? '<1 ms' : u.ms + ' ms';
+
+  $('#tTotal').textContent = u.total + ' testes';
+
+  const resumo = $('#tResumo');
+  resumo.innerHTML = '';
+  const big = document.createElement('div');
+  big.className = 'tBig' + (u.falhas.length ? ' bad' : '');
+  big.textContent = u.pass + '/' + u.total;
+  const info = document.createElement('p');
+  info.innerHTML = '<b>' + (u.falhas.length ? u.falhas.length + ' falha(s)' : 'todos passaram') + '</b>' +
+    ' · ' + pct + '% · ' + msTxt + '<br>' +
+    'Suíte local, sem internet: utilidades, sorteio, distribuição, correção, conteúdo e relatório.';
+  resumo.appendChild(big);
+  resumo.appendChild(info);
+
+  const chips = $('#tCats');
+  chips.innerHTML = '';
+  cats.forEach(c => {
+    const s = document.createElement('span');
+    s.className = 'tCat' + (c.fail ? ' bad' : '');
+    s.innerHTML = c.nome + ' <b>' + c.pass + '/' + (c.pass + c.fail) + '</b>';
+    chips.appendChild(s);
+  });
+
+  const falhasBox = $('#tFalhas');
+  falhasBox.innerHTML = '';
+  falhasBox.hidden = !u.falhas.length;
+  if (u.falhas.length){
+    const h = document.createElement('h2');
+    h.textContent = u.falhas.length + ' falha(s)';
+    falhasBox.appendChild(h);
+    u.falhas.forEach(f => {
+      const d = document.createElement('div');
+      d.className = 'tItem bad';
+      d.textContent = f.cat + ' · ' + f.nome + ' → ' + f.erro;
+      falhasBox.appendChild(d);
+    });
+  }
+
+  const okBox = $('#tOk');
+  okBox.hidden = !!u.falhas.length;
+  okBox.textContent = u.falhas.length ? '' :
+    '✅ Todos os ' + u.total + ' testes passaram. Motor, sorteio, conteúdo e relatório conferidos.';
+
+  const lista = $('#tLista');
+  lista.innerHTML = '';
+  cats.forEach(c => {
+    const g = document.createElement('div');
+    g.className = 'tGroup';
+    const h = document.createElement('h3');
+    h.innerHTML = c.nome + ' <span>' + c.pass + '/' + (c.pass + c.fail) + '</span>';
+    g.appendChild(h);
+    c.itens.forEach(r => {
+      const it = document.createElement('div');
+      it.className = 'tItem' + (r.ok ? '' : ' bad');
+      const ico = document.createElement('span');
+      ico.className = 'ico';
+      ico.textContent = r.ok ? '✅' : '❌';
+      const txt = document.createElement('span');
+      txt.textContent = r.nome + (r.ok ? '' : ' → ' + r.erro);
+      it.appendChild(ico);
+      it.appendChild(txt);
+      g.appendChild(it);
+    });
+    lista.appendChild(g);
+  });
+
+  $('#tDetalhesBox').open = !!u.falhas.length;
+  $('#tRodape').textContent = 'Executado localmente em ' + msTxt + ' · ' + u.total +
+    ' testes · ' + (u.falhas.length ? 'há falhas para revisar' : 'nenhuma falha') + '.';
+}
+
+function abrirTestes(origem){
+  testesUI.foco = origem || document.activeElement;
+  $('#testes').hidden = false;
+  document.body.classList.add('travado');
+  rodarTestes();
+  $('#tFechar').focus();
+}
+
+function fecharTestes(){
+  $('#testes').hidden = true;
+  document.body.classList.remove('travado');
+  if (testesUI.foco && testesUI.foco.focus) testesUI.foco.focus();
+}
+
+function relatorioTestesTexto(){
+  const u = testesUI.ultimo;
+  if (!u) return 'Nenhuma execução.';
+  const pct = u.total ? Math.round(u.pass / u.total * 100) : 0;
+  const linhas = [];
+  linhas.push('TESTES UNITÁRIOS · NUVEM SIMULADOS CLF-C02');
+  linhas.push('='.repeat(52));
+  linhas.push('Data: ' + dataHora());
+  linhas.push('Resultado: ' + u.pass + '/' + u.total + ' PASS (' + pct + '%) em ' +
+    (u.ms < 1 ? '<1 ms' : u.ms + ' ms'));
+  linhas.push('');
+  linhas.push('POR CATEGORIA');
+  agruparTestes(u.res).forEach(c => {
+    linhas.push('  ' + c.nome + ': ' + c.pass + '/' + (c.pass + c.fail));
+  });
+  if (u.falhas.length){
+    linhas.push('');
+    linhas.push('FALHAS');
+    u.falhas.forEach(f => linhas.push('  [' + f.cat + '] ' + f.nome + ' -> ' + f.erro));
+  }
+  linhas.push('');
+  linhas.push(u.falhas.length ? 'STATUS: ' + u.falhas.length + ' FALHA(S)' : 'STATUS: TODOS PASSARAM');
+  return linhas.join('\n');
+}
+
+function copiarTestes(){
+  const txt = relatorioTestesTexto();
+  const ok = () => { $('#tRodape').textContent = 'Relatório dos testes copiado.'; };
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); ok(); } catch (e) {
+      $('#tRodape').textContent = 'Não foi possível copiar neste navegador.';
+    }
+    ta.remove();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(ok, fallback);
+  } else fallback();
+}
+
+/* ---- eventos ---- */
+$('#btnComecar').addEventListener('click', iniciarProva);
+$('#btnCancelar').addEventListener('click', fecharInicio);
+$('#inicio').addEventListener('keydown', e => { if (e.key === 'Escape') fecharInicio(); });
+
+$('#btnProxima').addEventListener('click', proxima);
+$('#btnAnterior').addEventListener('click', () => irPara(S.idx - 1));
+$('#btnFinalizar').addEventListener('click', () => {
+  const brancos = S.respostas.filter(x => x == null).length;
+  if (brancos > 0 && !confirm('Ainda há ' + brancos + ' questão(ões) em branco. Entregar mesmo assim?')) return;
+  finalizar('manual');
+});
+$('#btnMapa').addEventListener('click', () => {
+  const p = $('#mapaPanel');
+  p.hidden = !p.hidden;
+  $('#btnMapa').setAttribute('aria-expanded', p.hidden ? 'false' : 'true');
+  renderMapa();
+});
+$('#btnSair').addEventListener('click', () => {
+  if (!confirm('Sair do simulado? O progresso desta tentativa será perdido.')) return;
+  clearInterval(S.timer);
+  S = null;
+  ver('catalogo');
+});
+
+$('#btnRefazer').addEventListener('click', () => abrirInicio(S.sim));
+$('#btnCatalogo').addEventListener('click', () => { ver('catalogo'); montarCatalogo(); });
+$('#btnBaixar').addEventListener('click', baixarTxt);
+$('#btnCopiar').addEventListener('click', copiarResultado);
+$('#btnImprimir').addEventListener('click', imprimir);
+
+$('#btnTestes').addEventListener('click', e => abrirTestes(e.currentTarget));
+$('#tRodar').addEventListener('click', rodarTestes);
+$('#tFechar').addEventListener('click', fecharTestes);
+$('#tFechar2').addEventListener('click', fecharTestes);
+$('#tCopiar').addEventListener('click', copiarTestes);
+$('#testes').addEventListener('keydown', e => { if (e.key === 'Escape') fecharTestes(); });
+
+$('#btnA11y').addEventListener('click', e => abrirA11y(e.currentTarget));
+$('#a11yClose').addEventListener('click', fecharA11y);
+$('#a11yPanel').addEventListener('keydown', e => { if (e.key === 'Escape') fecharA11y(); });
+$$('[data-a11y]').forEach(i => i.addEventListener('change', () => {
+  a11y[i.dataset.a11y] = i.checked; applyA11y();
+}));
+
+$('#btnHub').addEventListener('click', () => {
+  if (window.parent && window.parent !== window){
+    try { window.parent.postMessage({type:'nuvem:hub'}, '*'); return; } catch (e) {}
+  }
+  window.location.href = '../index.html';
+});
+
+$('#btnMute').addEventListener('click', () => {
+  prefs.mute = !prefs.mute;
+  try { localStorage.setItem(LS_PREFS, JSON.stringify(prefs)); } catch (e) {}
+  $('#btnMute').textContent = prefs.mute ? '🔇' : '🎵';
+  $('#btnMute').title = prefs.mute ? 'Som desligado' : 'Som ligado';
+  $('#btnMute').setAttribute('aria-label', prefs.mute ? 'Ligar som' : 'Desligar som');
+  if (!prefs.mute) sfx.click();
+});
+
+/* atalhos de teclado */
+document.addEventListener('keydown', e => {
+  if (!$('#prova').classList.contains('on') || !S || S.finalizado) return;
+  if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+
+  const k = e.key.toUpperCase();
+  const i = LETRAS.indexOf(k);
+  if (i >= 0 && i < S.perguntas[S.idx].o.length){ responder(i); e.preventDefault(); return; }
+  if (e.key === 'ArrowRight'){ proxima(); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft'){ irPara(S.idx - 1); e.preventDefault(); }
+});
+
+/* ---- inicialização ---- */
+applyA11y();
+$('#btnMute').textContent = prefs.mute ? '🔇' : '🎵';
+montarCatalogo();
+$('#btnTestesN').textContent = TESTES.length + ' testes';
+if (location.hash === '#testes') setTimeout(abrirTestes, 120);
+
+window.NuvemSimulados = {
+  get estado(){ return S; },
+  catalogo: () => ({curtos: CURTOS.length, longos: LONGOS.length, bancoLongo: BANCO_LONGO.length}),
+  curtos: () => CURTOS,
+  longos: () => LONGOS,
+  banco: () => BANCO_LONGO,
+  montarLongo, distribuir, relatorioTexto,
+  calcularResultado, pctDe, mmss, rngSemente, embaralhar,
+  motivacaoDe, minimoAprovacao, dominioParaReforcar,
+  DOMS, LETRAS, FRASES_MOTIVO,
+  testes: () => TESTES.slice(),
+  rodarTestes, abrirTestes,
+  ultimoTestes: () => testesUI.ultimo,
+  relatorioTestesTexto
+};
+})();
+</script>
+</body>
+</html>

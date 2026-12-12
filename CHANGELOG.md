@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [3.1.0] - 2026-12-12
+
+### Adicionado
+
+- **Nuvem Simulados** (`jogos/nuvem-simulados.html`): central com dez simulados curtos de 10 questões e cinco longos de até 65, cronômetro por prova, nota em %, aprovação a partir de 70% e comprovante exportável.
+- Novo setor **Simulados & Provas** no hub, sempre exibido primeiro, com card e aba próprios.
+- Modo estudo (✅/❌ e motivo por alternativa) e modo prova (correção só no final).
+- Tela final com acertos, erros, brancos, nota, tempo, desempenho por domínio e exportação em `.txt`, cópia ou impressão/PDF.
+- Mensagem motivacional, faltas para a nota de corte e domínio de foco quando o resultado fica abaixo de 70%.
+- Suíte de 546 testes unitários embutida, acessível pelo botão 🧪 ou pelo final `#testes`.
+
 ## [3.0.0] - 2026-12-11
 
 ### Adicionado

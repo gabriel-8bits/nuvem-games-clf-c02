@@ -66,7 +66,7 @@
     font-size:11.5px; font-weight:900; letter-spacing:.09em; text-transform:uppercase;
     color:var(--muted); display:flex; align-items:center; gap:7px; margin:0;
   }
-  .sectorTitle .sEmoji{font-size:15px; letter-spacing:0}
+  .sectorTitle .sEmoji{font-size:15px; letter-spacing:0; font-weight:400; font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
   .sectorTitle small{
     font-size:9px; letter-spacing:0; background:rgba(255,255,255,.06);
     border:1px solid var(--line); border-radius:99px; padding:1px 7px; color:var(--muted);
@@ -158,6 +158,7 @@
       <button class="tab" data-src="jogos/nuvem-explica.html">💡 Nuvem Explica</button>
       <button class="tab" data-src="jogos/nuvem-miner.html">⛏️ Nuvem Miner</button>
       <button class="tab" data-src="jogos/nuvem-genio.html">🧞 Nuvem Gênio <span class="new">novo</span></button>
+      <button class="tab" data-src="jogos/nuvem-simulados.html">📝 Nuvem Simulados <span class="new">novo</span></button>
       <button class="tab" disabled>➕ Em breve</button>
     </nav>
   </header>
@@ -165,8 +166,8 @@
   <main id="main" tabindex="-1">
     <section class="view show" id="select">
       <div class="selHead">
-        <h1>Escolha um jogo</h1>
-        <p>Dezessete jogos para fixar CLF-C02, com mais a caminho.</p>
+        <h1>Escolha um jogo ou faça um simulado</h1>
+        <p>Dezoito atividades para fixar CLF-C02: dezessete jogos e uma central com quinze simulados, com mais a caminho.</p>
       </div>
       <div class="gameGrid">
         <article class="gameCard" data-sector="arcade" data-src="jogos/nuvem-diner.html" tabindex="0" role="button">
@@ -288,6 +289,13 @@
           <div class="tags"><span>26 conceitos</span><span>sim/não</span><span>adivinhador</span></div>
           <button class="play">Jogar ▶</button>
         </article>
+        <article class="gameCard" data-sector="exam" data-src="jogos/nuvem-simulados.html" tabindex="0" role="button">
+          <div class="gEmoji">📝</div>
+          <h2>Nuvem Simulados <span class="new">novo</span></h2>
+          <p>Dez simulados curtos de 10 questões e cinco longos de até 65, com cronômetro, nota em porcentagem e comprovante para exportar.</p>
+          <div class="tags"><span>15 simulados</span><span>cronômetro</span><span>nota + exportar</span></div>
+          <button class="play">Começar ▶</button>
+        </article>
         <article class="gameCard soon">
           <div class="gEmoji">❓</div>
           <h2>Em breve</h2>
@@ -394,8 +402,9 @@ document.getElementById('a11yPanel').addEventListener('keydown', e => { if(e.key
 applyA11y();
 
 /* ---------- setores do catálogo ---------- */
-/* Para adicionar um jogo: defina data-sector no card (arcade | quiz | create | rhythm | lang | career). */
+/* Para adicionar um jogo: defina data-sector no card (exam | arcade | quiz | create | rhythm | lang | career). */
 const SECTORS = {
+  exam:{label:'Simulados & Provas', emoji:'📋'},
   arcade:{label:'Arcade & Simulação', emoji:'🎮'},
   quiz:{label:'Quiz & Lógica', emoji:'🧠'},
   create:{label:'Criação & IA', emoji:'🎨'},
@@ -403,7 +412,7 @@ const SECTORS = {
   lang:{label:'Idiomas & Comunicação', emoji:'🗣️'},
   career:{label:'Carreira & Transferência', emoji:'🌉'},
 };
-const SECTOR_ORDER = ['arcade', 'quiz', 'create', 'rhythm', 'lang', 'career'];
+const SECTOR_ORDER = ['exam', 'arcade', 'quiz', 'create', 'rhythm', 'lang', 'career'];
 
 function groupGamesBySector(){
   const grid = document.querySelector('.gameGrid');

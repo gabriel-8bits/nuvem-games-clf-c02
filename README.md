@@ -34,8 +34,18 @@ Cada jogo é um HTML autocontido (sem build, sem backend e sem dependências ext
 | ⛏️ Nuvem Miner | `jogos/nuvem-miner.html` | Gancho estilo Gold Miner: puxar os serviços da categoria pedida. |
 | 🧞 Nuvem Gênio | `jogos/nuvem-genio.html` | Adivinhador estilo Akinator para 26 conceitos AWS. |
 | 🎨 Nuvem Sketch | `jogos/nuvem-sketch.html` | Desenhar ícones de serviços ou montar arquiteturas, avaliados por IA local. |
+| 📝 Nuvem Simulados | `jogos/nuvem-simulados.html` | Central com dez simulados curtos de 10 questões e cinco longos de até 65, com cronômetro, nota em % e comprovante para exportar. |
 
-O hub agrupa os jogos por setor (Arcade & Simulação, Quiz & Lógica, Criação & IA, Ritmo & Música, Idiomas & Comunicação e Carreira & Transferência) a partir do atributo `data-sector` de cada card.
+O hub agrupa os jogos por setor (Simulados & Provas, Arcade & Simulação, Quiz & Lógica, Criação & IA, Ritmo & Música, Idiomas & Comunicação e Carreira & Transferência) a partir do atributo `data-sector` de cada card.
+
+### 📝 Nuvem Simulados
+
+- **Curtos:** dez provas de 10 questões, cada uma focada em um domínio do CLF-C02, com até 10 minutos.
+- **Longos:** cinco provas de até 65 questões sorteadas de um banco de 80, respeitando as cotas oficiais (16/19/22/8).
+- **Correção:** modo estudo mostra ✅/❌ e o motivo de cada alternativa; modo prova só revela no final.
+- **Resultado:** nota em %, aprovado a partir de 70%, tempo usado, desempenho por domínio e exportação em `.txt`, cópia ou impressão/PDF.
+- **Abaixo da nota de corte:** a tela final mostra quantos acertos faltaram, uma mensagem motivacional e o domínio que mais rende pontos.
+- **Testes:** o botão 🧪 roda 546 testes unitários do motor e do conteúdo, sem internet.
 
 ---
 
@@ -80,7 +90,8 @@ nuvem-games-clf-c02/
 │   ├── nuvem-explica.html
 │   ├── nuvem-miner.html
 │   ├── nuvem-genio.html
-│   └── nuvem-sketch.html
+│   ├── nuvem-sketch.html
+│   └── nuvem-simulados.html
 ├── .nojekyll               ← desativa o processamento Jekyll no GitHub Pages
 ├── CHANGELOG.md
 └── README.md
