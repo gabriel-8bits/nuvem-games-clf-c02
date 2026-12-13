@@ -2,6 +2,20 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [3.2.0] - 2026-12-13
+
+### Adicionado
+
+- **Nuvem Ponte · cargos de TI**: nova área **Tecnologia** com 17 cargos em quatro trilhas: suporte e infraestrutura, desenvolvimento, dados e produto/design.
+- Seletor **“De onde você vem?”** com 12 origens (atendimento, administração, infraestrutura, dados/finanças, segurança, design, saúde, direito, educação, vendas, construção e TI).
+- Destaque com ✨ dos cargos próximos da experiência anterior e sugestão automática do cargo principal, já com perfil AWS, pontes, trilha e projeto.
+- Perfis e serviços AWS específicos por cargo (front-end, back-end, full-stack, mobile, QA, DevOps/SRE, segurança, dados, BI, engenharia de dados, DBA, UX/UI, produto, tech lead e arquitetura).
+
+### Alterado
+
+- Hub: card do Nuvem Ponte atualizado para **5 áreas** e **cargos de TI**.
+- README: tabela e seção do Nuvem Ponte atualizadas.
+
 ## [3.1.0] - 2026-12-12
 
 ### Adicionado
