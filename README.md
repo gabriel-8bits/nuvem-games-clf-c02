@@ -29,7 +29,7 @@ Cada jogo é um HTML autocontido (sem build, sem backend e sem dependências ext
 | 🗣️ Nuvem Lingua | `jogos/nuvem-lingua.html` | Vocabulário técnico de AWS em inglês, espanhol e francês, com pronúncia. |
 | 🎮 Nuvem Quest | `jogos/nuvem-quest.html` | Plataforma: coletar serviços, pular nos bugs e responder no portal de cada fase. |
 | 🎛️ Nuvem Beats | `jogos/nuvem-beats.html` | Ritmo de um botão em uma DAW fictícia, com checkpoints CLF-C02. |
-| 🌉 Nuvem Ponte | `jogos/nuvem-ponte.html` | Traduzir sua profissão e habilidades — inclusive cargos de TI — para um perfil em nuvem. |
+| 🌉 Nuvem Ponte | `jogos/nuvem-ponte.html` | Traduzir sua profissão e habilidades para um perfil em nuvem. |
 | 💡 Nuvem Explica | `jogos/nuvem-explica.html` | Descrever serviços AWS e receber nota de clareza da IA local. |
 | ⛏️ Nuvem Miner | `jogos/nuvem-miner.html` | Gancho estilo Gold Miner: puxar os serviços da categoria pedida. |
 | 🧞 Nuvem Gênio | `jogos/nuvem-genio.html` | Adivinhador estilo Akinator para 26 conceitos AWS. |
@@ -46,13 +46,6 @@ O hub agrupa os jogos por setor (Simulados & Provas, Arcade & Simulação, Quiz 
 - **Resultado:** nota em %, aprovado a partir de 70%, tempo usado, desempenho por domínio e exportação em `.txt`, cópia ou impressão/PDF.
 - **Abaixo da nota de corte:** a tela final mostra quantos acertos faltaram, uma mensagem motivacional e o domínio que mais rende pontos.
 - **Testes:** o botão 🧪 roda 546 testes unitários do motor e do conteúdo, sem internet.
-
-### 🌉 Nuvem Ponte
-
-- **Áreas:** Psicologia, Enfermagem, Direito, Gestão e Tecnologia.
-- **Cargos de TI:** 17 cargos em quatro trilhas: suporte e infraestrutura, desenvolvimento, dados e produto/design.
-- **Proximidade:** ao escolher de onde você vem, o app destaca com ✨ os cargos mais próximos e já sugere o principal, com perfil AWS, pontes, trilha e projeto.
-- **Referência:** trilhas inspiradas no Mapa VAGAS de Carreiras; tudo funciona offline.
 
 ---
 
