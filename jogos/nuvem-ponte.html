@@ -86,6 +86,68 @@
   .skillChip:hover{border-color:var(--left)}
   .skillChip[aria-pressed="true"]{border-color:var(--left); background:#ece7fb; box-shadow:0 0 0 2px rgba(139,123,216,.18)}
   .skillChip[aria-pressed="true"]::before{content:"✓ "; font-weight:900; color:#5b4a9e}
+  .skillChip.near{border-color:#b9a8ea; background:#faf7ff}
+  .skillChip.near::after{content:" ✨"; font-size:10px}
+  .skillList.grouped{display:block}
+  .skillGroup{margin-top:10px}
+  .skillGroup:first-child{margin-top:0}
+  .skillGroup h4{font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:#5b4a9e; margin:0 0 5px}
+  .skillChips{display:flex; flex-wrap:wrap; gap:6px}
+  .techFrom{margin:0 0 10px; background:#f7f4ff; border:1px solid #ddd4f2; border-radius:11px; padding:10px 11px}
+  .techFrom label{display:block; font-size:10.5px; font-weight:900; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin-bottom:5px}
+  .techFrom select{width:100%; border:1.5px solid var(--line); background:var(--panel); color:var(--ink); border-radius:9px; padding:8px 10px; font:inherit; font-size:12px}
+  .techFrom select:focus{outline:none; border-color:var(--left)}
+  .techHint{font-size:10.5px; color:var(--muted); line-height:1.45; margin-top:6px}
+  .techSource{font-size:9.5px; color:var(--muted); margin-top:5px; opacity:.85}
+  .entryCard{
+    margin:0 0 10px; border:1.5px solid #b9a8ea; border-radius:13px; padding:9px 11px;
+    background:linear-gradient(135deg,#f7f4ff 0%,#eefaf7 100%);
+  }
+  .entryTop{display:flex; align-items:center; gap:5px; margin-bottom:4px; flex-wrap:wrap}
+  .entryBadge{background:#5b4a9e; color:#fff; font-size:9px; font-weight:900; letter-spacing:.08em; padding:3px 7px; border-radius:99px}
+  .entryKicker{font-size:10px; font-weight:900; letter-spacing:.05em; text-transform:uppercase; color:#1f6b5c}
+  .entryHead{display:flex; align-items:center; gap:8px}
+  .entryCard h4{font-size:14px; margin:0; line-height:1.25; color:var(--ink); flex:1; min-width:0}
+  .entryWhy{font-size:11.5px; line-height:1.45; color:var(--muted); margin:0}
+  .entrySource{font-size:9.5px; color:var(--muted); margin:4px 0 0; opacity:.9}
+  .entryLabel{font-size:9.5px; font-weight:900; letter-spacing:.05em; text-transform:uppercase; color:#5b4a9e; margin:9px 0 4px}
+  .entrySkills,.entrySvcs{display:flex; flex-wrap:wrap; gap:4px}
+  .entrySkill{font-size:10px; font-weight:800; background:#fff; border:1px solid #ddd4f2; border-radius:99px; padding:3px 7px; color:#4b3a96}
+  .entrySvc{font-size:10px; font-weight:800; background:#fff; border:1px solid #cfe6dd; border-radius:99px; padding:3px 7px; color:#1f6b5c}
+  .entryLinks{display:flex; align-items:center; gap:14px; margin-top:7px; flex-wrap:wrap}
+  .entryDetails{margin-top:8px; border-top:1px dashed #d8cbf3; padding-top:7px}
+  .entryDetails[hidden]{display:none}
+  .entryDetails .entryWhy{display:block; overflow:visible}
+  .entryUse{border:0; border-radius:8px; padding:5px 10px; background:var(--left); color:#fff; font-weight:900; font-size:10.5px; cursor:pointer; white-space:nowrap}
+  .entryUse[disabled]{background:#e6e1f5; color:#5b4a9e; cursor:default}
+  .entryUse.isChosen{background:#1f6b5c}
+  .skillChip.suggested{border-color:var(--right); background:#e9faf5; box-shadow:0 0 0 2px rgba(63,176,163,.16)}
+  .skillChip.suggested::after{content:" ⭐"; font-size:10px}
+  .skillChip.suggested.altSug{border-color:#c8b8ef; background:#f4eefc; box-shadow:none; color:#4b3a96}
+  .skillChip.suggested.altSug::after{content:" ☆"}
+  .skillGroup.entryGroup h4{color:#1f6b5c}
+  .entryMore{
+    border:1px dashed #b9a8ea; background:transparent; color:#5b4a9e; border-radius:9px;
+    padding:7px 10px; font-size:10.5px; font-weight:800; cursor:pointer; font-family:inherit;
+  }
+  .entryMore:hover{background:#f7f4ff}
+  .entryToggle{border:0; background:transparent; color:#5b4a9e; font-size:9.5px; font-weight:800; text-transform:none; letter-spacing:0; cursor:pointer; font-family:inherit; text-decoration:underline; padding:0}
+  .entryToggle:hover{color:#3f2f8a}
+  .entryGap{margin:9px 0 0; border-left:3px solid #d9a53c; padding:6px 0 6px 8px; background:#fff8e8; border-radius:0 8px 8px 0}
+  .entryGap b{display:block; font-size:9.5px; letter-spacing:.05em; text-transform:uppercase; color:#7a5900; margin-bottom:3px}
+  .entryGap span{font-size:10.5px; line-height:1.45; color:#6b5300; display:block}
+  .entryGap em{display:block; font-style:normal; font-size:10px; font-weight:800; color:#7a5900; margin-top:4px}
+  .entryAlt{margin-top:10px; border-top:1px dashed #d8cbf3; padding-top:8px}
+  .entryAltLabel{font-size:9.5px; font-weight:900; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin:0 0 5px}
+  .entryAltChips{display:flex; flex-wrap:wrap; gap:5px}
+  .entryAltChip{border:1px solid #d8cbf3; background:#fff; color:#4b3a96; border-radius:99px; padding:4px 9px; font-size:10px; font-weight:800; cursor:pointer; font-family:inherit}
+  .entryAltChip:hover{background:#f4eefc}
+  .entryMini{display:grid; grid-template-columns:1fr auto; align-items:center; gap:3px 8px; border:1px solid #e2dbf4; background:#fff; border-radius:11px; padding:7px 9px; margin-top:6px}
+  .entryMiniHead{display:flex; align-items:center; gap:6px; min-width:0}
+  .entryMiniHead strong{font-size:11.5px; color:var(--ink); line-height:1.25}
+  .entryMiniSource{grid-column:1; font-size:9.5px; color:var(--muted); margin:0; line-height:1.35}
+  .entryBadge.mini{font-size:8px; padding:2px 6px; background:#ece7fa; color:#4b3a96; letter-spacing:.06em}
+  .entryMini .entryUse{grid-column:2; grid-row:1 / span 2; padding:6px 10px; font-size:10px; min-height:28px}
   .freeAdd{margin-top:12px}
   .freeAdd label{display:block; font-size:10.5px; font-weight:900; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin-bottom:5px}
   .freeRow{display:flex; gap:6px}
@@ -105,6 +167,11 @@
   .freeChip button{border:0; background:#d8cbf3; color:#4b3a96; width:18px; height:18px; border-radius:50%; cursor:pointer; font-weight:900; line-height:1; padding:0}
   .freeChip.prof{background:#fff4dd; border-color:#ecd9a8; color:#7a5900}
   .freeChip.prof button{background:#ecd9a8; color:#7a5900}
+  .freeChip.miss{background:#f1f1f1; border-color:#d5d5d5; color:#5a5a5a}
+  .freeChip.miss button{background:#d5d5d5; color:#5a5a5a}
+  .freeRow button:disabled{opacity:.5; cursor:not-allowed}
+  .profLimit{display:inline-block; margin-left:4px; padding:1px 6px; border-radius:99px; background:var(--panel2); border:1px solid var(--line); font-size:9px; letter-spacing:.03em; color:var(--muted); vertical-align:1px}
+  .profNote{font-size:10.5px; color:var(--muted); line-height:1.45; margin:6px 0 0}
   .genRow{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
 
   .btnPrimary{
@@ -186,12 +253,42 @@
   }
   .a11y-contrast .hud{background:rgba(0,0,0,.92)}
   .a11y-contrast .areaChip[aria-pressed="true"],.a11y-contrast .skillChip[aria-pressed="true"]{background:#241a44; color:#fff}
+  .a11y-contrast .techFrom{background:#161616; border-color:#9a9a9a}
+  .a11y-contrast .skillChip.near{background:#1d1830; border-color:#c6b4ff}
+  .a11y-contrast .skillGroup h4{color:#c6b4ff}
+  .a11y-contrast .entryCard{background:#161616; border-color:#c6b4ff}
+  .a11y-contrast .entryKicker{color:#8cf0e0}
+  .a11y-contrast .entryLabel{color:#c6b4ff}
+  .a11y-contrast .entrySkill{background:#0d0d0d; color:#fff; border-color:#9a9a9a}
+  .a11y-contrast .entrySvc{background:#0d0d0d; color:#fff; border-color:#9a9a9a}
+  .a11y-contrast .entryUse[disabled]{background:#241a44; color:#fff}
+  .a11y-contrast .entryUse:not([disabled]){background:#241a44; color:#fff; border:1px solid #c6b4ff}
+  .a11y-contrast .entryUse.isChosen{background:#0d3a30; color:#fff}
+  .a11y-contrast .entryToggle{color:#8cf0e0}
+  .a11y-contrast .entryDetails{border-top-color:#9a9a9a}
+  .a11y-contrast .entryMore{color:#c6b4ff; border-color:#c6b4ff}
+  .a11y-contrast .skillChip.suggested{background:#0d2a24; border-color:#8cf0e0}
+  .a11y-contrast .skillChip.suggested.altSug{background:#241a44; border-color:#c6b4ff; color:#fff}
+  .a11y-contrast .entryGap{background:#1d1708; border-left-color:#f0c674}
+  .a11y-contrast .entryGap b,.a11y-contrast .entryGap em{color:#f0c674}
+  .a11y-contrast .entryGap span{color:#ffe9b0}
+  .a11y-contrast .entryAltChip{background:#0d0d0d; color:#fff; border-color:#9a9a9a}
+  .a11y-contrast .entryMini{background:#0d0d0d; border-color:#9a9a9a}
+  .a11y-contrast .entryMiniHead strong{color:#fff}
+  .a11y-contrast .entryMiniSource{color:#e8e8e8}
+  .a11y-contrast .entryBadge.mini{background:#e6e1f5; color:#000}
+  .a11y-contrast .freeChip{background:#0d0d0d; border-color:#9a9a9a; color:#fff}
+  .a11y-contrast .freeChip button{background:#9a9a9a; color:#000}
+  .a11y-contrast .freeChip.prof{background:#1d1708; border-color:#f0c674; color:#ffe9b0}
+  .a11y-contrast .freeChip.prof button{background:#f0c674; color:#000}
+  .a11y-contrast .freeChip.miss{background:#161616; border-color:#9a9a9a; color:#e8e8e8}
   .a11y-contrast .projectBox{background:#0d1f1a; color:#d8fff2; border-color:#4f7a6e}
   .a11y-contrast .msg.ok{color:#8ff5c8}
   .a11y-contrast .msg.bad{color:#ffb3c2}
   .a11y-contrast .msg.warn{color:#ffe08a}
   .a11y-big .skillChip{font-size:13.5px} .a11y-big .bWhy{font-size:13px} .a11y-big .msg{font-size:14px}
   .a11y-big .rules{font-size:13.5px} .a11y-big .reportHead h2{font-size:24px}
+  .a11y-big .entryWhy{font-size:13px} .a11y-big .entrySkill,.a11y-big .entrySvc{font-size:11.5px}
   .a11y-nomotion *, .a11y-nomotion *::before, .a11y-nomotion *::after{animation:none !important; transition:none !important}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001s !important; transition-duration:.001s !important}}
 
@@ -254,18 +351,38 @@
         <h3>Área</h3>
         <div class="areaChips" id="areaChips" role="group" aria-label="Sua área"></div>
 
+        <div class="freeAdd" id="profAddWrap">
+          <label for="profInput">Suas profissões <span class="profLimit" id="profLimit">0/3</span></label>
+          <div class="freeRow">
+            <input id="profInput" type="text" maxlength="60" placeholder="ex.: professora, confeiteira, analista de RH...">
+            <button id="btnAddProf" type="button">Adicionar</button>
+          </div>
+          <div class="freeList" id="profChips"></div>
+          <p class="profNote" id="profNote">Adicione até 3 profissões: a sugestão de cargo de entrada considera todas elas.</p>
+        </div>
+
         <h3>O que você já sabe fazer</h3>
+        <div class="techFrom" id="techFromWrap" hidden>
+          <label for="techFrom">De onde você vem?</label>
+          <select id="techFrom">
+            <option value="">Escolha sua experiência anterior</option>
+          </select>
+          <p class="techHint" id="techHint">Escolha de onde você vem para destacar os cargos mais próximos da sua experiência.</p>
+          <p class="techSource">Trilhas inspiradas em mapas de carreira do mercado (VAGAS.com).</p>
+        </div>
+        <div class="entryCard" id="entryCard" hidden></div>
         <div class="skillList" id="skillList" role="group" aria-label="Suas habilidades"></div>
       </div>
 
       <div class="tabPanel" id="tabFree" role="tabpanel" aria-labelledby="tabBtnFree" hidden>
         <div class="freeAdd">
-          <label for="freeProfInput">Profissão (livre)</label>
+          <label for="freeProfInput">Profissões livres <span class="profLimit" id="freeProfLimit">0/3</span></label>
           <div class="freeRow">
             <input id="freeProfInput" type="text" maxlength="60" placeholder="ex.: músico, professor, analista de RH...">
-            <button id="btnApplyProf" type="button">Aplicar</button>
+            <button id="btnApplyProf" type="button">Adicionar</button>
           </div>
           <div class="freeList" id="profList"></div>
+          <p class="profNote" id="freeProfNote">Adicione até 3 profissões: a sugestão de cargo de entrada considera todas elas.</p>
         </div>
         <div class="freeAdd">
           <label for="freeInput">Descreva uma habilidade sua</label>
@@ -275,7 +392,8 @@
           </div>
           <div class="freeList" id="freeList"></div>
         </div>
-        <p class="tabNote">Ex.: “liderança de equipe”, “análise de dados”, “negociação com fornecedores”. Cada habilidade livre entra na tradução junto com as da profissão.</p>
+        <div class="entryCard" id="freeEntryCard" hidden></div>
+        <p class="tabNote">Ex.: “liderança de equipe”, “análise de dados”, “negociação com fornecedores”. Cada habilidade livre entra na tradução junto com as da profissão — e a sua porta de entrada júnior aparece aqui.</p>
       </div>
 
       <div class="genRow">
@@ -314,6 +432,8 @@
     <h2>Como funciona</h2>
     <ul class="rules">
       <li>Escolha sua área e marque as habilidades que você já tem.</li>
+      <li>Em qualquer área, diga de onde você vem para ver sua porta de entrada — direta ou com preparo.</li>
+      <li>Adicione até 3 profissões: a sugestão de cargo considera todas elas.</li>
       <li>Escreva habilidades livres se quiser algo fora da lista.</li>
       <li>A tradução é gerada na hora e muda conforme suas escolhas.</li>
       <li>Use <b>🎲 Gerar outra versão</b> para embaralhar as sugestões.</li>
@@ -459,6 +579,123 @@ function generateProject(bridges, services, variant){
 }
 
 /* ================= ÁREAS E HABILIDADES ================= */
+const TECH_FROM = [
+  {id:'atendimento', label:'Atendimento / suporte ao cliente', short:'atendimento ao cliente'},
+  {id:'admin', label:'Administração / rotinas de escritório', short:'administração'},
+  {id:'financas', label:'Finanças / contabilidade', short:'finanças'},
+  {id:'rh', label:'RH / pessoas e cultura', short:'RH'},
+  {id:'rhDados', label:'RH: folha, cargos e dados', short:'RH e dados'},
+  {id:'infra', label:'Infraestrutura / manutenção', short:'infraestrutura'},
+  {id:'construcao', label:'Construção / logística', short:'construção e logística'},
+  {id:'operacoes', label:'Serviços gerais / limpeza e conservação', short:'serviços gerais'},
+  {id:'dados', label:'Dados / pesquisa / estatística', short:'dados e pesquisa'},
+  {id:'seguranca', label:'Segurança / vigilância', short:'segurança'},
+  {id:'direito', label:'Direito / compliance', short:'direito e compliance'},
+  {id:'saude', label:'Saúde / cuidado', short:'saúde'},
+  {id:'educacao', label:'Educação / treinamento', short:'educação'},
+  {id:'design', label:'Design / comunicação visual', short:'design'},
+  {id:'marketing', label:'Marketing / conteúdo / redes', short:'marketing e conteúdo'},
+  {id:'vendas', label:'Vendas / comércio', short:'vendas'},
+  {id:'gastronomia', label:'Gastronomia / alimentos', short:'gastronomia'},
+  {id:'transporte', label:'Transporte / entregas', short:'transporte e entregas'},
+  {id:'artes', label:'Artes / música / cultura', short:'artes e cultura'},
+  {id:'agro', label:'Agro / campo / meio ambiente', short:'agro e meio ambiente'},
+  {id:'esportes', label:'Esportes / bem-estar', short:'esportes e bem-estar'},
+  {id:'ti', label:'Suporte / infraestrutura de TI', short:'TI'},
+  {id:'tiDev', label:'Desenvolvimento de software', short:'desenvolvimento'},
+];
+
+const TECH_ENTRY_FROM = {
+  atendimento:'suporteN1',
+  admin:'qaJr',
+  financas:'dadosJr',
+  rh:'instrutorJr',
+  rhDados:'dadosJr',
+  infra:'infraJr',
+  construcao:'infraJr',
+  operacoes:'opsJr',
+  dados:'dadosJr',
+  seguranca:'segJr',
+  direito:'govJr',
+  saude:'saudeJr',
+  educacao:'instrutorJr',
+  design:'uxJr',
+  marketing:'produtoJr',
+  vendas:'produtoJr',
+  gastronomia:'opsJr',
+  transporte:'opsJr',
+  artes:'uxJr',
+  agro:'dadosJr',
+  esportes:'instrutorJr',
+  ti:'cloudJr',
+  tiDev:'devJr',
+};
+
+const TECH_FIT = {
+  atendimento:'forte',
+  admin:'possivel',
+  financas:'forte',
+  rh:'possivel',
+  rhDados:'forte',
+  infra:'forte',
+  construcao:'possivel',
+  operacoes:'possivel',
+  dados:'forte',
+  seguranca:'forte',
+  direito:'forte',
+  saude:'forte',
+  educacao:'forte',
+  design:'forte',
+  marketing:'possivel',
+  vendas:'possivel',
+  gastronomia:'possivel',
+  transporte:'possivel',
+  artes:'possivel',
+  agro:'possivel',
+  esportes:'possivel',
+  ti:'forte',
+  tiDev:'forte',
+};
+
+const TECH_GAP = {
+  admin:'Checklists, prazos e padronização ajudam no QA; faltam noções de software, testes e bugs.',
+  rh:'Treinar e acompanhar pessoas ajuda; falta prática com ferramentas, conteúdo técnico e documentação.',
+  construcao:'Planejamento, estrutura e trabalho em obra ajudam na infraestrutura; faltam redes, sistemas e troubleshooting.',
+  operacoes:'Rotina, segurança e cumprimento de horários ajudam na operação; faltam redes, sistemas e monitoramento.',
+  marketing:'Entender cliente e medir resultado ajuda; falta discovery, priorização e escrita de requisitos.',
+  vendas:'Escuta do cliente e negociação ajudam em produto; faltam discovery, priorização e escrita de requisitos.',
+  gastronomia:'Higiene, padronização e ritmo de cozinha ajudam na operação; faltam redes, sistemas e monitoramento.',
+  transporte:'Rotina, prazos e resolução de imprevistos ajudam na operação; faltam redes, sistemas e troubleshooting.',
+  artes:'Comunicação visual e repertório ajudam; falta prática de pesquisa, prototipagem e ferramentas.',
+  agro:'Registro e monitoramento ajudam; faltam planilhas avançadas, indicadores e consultas.',
+  esportes:'Treinar e dar feedback ajuda; falta didática técnica, documentação e ferramentas.',
+};
+
+const TECH_ALT = {
+  admin:['govJr','produtoJr'],
+  financas:['govJr'],
+  rh:['produtoJr','govJr'],
+  rhDados:['govJr'],
+  infra:['cloudJr'],
+  construcao:['segJr'],
+  operacoes:['infraJr','suporteN1'],
+  dados:['saudeJr'],
+  seguranca:['govJr'],
+  direito:['segJr'],
+  saude:['dadosJr'],
+  educacao:['uxJr'],
+  design:['frontJr'],
+  marketing:['uxJr','dadosJr'],
+  vendas:['suporteN1'],
+  gastronomia:['qaJr'],
+  transporte:['infraJr','suporteN1'],
+  artes:['frontJr'],
+  agro:['infraJr'],
+  esportes:['saudeJr'],
+  ti:['infraJr'],
+  tiDev:['cloudJr'],
+};
+
 const AREAS = [
   {
     id:'psi', label:'Psicologia', emoji:'🧠', blurb:'Escuta, vínculo, diagnóstico e cuidado.',
@@ -500,7 +737,250 @@ const AREAS = [
       {skill:'Indicadores (KPIs)', tech:'Dashboards e métricas', why:'Escolher o que medir e acompanhar tendência é construir observabilidade.', aws:'Na AWS: dashboards no CloudWatch.'},
     ],
   },
+  {
+    id:'tec', label:'Tecnologia', emoji:'💻', blurb:'Cargos, stacks e caminhos para entrar ou crescer em TI.', fromOptions:true,
+    pairs:[
+      {entry:true, entryKey:'suporteN1', skill:'Suporte técnico N1 (Júnior)', tech:'Cloud Support Associate Júnior', why:'Sua experiência em atendimento já cobre triagem, registro e comunicação: é o dia a dia do suporte em nuvem.', aws:'Na AWS: CloudWatch para diagnosticar, IAM para acessos e CloudTrail para auditoria.', profileKey:'suporte', entrySkills:['triagem de chamados','registro e documentação','comunicação com usuário'], near:['atendimento','infra','educacao','saude','vendas','gastronomia','transporte'], group:'Comece por aqui · Júnior'},
+      {entry:true, entryKey:'qaJr', skill:'QA Júnior (testes manuais)', tech:'Qualidade de software na nuvem', why:'Checklists, evidências e atenção a detalhes são a base dos testes manuais e da garantia de qualidade.', aws:'Na AWS: CloudWatch para evidências, Lambda para automatizar e Well-Architected para revisar.', profileKey:'qa', entrySkills:['checklists','registro de evidências','atenção a detalhes'], near:['admin','dados','educacao','gastronomia','financas','rh'], group:'Comece por aqui · Júnior'},
+      {entry:true, entryKey:'dadosJr', skill:'Analista de Dados Júnior / BI', tech:'Análise de dados e indicadores na nuvem', why:'Planilhas, relatórios e conferência de números são o começo natural de análise de dados e BI.', aws:'Na AWS: S3 para guardar, Athena para consultar e CloudWatch para acompanhar.', profileKey:'dados', entrySkills:['planilhas e relatórios','leitura de indicadores','conferência de dados'], near:['dados','saude','admin','vendas','educacao','financas','marketing','agro','rhDados'], group:'Comece por aqui · Júnior'},
+      {entry:true, entryKey:'saudeJr', skill:'Assistente de Dados em Saúde (Júnior)', tech:'Dados e indicadores de saúde na nuvem', why:'Registros, protocolos e leitura de indicadores clínicos são a base de dados em saúde.', aws:'Na AWS: S3 para armazenar, Athena para consultar e CloudWatch para acompanhar.', profileKey:'dados', entrySkills:['registro de pacientes','protocolos clínicos','leitura de indicadores'], near:['saude','esportes','agro'], group:'Comece por aqui · Júnior'},
+      {entry:true, entryKey:'infraJr', skill:'Analista de Infraestrutura Júnior', tech:'Operação de infraestrutura na nuvem', why:'Hardware, rede e troubleshooting são a base para operar VPC, instâncias e serviços gerenciados.', aws:'Na AWS: VPC, EC2, ELB e CloudWatch.', profileKey:'infra', entrySkills:['diagnóstico de rede','manutenção de sistemas','troubleshooting'], near:['infra','construcao','seguranca','transporte','agro'], group:'Comece por aqui · Júnior'},
+      {entry:true, entryKey:'segJr', skill:'Analista de Segurança Júnior (SOC N1)', tech:'Monitoramento e resposta a incidentes', why:'Protocolos, registro de ocorrências e atenção a sinais são a rotina de um SOC de entrada.', aws:'Na AWS: CloudTrail, IAM, KMS e WAF.', profileKey:'seginfo', entrySkills:['protocolos','registro de ocorrências','atenção a sinais'], near:['seguranca','infra','direito','construcao'], group:'Comece por aqui · Júnior'},
+      {entry:true, entryKey:'uxJr', skill:'UX/UI Júnior', tech:'Pesquisa e prototipagem na nuvem', why:'Empatia, comunicação visual e organização de informação são a base de UX/UI.', aws:'Na AWS: S3 e CloudFront para entregar, API Gateway para conectar.', profileKey:'ux', entrySkills:['escuta do usuário','prototipagem','organização visual'], near:['design','educacao','artes','marketing'], group:'Comece por aqui · Júnior'},
+      {entry:true, entryKey:'frontJr', skill:'Desenvolvedor Front-end Júnior', tech:'Interfaces web na nuvem', why:'Se você já cuida de layout, conteúdo ou HTML/CSS, a lógica de front-end é o próximo passo natural.', aws:'Na AWS: S3, CloudFront e API Gateway.', profileKey:'frontend', entrySkills:['HTML e CSS básicos','cuidado com layout','noções de usabilidade'], near:['design','educacao','artes'], group:'Comece por aqui · Júnior'},
+      {entry:true, entryKey:'produtoJr', skill:'Assistente de Produto (PO Júnior)', tech:'Produto e priorização na nuvem', why:'Entender a necessidade do cliente, organizar demandas e acompanhar entregas é a base de produto.', aws:'Na AWS: Cost Explorer, Well-Architected e CloudWatch.', profileKey:'produto', entrySkills:['escuta do cliente','organização de demandas','acompanhamento de entregas'], near:['vendas','admin','direito','educacao','marketing','rh','financas'], group:'Comece por aqui · Júnior'},
+      {entry:true, entryKey:'govJr', skill:'Analista de Governança e Compliance Júnior', tech:'Governança, privacidade e auditoria na nuvem', why:'Normas, evidências e documentação são exatamente o que sustentam governança e compliance.', aws:'Na AWS: IAM, CloudTrail e KMS.', profileKey:'direito', entrySkills:['leitura de normas','organização de evidências','documentação'], near:['direito','admin','seguranca','financas','rh'], group:'Comece por aqui · Júnior'},
+      {entry:true, entryKey:'instrutorJr', skill:'Instrutor de TI Júnior', tech:'Educação e documentação técnica', why:'Explicar, documentar e acompanhar pessoas é a base do treinamento técnico.', aws:'Na AWS: CloudWatch e IAM para exemplos reais, Well-Architected para boas práticas.', profileKey:'educacao', entrySkills:['explicação clara','documentação','acompanhamento de pessoas'], near:['educacao','atendimento','saude','rh','esportes'], group:'Comece por aqui · Júnior'},
+      {entry:true, entryKey:'cloudJr', skill:'Cloud Support Associate (Júnior)', tech:'Suporte em nuvem e operações', why:'Sua base técnica já ajuda: falta traduzir o vocabulário para os serviços e a operação em nuvem.', aws:'Na AWS: CloudWatch, IAM e CloudTrail.', profileKey:'suporte', entrySkills:['base técnica','diagnóstico','rotina de operação'], near:['ti','infra'], group:'Comece por aqui · Júnior'},
+      {entry:true, entryKey:'devJr', skill:'Desenvolvedor Cloud Júnior', tech:'Desenvolvimento de software na nuvem', why:'Quem já programa aproveita lógica, versionamento e testes: falta aprender os serviços gerenciados e o deploy.', aws:'Na AWS: Lambda, API Gateway, DynamoDB e S3.', profileKey:'backend', entrySkills:['lógica de programação','versionamento','testes'], near:['tiDev','ti','dados','design'], group:'Comece por aqui · Júnior'},
+      {entry:true, entryKey:'opsJr', skill:'Cloud Operations Associate (Júnior)', tech:'Operações e monitoramento na nuvem', why:'Rotina, procedimentos e resposta a imprevistos são o dia a dia de operar serviços em nuvem.', aws:'Na AWS: CloudWatch, Lambda e CloudTrail.', profileKey:'devops', entrySkills:['rotina e procedimentos','cumprimento de prazos','registro de ocorrências'], near:['operacoes','gastronomia','transporte','infra','construcao','esportes'], group:'Comece por aqui · Júnior'},
+      {skill:'Suporte técnico / Help Desk', tech:'Cloud Support e operações de TI', why:'Diagnosticar chamados, orientar usuários e documentar soluções é a base do suporte em nuvem.', aws:'Na AWS: CloudWatch para diagnosticar, IAM para acessos e CloudTrail para auditoria.', profileKey:'suporte', near:['atendimento','admin','infra','saude','educacao','vendas'], group:'Suporte e infraestrutura'},
+      {skill:'Analista de infraestrutura', tech:'Infraestrutura como código e operação na nuvem', why:'Planejar servidores, rede e capacidade é o mesmo que desenhar VPC, instâncias e escalabilidade.', aws:'Na AWS: VPC, EC2, ELB e Auto Scaling.', profileKey:'infra', near:['infra','construcao','seguranca'], group:'Suporte e infraestrutura'},
+      {skill:'DevOps / SRE', tech:'Entrega contínua e confiabilidade', why:'Automatizar processos, medir e responder a incidentes é o núcleo de DevOps e SRE.', aws:'Na AWS: CloudWatch, Auto Scaling, Lambda e API Gateway.', profileKey:'devops', near:['infra','construcao','seguranca'], group:'Suporte e infraestrutura'},
+      {skill:'Analista de segurança da informação', tech:'Segurança, identidade e conformidade', why:'Proteger acessos, investigar sinais e seguir política é segurança na nuvem.', aws:'Na AWS: IAM, KMS, WAF e CloudTrail.', profileKey:'seginfo', near:['seguranca','direito','infra','saude'], group:'Suporte e infraestrutura'},
+      {skill:'Desenvolvedor front-end', tech:'Interfaces e entrega de conteúdo', why:'Construir tela, cuidar de usabilidade e entregar rápido é front-end na nuvem.', aws:'Na AWS: S3, CloudFront e API Gateway.', profileKey:'frontend', near:['design','educacao'], group:'Desenvolvimento'},
+      {skill:'Desenvolvedor back-end', tech:'APIs, regras de negócio e integração', why:'Organizar dados, regras e integrações é o que sustenta uma aplicação na nuvem.', aws:'Na AWS: Lambda, API Gateway, RDS e DynamoDB.', profileKey:'backend', near:['dados'], group:'Desenvolvimento'},
+      {skill:'Desenvolvedor full-stack', tech:'Produto completo: tela, API e dados', why:'Juntar interface, lógica e banco é entregar produto de ponta a ponta.', aws:'Na AWS: S3, CloudFront, API Gateway, Lambda e DynamoDB.', profileKey:'fullstack', near:['design'], group:'Desenvolvimento'},
+      {skill:'Desenvolvedor mobile', tech:'Apps conectados a serviços em nuvem', why:'Construir app, consumir API e notificar usuário é mobile com backend na nuvem.', aws:'Na AWS: API Gateway, Lambda, DynamoDB e SNS.', profileKey:'mobile', near:['design'], group:'Desenvolvimento'},
+      {skill:'QA / Analista de testes', tech:'Qualidade e automação de testes', why:'Testar, reproduzir falhas e garantir qualidade é essencial para entregar em nuvem.', aws:'Na AWS: CloudWatch para evidências, Lambda para automação e Well-Architected para revisar.', profileKey:'qa', near:['admin','dados'], group:'Desenvolvimento'},
+      {skill:'Analista de dados', tech:'Análise e consulta de dados na nuvem', why:'Coletar, limpar e interpretar dados é a base de analytics.', aws:'Na AWS: S3, Athena e Kinesis.', profileKey:'dados', near:['dados','saude','admin','vendas'], group:'Dados'},
+      {skill:'Analista de BI', tech:'Painéis e decisão com dados', why:'Transformar número em indicador e decisão é BI na nuvem.', aws:'Na AWS: S3, Athena e CloudWatch.', profileKey:'bi', near:['dados','admin','vendas'], group:'Dados'},
+      {skill:'Engenheiro de dados', tech:'Pipelines e bases de dados', why:'Mover, transformar e disponibilizar dados com confiabilidade é engenharia de dados.', aws:'Na AWS: S3, Kinesis, Athena e RDS.', profileKey:'engdados', near:['dados','infra'], group:'Dados'},
+      {skill:'Administrador de banco de dados (DBA)', tech:'Banco de dados gerenciado e seguro', why:'Modelar, fazer backup e cuidar de performance é o dia a dia do DBA na nuvem.', aws:'Na AWS: RDS, DynamoDB, KMS e CloudWatch.', profileKey:'dba', near:['dados','infra'], group:'Dados'},
+      {skill:'UX/UI Designer', tech:'Pesquisa, prototipagem e experiência', why:'Entender o usuário e desenhar a jornada é o começo de qualquer produto na nuvem.', aws:'Na AWS: S3 e CloudFront para entregar, API Gateway para conectar.', profileKey:'ux', near:['design','educacao'], group:'Produto e design'},
+      {skill:'Product Owner / Product Manager', tech:'Produto, priorização e valor', why:'Priorizar o que gera valor e conversar com tecnologia é produto na nuvem.', aws:'Na AWS: Well-Architected, Cost Explorer e CloudWatch.', profileKey:'produto', near:['admin','vendas','direito','educacao'], group:'Produto e design'},
+      {skill:'Tech Lead', tech:'Liderança técnica e decisão de arquitetura', why:'Orientar o time, revisar decisões e assumir a entrega é liderança técnica.', aws:'Na AWS: Well-Architected, IAM, CloudWatch e Cost Explorer.', profileKey:'techlead', near:['admin','infra'], group:'Produto e design'},
+      {skill:'Arquiteto de soluções', tech:'Arquitetura segura, escalável e econômica', why:'Decidir componentes, trade-offs e custo é arquitetura de soluções.', aws:'Na AWS: VPC, ELB, Auto Scaling, IAM e Well-Architected.', profileKey:'arquitetura', near:['infra','construcao'], group:'Produto e design'},
+    ],
+  },
 ];
+
+/* As portas de entrada júnior valem para todas as áreas */
+const ENTRY_PAIRS = AREAS.find(a => a.id === 'tec').pairs.filter(p => p.entry);
+AREAS.forEach(a => {
+  if (a.id === 'tec') return;
+  a.fromOptions = true;
+  a.pairs = a.pairs.concat(ENTRY_PAIRS);
+});
+/* Base curada: 500 profissões e a origem de experiência de cada uma. */
+const PROFESSION_ORIGIN_GROUPS = {
+  atendimento:[
+    'Recepcionista', 'Atendente de SAC', 'Operador de telemarketing', 'Atendente de chat',
+    'Recepcionista de hotel', 'Concierge', 'Atendente de farmácia', 'Garçom',
+    'Barman', 'Atendente de lanchonete', 'Atendente de loja', 'Recepcionista de clínica',
+    'Recepcionista de consultório odontológico', 'Atendente de call center', 'Analista de suporte ao cliente', 'Assistente de atendimento',
+    'Atendente de bilheteria', 'Recepcionista de academia', 'Atendente de petshop', 'Atendente de delivery',
+    'Operador de SAC 0800', 'Assistente de customer success', 'Atendente de padaria', 'Barista',
+    'Maitre'
+  ],
+  admin:[
+    'Auxiliar administrativo', 'Assistente administrativo', 'Secretária executiva', 'Arquivista',
+    'Almoxarife', 'Auxiliar de faturamento', 'Assistente de compras', 'Comprador',
+    'Digitador', 'Auxiliar de escritório', 'Assistente de diretoria', 'Analista administrativo',
+    'Auxiliar de contas a pagar', 'Auxiliar de contas a receber', 'Assistente de licitações', 'Auxiliar de logística administrativa',
+    'Assistente de qualidade', 'Auditor administrativo', 'Assistente de projetos', 'Estagiário administrativo',
+    'Assistente de faturamento hospitalar', 'Analista de contratos administrativos', 'Secretário escolar', 'Gerente de restaurante',
+    'Estoquista de restaurante'
+  ],
+  financas:[
+    'Contador', 'Auxiliar contábil', 'Assistente contábil', 'Analista financeiro',
+    'Analista de crédito', 'Tesoureiro', 'Auxiliar de tesouraria', 'Auditor',
+    'Auditor fiscal', 'Controller', 'Analista de custos', 'Caixa de banco',
+    'Escriturário de banco', 'Assistente de cobrança', 'Analista de investimentos', 'Corretor de seguros',
+    'Planejador financeiro', 'Analista de risco', 'Auxiliar de conciliação bancária', 'Analista de FP&A',
+    'Perito contábil', 'Auxiliar de auditoria', 'Operador de câmbio', 'Analista de crédito imobiliário'
+  ],
+  rh:[
+    'Recrutador', 'Analista de RH', 'Assistente de RH', 'Auxiliar de departamento pessoal',
+    'Analista de departamento pessoal', 'Especialista em treinamento', 'Analista de treinamento', 'Business partner de RH',
+    'Psicólogo organizacional', 'Analista de cultura', 'Recrutador técnico', 'Coordenador de RH',
+    'Assistente de recrutamento', 'Analista de diversidade', 'Analista de desempenho', 'Headhunter',
+    'Assistente de treinamento', 'Analista de clima', 'Assistente social', 'Analista de comunicação interna'
+  ],
+  rhDados:[
+    'Analista de benefícios', 'Analista de cargos e salários', 'Analista de folha de pagamento', 'Auxiliar de folha',
+    'Analista de people analytics'
+  ],
+  infra:[
+    'Eletricista', 'Técnico de manutenção', 'Mecânico de manutenção', 'Encanador',
+    'Instalador de ar-condicionado', 'Técnico de redes', 'Técnico de telecomunicações', 'Montador de equipamentos',
+    'Serralheiro', 'Marceneiro', 'Técnico em eletrônica', 'Técnico de refrigeração',
+    'Soldador', 'Operador de caldeira', 'Técnico de manutenção predial', 'Eletrotécnico',
+    'Técnico de segurança eletrônica', 'Instalador de CFTV', 'Técnico de automação', 'Auxiliar de manutenção',
+    'Supervisor de manutenção', 'Técnico de suporte de campo', 'Instalador de redes', 'Técnico de celular',
+    'Reparador de computadores'
+  ],
+  construcao:[
+    'Pedreiro', 'Mestre de obras', 'Engenheiro civil', 'Arquiteto',
+    'Técnico em edificações', 'Almoxarife de obra', 'Operador de empilhadeira', 'Operador de guindaste',
+    'Carpinteiro', 'Pintor de obras', 'Gesseiro', 'Azulejista',
+    'Orçamentista de obras', 'Topógrafo', 'Fiscal de obras', 'Operador de betoneira',
+    'Armador', 'Encarregado de obra', 'Projetista de estruturas', 'Mestre de carpintaria',
+    'Auxiliar de obras', 'Operador de máquinas pesadas', 'Eletricista predial', 'Vidraceiro'
+  ],
+  dados:[
+    'Pesquisador', 'Estatístico', 'Analista de pesquisa', 'Assistente de pesquisa',
+    'Cientista de dados júnior', 'Analista de dados júnior', 'Analista de BI júnior', 'Bibliotecário',
+    'Analista de métricas', 'Pesquisador de mercado', 'Analista de inteligência de mercado', 'Data steward',
+    'Assistente de BI', 'Estagiário de dados', 'Analista de dados de saúde', 'Operador de pesquisa eleitoral',
+    'Analista quantitativo', 'Demógrafo', 'Analista de risco de dados', 'Pesquisador acadêmico',
+    'Técnico de estatística', 'Analista de auditoria de dados', 'Catalogador de dados', 'Analista de qualidade de dados',
+    'Analista de dados ambientais'
+  ],
+  seguranca:[
+    'Vigilante', 'Porteiro', 'Segurança patrimonial', 'Agente de segurança',
+    'Fiscal de segurança', 'Operador de CFTV', 'Controlador de acesso', 'Bombeiro civil',
+    'Socorrista', 'Agente penitenciário', 'Policial militar', 'Policial civil',
+    'Guarda municipal', 'Segurança de evento', 'Vigilante noturno', 'Rondante',
+    'Operador de monitoramento', 'Analista de segurança patrimonial', 'Supervisor de segurança', 'Agente de trânsito',
+    'Detetive particular', 'Escolta armada', 'Brigadista', 'Porteiro de condomínio',
+    'Vigia', 'Técnico de segurança do trabalho'
+  ],
+  direito:[
+    'Advogado', 'Paralegal', 'Estagiário de direito', 'Analista de compliance',
+    'Oficial de cartório', 'Escrevente de cartório', 'Notário', 'Analista jurídico',
+    'Assistente jurídico', 'Secretária jurídica', 'Auditor de contratos', 'Advogado trabalhista',
+    'Advogado tributário', 'Defensor público', 'Promotor de justiça', 'Juiz',
+    'Mediador de conflitos', 'Analista de privacidade', 'Consultor jurídico', 'Analista de governança',
+    'Tabelião', 'Procurador', 'Assessor jurídico', 'Analista de contratos',
+    'Advogado previdenciário'
+  ],
+  saude:[
+    'Enfermeiro', 'Técnico de enfermagem', 'Auxiliar de enfermagem', 'Fisioterapeuta',
+    'Nutricionista', 'Farmacêutico', 'Dentista', 'Psicólogo clínico',
+    'Médico', 'Biomédico', 'Fonoaudiólogo', 'Terapeuta ocupacional',
+    'Técnico de radiologia', 'Auxiliar de farmácia', 'Agente comunitário de saúde', 'Cuidador de idosos',
+    'Massoterapeuta', 'Optometrista', 'Veterinário', 'Técnico de laboratório',
+    'Auxiliar de laboratório', 'Gestor hospitalar', 'Analista de saúde', 'Recepcionista hospitalar'
+  ],
+  educacao:[
+    'Professor de ensino fundamental', 'Professor de ensino médio', 'Professor universitário', 'Pedagogo',
+    'Coordenador pedagógico', 'Diretor de escola', 'Tutor EAD', 'Instrutor de curso',
+    'Monitor de escola', 'Auxiliar de classe', 'Professor de inglês', 'Professor de matemática',
+    'Professor de história', 'Educador social', 'Orientador educacional', 'Supervisor escolar',
+    'Designer instrucional', 'Professor de música', 'Facilitador de workshops', 'Instrutor de informática',
+    'Professor de filosofia', 'Bibliotecário escolar', 'Psicopedagogo', 'Professor de artes',
+    'Coordenador de curso'
+  ],
+  design:[
+    'Designer gráfico', 'UX designer', 'UI designer', 'Designer de produto',
+    'Ilustrador', 'Motion designer', 'Designer de embalagens', 'Diretor de arte',
+    'Designer de interiores', 'Diagramador', 'Editor de imagem', 'Web designer',
+    'Designer de marca', 'Tipógrafo', 'Cenógrafo', 'Designer de moda',
+    'Designer de joias', 'Colorista', 'Arte-finalista', 'Designer de jogos',
+    'Sketch artist', 'Designer de serviços', 'Vitrinista', 'Designer de estampas',
+    'Designer de personagens'
+  ],
+  marketing:[
+    'Analista de marketing', 'Social media', 'Copywriter', 'Analista de SEO',
+    'Gestor de tráfego', 'Analista de performance', 'Analista de CRM', 'Coordenador de marketing',
+    'Assistente de marketing', 'Analista de conteúdo', 'Redator', 'Community manager',
+    'Analista de mídia', 'Planejador de mídia', 'Analista de e-commerce', 'Growth hacker',
+    'Analista de inbound', 'Assistente de comunicação', 'Relações públicas', 'Analista de branding',
+    'Marketing digital', 'Analista de automação de marketing', 'Estagiário de marketing', 'Analista de marketing de produto',
+    'Analista de pesquisa de marketing'
+  ],
+  vendas:[
+    'Vendedor de loja', 'Operador de caixa', 'Representante comercial', 'Corretor de imóveis',
+    'Consultor de vendas', 'Vendedor externo', 'Promotor de vendas', 'Assistente de vendas',
+    'Gerente de loja', 'Vendedor de veículos', 'Vendedor porta a porta', 'Atendente de balcão',
+    'Vendedor de e-commerce', 'Executivo de contas', 'Analista de vendas', 'Assistente comercial',
+    'Televendas', 'Vendedor de consórcio', 'Consultor de viagens', 'Vendedor de joias',
+    'Atendente de distribuidora', 'Vendedor técnico', 'Caixa de supermercado', 'Fiscal de caixa',
+    'Gerente comercial'
+  ],
+  gastronomia:[
+    'Cozinheiro', 'Chef de cozinha', 'Confeiteiro', 'Padeiro',
+    'Açougueiro', 'Mixologista', 'Churrasqueiro', 'Auxiliar de cozinha',
+    'Pizzaiolo', 'Sushiman', 'Cozinheiro industrial', 'Auxiliar de buffet',
+    'Cervejeiro', 'Degustador', 'Chefe de praça', 'Cozinheiro de hotel',
+    'Salgadeiro', 'Doceiro', 'Cozinheiro de navio', 'Subchefe de cozinha',
+    'Abastecedor de cozinha', 'Chapeiro', 'Fritadeiro', 'Cozinheiro de creche',
+    'Auxiliar de confeitaria'
+  ],
+  transporte:[
+    'Motorista de caminhão', 'Motorista de ônibus', 'Motorista de aplicativo', 'Entregador de delivery',
+    'Motoboy', 'Carteiro', 'Operador de logística', 'Auxiliar de logística',
+    'Estoquista', 'Conferente de carga', 'Separador de pedidos', 'Despachante aduaneiro',
+    'Analista de logística', 'Coordenador de frota', 'Piloto de avião', 'Comissário de bordo',
+    'Maquinista', 'Operador de porto', 'Técnico de logística', 'Roteirizador',
+    'Motorista de táxi', 'Ciclista entregador', 'Operador de transporte urbano', 'Supervisor de logística',
+    'Analista de transporte'
+  ],
+  artes:[
+    'Músico', 'Ator', 'Fotógrafo', 'Artista visual',
+    'Produtor cultural', 'Bailarino', 'Coreógrafo', 'Diretor de cinema',
+    'Roteirista', 'Editor de vídeo', 'Cinegrafista', 'Figurinista',
+    'Maquiador artístico', 'Escultor', 'Ceramista', 'Poeta',
+    'Escritor', 'Locutor', 'Dublador', 'Curador de arte',
+    'Gestor cultural', 'Técnico de som', 'DJ', 'Sonoplasta',
+    'Artista de storyboard'
+  ],
+  agro:[
+    'Agricultor', 'Técnico agrícola', 'Agrônomo', 'Zootecnista',
+    'Operador de trator', 'Trabalhador rural', 'Viveirista', 'Técnico em agropecuária',
+    'Analista ambiental', 'Gestor ambiental', 'Fiscal ambiental', 'Biólogo',
+    'Geólogo', 'Técnico florestal', 'Apicultor', 'Pescador',
+    'Operador de irrigação', 'Analista de solo', 'Consultor agronômico', 'Extensionista rural',
+    'Técnico de sementes', 'Produtor de grãos', 'Pecuarista', 'Horticultor',
+    'Analista de agronegócio'
+  ],
+  esportes:[
+    'Personal trainer', 'Professor de educação física', 'Atleta', 'Árbitro',
+    'Fisioterapeuta esportivo', 'Nutricionista esportivo', 'Treinador de futebol', 'Instrutor de yoga',
+    'Instrutor de pilates', 'Instrutor de natação', 'Monitor de academia', 'Gestor de academia',
+    'Analista de desempenho esportivo', 'Preparador físico', 'Massagista esportivo', 'Instrutor de artes marciais',
+    'Guia de trilha', 'Instrutor de surf', 'Instrutor de dança', 'Coordenador de esportes',
+    'Scout esportivo', 'Psicólogo esportivo', 'Instrutor de crossfit', 'Recreador',
+    'Salva-vidas'
+  ],
+  ti:[
+    'Analista de suporte técnico', 'Help desk', 'Técnico de informática', 'Administrador de redes',
+    'Analista de infraestrutura', 'Analista de segurança', 'QA tester', 'Suporte N1',
+    'Suporte N2', 'Técnico de TI', 'Estagiário de TI', 'Administrador de banco de dados',
+    'Analista de cloud', 'Operador de suporte', 'Analista de suporte de aplicação'
+  ],
+  tiDev:[
+    'Desenvolvedor júnior', 'Programador', 'Analista de sistemas', 'Desenvolvedor web',
+    'Desenvolvedor mobile', 'Analista de DevOps', 'Analista de integração', 'Analista de QA',
+    'Analista de arquitetura', 'Desenvolvedor back-end', 'Desenvolvedor front-end', 'Desenvolvedor full-stack'
+  ],
+};
+
+/* Índice direto: nome da profissão (sem acento/caixa) -> origem.
+   É consultado antes das regras por palavra-chave, para nomes conhecidos. */
+const PROFESSION_ORIGIN = (() => {
+  const map = Object.create(null);
+  for (const origin in PROFESSION_ORIGIN_GROUPS){
+    for (const name of PROFESSION_ORIGIN_GROUPS[origin]){
+      const key = normKey(name);
+      if (!map[key]) map[key] = origin;
+    }
+  }
+  return map;
+})();
+
+const DEFAULT_ENTRY = {psi:'uxJr', enf:'saudeJr', dir:'govJr', ges:'dadosJr'};
 
 /* ================= MOTOR DE TRADUÇÃO LIVRE ================= */
 const DOMAINS = [
@@ -580,7 +1060,7 @@ const DOMAINS = [
     tech:'Análise financeira e governança de custos', svcs:['costexplorer', 'budgets', 'iam'],
     why:'Controlar entradas, saídas, risco e conformidade é o mesmo que governar custos e acesso na nuvem.',
     aws:'Na AWS: Cost Explorer para custos, Budgets para limites e IAM para acesso.'},
-  {re:/faxin|diarista|zelador|limpeza|governanta|camareir/i, short:'limpeza', roleCat:'management',
+  {re:/faxin|diarista|zelador|limpeza|governanta|camareir|gari|varredor|coletor de lixo|saneamento|servi[çc]os gerais/i, short:'limpeza', roleCat:'management',
     tech:'Operação e confiabilidade', svcs:['cloudwatch', 'iam', 'autoscaling'],
     why:'Manter o ambiente saudável, seguir rotina e registrar o que foi feito é operar com confiabilidade.',
     aws:'Na AWS: CloudWatch para acompanhar, IAM para acesso e Auto Scaling para dimensionar.'},
@@ -647,7 +1127,7 @@ const DOMAINS = [
 ];
 
 const CROSS_RULES = [
-  {re:/atend|client|acolh|recepc|balc[aã]o/i, short:'atendimento', roleCat:'integration', tech:'Suporte e relacionamento com o cliente', svcs:['sns', 'apigw', 'iam'],
+  {re:/atend|client|acolh|recepc|balc[aã]o|telemarketing|call center|\bsac\b|telefonista|suporte ao cliente/i, short:'atendimento', roleCat:'integration', tech:'Suporte e relacionamento com o cliente', svcs:['sns', 'apigw', 'iam'],
     why:'Atender bem é entender o pedido, responder no tempo e registrar o que aconteceu: o mesmo que suporte e experiência do cliente em nuvem.',
     aws:'Na AWS: API Gateway para a entrada, SNS para responder e IAM para controlar o acesso.'},
   {re:/lider|coorden|supervis|gerenc|equipe|time|facilitador|coach/i, short:'liderança', roleCat:'management', tech:'Coordenação técnica e governança', svcs:['iam', 'cloudwatch', 'wellarch'],
@@ -679,6 +1159,88 @@ const CROSS_RULES = [
     aws:'Na AWS: Route 53, SQS e CloudWatch.'},
 ];
 
+/* De texto livre para a origem de experiência mais próxima */
+const ORIGIN_BY_SHORT = {
+  reparos:'infra', saude:'saude', educacao:'educacao', direito:'direito', artes:'artes',
+  comercio:'vendas', gastronomia:'gastronomia', transporte:'transporte', construcao:'construcao',
+  gestao:'admin', tecnologia:'ti', seguranca:'seguranca', beleza:'atendimento', ciencia:'dados',
+  comunicacao:'marketing', agro:'agro', eventos:'marketing', oficios:'artes', financas:'financas',
+  limpeza:'operacoes', rh:'rh', idiomas:'educacao', informacao:'admin', esportes:'esportes',
+  servicos:'atendimento', social:'saude', atendimento:'atendimento', lideranca:'rh',
+  organizacao:'admin', criacao:'design', analise:'dados', ensino:'educacao', cuidado:'saude',
+  negociacao:'vendas', logistica:'transporte'
+};
+function normKey(s){
+  return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+function knownProfessionOrigin(text){
+  const key = normKey(text);
+  if (!key) return '';
+  if (PROFESSION_ORIGIN[key]) return PROFESSION_ORIGIN[key];
+  const stripped = key.replace(/^(eu sou|sou|era|fui|trabalho como|trabalhei como|atuo como|atuava como|minha profissao e|meu trabalho e|profissao|formado em|formada em|estudante de)\s+/, '');
+  if (stripped && stripped !== key && PROFESSION_ORIGIN[stripped]) return PROFESSION_ORIGIN[stripped];
+  return '';
+}
+function originForText(text){
+  const known = knownProfessionOrigin(text);
+  if (known) return known;
+  const dom = DOMAINS.find(d => d.re.test(text));
+  const item = dom || CROSS_RULES.find(r => r.re.test(text));
+  if (!item) return '';
+  const key = normKey(item.short);
+  if (key === 'tecnologia'){
+    return /program|desenvolved|\bdev\b|software|engenheiro de software/i.test(text) ? 'tiDev' : 'ti';
+  }
+  return ORIGIN_BY_SHORT[key] || '';
+}
+function freeOriginSuggestion(){
+  const sug = professionSuggestion();
+  if (sug) return sug;
+  for (const s of state.freeSkills){
+    const o = originForText(s);
+    if (o) return {origin:o, source:s};
+  }
+  return null;
+}
+
+/* Até 3 profissões: a sugestão é votada entre as origens reconhecidas */
+const MAX_PROFESSIONS = 3;
+function professionSuggestion(){
+  const list = state.professions
+    .map(txt => ({text:txt, origin:originForText(txt)}))
+    .filter(x => x.origin && TECH_ENTRY_FROM[x.origin]);
+  if (!list.length) return null;
+  const score = {};
+  list.forEach((x, i) => {
+    const key = TECH_ENTRY_FROM[x.origin];
+    const weight = (list.length - i) * (TECH_FIT[x.origin] === 'possivel' ? 1 : 2);
+    score[key] = (score[key] || 0) + weight;
+  });
+  let key = '';
+  let best = -1;
+  let bestForte = false;
+  Object.keys(score).forEach(k => {
+    const forte = list.some(x => TECH_ENTRY_FROM[x.origin] === k && TECH_FIT[x.origin] !== 'possivel');
+    if (score[k] > best || (score[k] === best && forte && !bestForte)){
+      best = score[k];
+      key = k;
+      bestForte = forte;
+    }
+  });
+  const pick = list.find(x => TECH_ENTRY_FROM[x.origin] === key) || list[0];
+  return {origin:pick.origin, key, source:list.map(x => x.text).join(' + ')};
+}
+function suggestedEntry(){
+  if (state.techFrom && TECH_ENTRY_FROM[state.techFrom]){
+    return {origin:state.techFrom, key:TECH_ENTRY_FROM[state.techFrom], source:'', manual:true};
+  }
+  return professionSuggestion();
+}
+function originLabel(id){
+  const f = TECH_FROM.find(x => x.id === id);
+  return f ? f.label : id;
+}
+
 const PROFILES = {
   reparos:{name:'Operações e manutenção de sistemas', desc:'Diagnosticar, corrigir e documentar: o mesmo ciclo de SRE e suporte de infraestrutura.'},
   saude:{name:'Cuidado, segurança e conformidade', desc:'Proteger dados sensíveis, acompanhar sinais e seguir protocolos.'},
@@ -691,6 +1253,23 @@ const PROFILES = {
   construcao:{name:'Infraestrutura e redes', desc:'Planejar estrutura, capacidade e crescimento.'},
   gestao:{name:'Gestão de produtos e FinOps', desc:'Indicadores, custos e priorização com clareza.'},
   tecnologia:{name:'Desenvolvimento de soluções em nuvem', desc:'Construir, integrar e entregar software.'},
+  suporte:{name:'Suporte em nuvem e operações', desc:'Diagnosticar, orientar e resolver: a porta de entrada para operações e cloud support.'},
+  infra:{name:'Infraestrutura e redes na nuvem', desc:'Planejar rede, capacidade e disponibilidade com segurança.'},
+  devops:{name:'DevOps e SRE', desc:'Automatizar a entrega, medir e manter a confiabilidade.'},
+  seginfo:{name:'Segurança e governança na nuvem', desc:'Controlar acesso, proteger dados e auditar o que acontece.'},
+  frontend:{name:'Desenvolvimento front-end na nuvem', desc:'Construir interfaces, cuidar da experiência e entregar conteúdo.'},
+  backend:{name:'Desenvolvimento back-end na nuvem', desc:'APIs, regras de negócio, integrações e dados.'},
+  fullstack:{name:'Desenvolvimento full-stack na nuvem', desc:'Do front ao banco, entregando produto de ponta a ponta.'},
+  mobile:{name:'Desenvolvimento mobile na nuvem', desc:'Aplicativos conectados a APIs, dados e notificações.'},
+  qa:{name:'Qualidade e automação de testes', desc:'Garantir que o produto funciona e evolui sem quebrar.'},
+  dados:{name:'Análise de dados na nuvem', desc:'Consultar, interpretar e decidir com dados.'},
+  bi:{name:'Business Intelligence na nuvem', desc:'Transformar dados em painéis, indicadores e decisão.'},
+  engdados:{name:'Engenharia de dados na nuvem', desc:'Construir pipelines e bases confiáveis para analytics.'},
+  dba:{name:'Banco de dados gerenciado na nuvem', desc:'Modelar, operar, proteger e recuperar dados.'},
+  ux:{name:'Design de produto e experiência', desc:'Pesquisar, prototipar e melhorar a jornada de quem usa.'},
+  produto:{name:'Produto e agilidade', desc:'Priorizar valor, organizar entregas e conversar com tecnologia.'},
+  techlead:{name:'Liderança técnica em nuvem', desc:'Orientar o time, revisar decisões e responder pela entrega.'},
+  arquitetura:{name:'Arquitetura de soluções em nuvem', desc:'Desenhar sistemas seguros, escaláveis e econômicos.'},
   seguranca:{name:'Segurança e resposta a incidentes', desc:'Prevenir, detectar e auditar o que acontece.'},
   beleza:{name:'Atendimento, agenda e experiência', desc:'Organizar demanda e encantar o cliente.'},
   atendimento:{name:'Experiência do cliente e suporte', desc:'Ouvir, responder e registrar o atendimento.'},
@@ -747,8 +1326,13 @@ function translateInput(text){
 const state = {
   area:'psi',
   selected:new Set(),
+  professions:[],
+  techFrom:'',
+  autoPick:null,
+  showAllEntries:false,
+  showEntryDetails:false,
+  showFreeEntryDetails:false,
   freeSkills:[],
-  freeProfession:'',
   inputTab:'prof',
   variant:0,
   lastServices:[],
@@ -769,11 +1353,13 @@ function servicesOf(pair){
 function currentBridges(){
   const area = AREAS.find(a => a.id === state.area);
   const bridges = [];
-  if (state.freeProfession.trim()){
-    translateInput(state.freeProfession).forEach(b => bridges.push(Object.assign({area:state.freeProfession.trim()}, b)));
-  }
+  state.professions.forEach(txt => translateInput(txt).forEach(b => bridges.push(Object.assign({area:txt}, b))));
   area.pairs.forEach((p, i) => {
-    if (state.selected.has(i)) bridges.push(Object.assign({area:area.label}, p, {svcs:servicesOf(p)}));
+    if (state.selected.has(i)){
+      const b = Object.assign({area:area.label}, p, {svcs:servicesOf(p)});
+      if (p.profileKey) b.profile = profileOf(p.profileKey);
+      bridges.push(b);
+    }
   });
   state.freeSkills.forEach(txt => translateInput(txt).forEach(b => bridges.push(Object.assign({area:area.label}, b))));
   return bridges;
@@ -792,7 +1378,9 @@ function buildReport(bridges){
   const role = profBridge ? profBridge.profile : (ROLES[topCat] || ROLES.management);
 
   const area = AREAS.find(a => a.id === state.area);
-  const areaLabel = (state.freeProfession || '').trim() || area.label;
+  const areaLabel = state.professions.length
+    ? state.professions.join(' + ')
+    : area.label;
   const headline = HEADLINES[state.variant % HEADLINES.length]
     .replace('{area}', areaLabel).replace('{role}', role.name.toLowerCase());
 
@@ -823,12 +1411,220 @@ function renderAreaChips(){
   ).join('');
 }
 
+function entryIndexForKey(key){
+  const area = AREAS.find(a => a.id === state.area);
+  if (!area || !key) return -1;
+  return area.pairs.findIndex(p => p.entry && p.entryKey === key);
+}
+
+function entryIndexFor(origin){
+  return entryIndexForKey(TECH_ENTRY_FROM[origin]);
+}
+
+function defaultEntryIndex(area){
+  const key = DEFAULT_ENTRY[area.id];
+  if (!key) return -1;
+  return area.pairs.findIndex(p => p.entry && p.entryKey === key);
+}
+
+function displayEntryIndex(area){
+  const sug = suggestedEntry();
+  return sug ? entryIndexForKey(sug.key) : defaultEntryIndex(area);
+}
+
+function updateTechHint(area, entryIdx, sug){
+  if (!area.fromOptions) return;
+  const entry = entryIdx >= 0 ? area.pairs[entryIdx] : null;
+  if (!sug){
+    $('#techHint').textContent = entry
+      ? 'Sugestão inicial para esta área: ' + entry.skill + '. Adicione profissões ou escolha de onde você vem para ajustar.'
+      : 'Escolha de onde você vem para destacar sua porta de entrada. Os cargos de entrada estão logo abaixo.';
+    return;
+  }
+  const fit = TECH_FIT[sug.origin] === 'possivel' ? 'possivel' : 'forte';
+  const lead = sug.manual
+    ? (fit === 'possivel' ? 'Transição possível com preparo: ' : 'Sugestão de entrada: ')
+    : (fit === 'possivel' ? 'A partir de ' + sug.source + ': transição possível com preparo para ' : 'A partir de ' + sug.source + ': sua porta de entrada é ');
+  $('#techHint').textContent = entry
+    ? lead + entry.skill + '. ' +
+      (fit === 'possivel' ? 'Veja no cartão o que falta antes de começar. ' : '') +
+      (state.selected.has(entryIdx) ? 'Já marquei para você; ajuste se quiser.' : 'No cartão acima há até 3 sugestões de cargo: escolha a sua.')
+    : 'Escolha o cargo mais próximo do seu hoje e veja a ponte para a nuvem.';
+}
+
+function originForKey(key){
+  const f = TECH_FROM.find(x => TECH_ENTRY_FROM[x.id] === key);
+  return f ? f.id : '';
+}
+/* Até 3 cargos sugeridos: votos das profissões + alternativas da origem principal */
+function entrySuggestions(primaryKey, sug){
+  const area = AREAS.find(a => a.id === state.area);
+  const out = [];
+  const used = new Set();
+  const idxOf = key => area.pairs.findIndex(x => x.entry && x.entryKey === key);
+  function add(key, origin, source, alt){
+    if (out.length >= 3 || !key || used.has(key)) return;
+    const idx = idxOf(key);
+    if (idx < 0) return;
+    used.add(key);
+    out.push({
+      key, origin:origin || '', source:source || '', alt:!!alt, idx,
+      fit: origin && TECH_FIT[origin] === 'possivel' ? 'possivel' : 'forte',
+    });
+  }
+  const votes = state.professions
+    .map(txt => ({text: txt, origin: originForText(txt)}))
+    .filter(x => x.origin && TECH_ENTRY_FROM[x.origin]);
+  const scores = {}, firstOrigin = {}, texts = {}, forte = {};
+  votes.forEach((x, i) => {
+    const key = TECH_ENTRY_FROM[x.origin];
+    const strong = TECH_FIT[x.origin] !== 'possivel';
+    scores[key] = (scores[key] || 0) + (votes.length - i) * (strong ? 2 : 1);
+    if (!firstOrigin[key]) firstOrigin[key] = x.origin;
+    (texts[key] = texts[key] || []).push(x.text);
+    if (strong) forte[key] = true;
+  });
+  const ranked = Object.keys(scores).sort((a, b) =>
+    scores[b] - scores[a] || (forte[b] ? 1 : 0) - (forte[a] ? 1 : 0));
+  const baseOrigin = (sug && sug.origin) || originForKey(primaryKey);
+  add(primaryKey, baseOrigin, (sug && sug.source) || '', false);
+  ranked.forEach(k => add(k, firstOrigin[k], texts[k].join(' + '), false));
+  (TECH_ALT[baseOrigin] || []).forEach(k => add(k, baseOrigin, '', true));
+  ranked.forEach(k => (TECH_ALT[firstOrigin[k]] || []).forEach(a => add(a, firstOrigin[k], '', true)));
+  return out;
+}
+function entryMiniHtml(area, s, mode){
+  const chosen = state.selected.has(s.idx);
+  const badge = s.alt ? 'TAMBÉM' : (s.fit === 'possivel' ? 'POSSÍVEL' : 'JÚNIOR');
+  const src = s.source
+    ? 'Baseado em: ' + esc(s.source)
+    : (s.alt ? 'Também é porta de entrada' : 'Sugestão de entrada júnior');
+  const label = chosen ? (mode === 'free' ? '✓ Incluído' : '✓ Marcada') : (mode === 'free' ? 'Incluir' : 'Usar');
+  const attrs = mode === 'free'
+    ? 'data-free-entry="' + s.idx + '" aria-pressed="' + chosen + '"'
+    : 'data-entry="' + s.idx + '" aria-pressed="' + chosen + '"' + (chosen ? ' disabled' : '');
+  return '<div class="entryMini">' +
+    '<div class="entryMiniHead"><span class="entryBadge mini">' + badge + '</span>' +
+      '<strong>' + esc(area.pairs[s.idx].skill) + '</strong></div>' +
+    '<p class="entryMiniSource">' + src + '</p>' +
+    '<button class="entryUse mini' + (chosen ? ' isChosen' : '') + '" type="button" ' + attrs + '>' + label + '</button>' +
+  '</div>';
+}
+
+function renderEntryCard(area, entryIdx, sug){
+  const el = $('#entryCard');
+  if (!area.fromOptions || entryIdx < 0){
+    el.hidden = true;
+    el.innerHTML = '';
+    return;
+  }
+  const p = area.pairs[entryIdx];
+  const svcs = servicesOf(p).map(id => SVC_BY_ID[id]).filter(Boolean).slice(0, 3);
+  const chosen = state.selected.has(entryIdx);
+  const origin = sug ? sug.origin : '';
+  const fit = TECH_FIT[origin] === 'possivel' ? 'possivel' : 'forte';
+  const gap = fit === 'possivel' ? TECH_GAP[origin] : '';
+  const extras = (sug ? entrySuggestions(p.entryKey, sug) : []).filter(s => s.idx !== entryIdx).slice(0, 2);
+  const detailsOpen = !!state.showEntryDetails;
+  el.hidden = false;
+  el.innerHTML =
+    '<div class="entryTop"><span class="entryBadge">' + (fit === 'possivel' ? 'ENTRADA POSSÍVEL' : 'JÚNIOR') + '</span>' +
+      '<span class="entryKicker">' + (fit === 'possivel' ? 'Com preparo' : 'Comece por aqui') + '</span></div>' +
+    '<div class="entryHead"><h4>' + esc(p.skill) + '</h4>' +
+      '<button class="entryUse" type="button" data-entry="' + entryIdx + '"' + (chosen ? ' disabled' : '') + ' aria-label="' +
+        (chosen ? 'Sugestão marcada' : 'Usar esta sugestão') + '">' + (chosen ? '✓ Marcada' : 'Usar') + '</button></div>' +
+    (sug && !sug.manual ? '<p class="entrySource">Baseado em: ' + esc(sug.source) + '</p>' : '') +
+    (gap ? '<div class="entryGap"><b>O que falta</b><span>' + esc(gap) + '</span>' +
+      '<em>Antes: Cloud Practitioner (CLF-C02)</em></div>' : '') +
+    '<div class="entryLinks">' +
+      '<button class="entryToggle" type="button" data-entry-details="1" aria-expanded="' + detailsOpen + '" aria-controls="entryDetails">' +
+        (detailsOpen ? 'Ocultar detalhes ▴' : 'Ver detalhes ▾') + '</button>' +
+      '<button class="entryToggle" type="button" data-report="1">Ver minha ponte ↓</button>' +
+    '</div>' +
+    '<div class="entryDetails" id="entryDetails"' + (detailsOpen ? '' : ' hidden') + '>' +
+      '<p class="entryWhy">' + esc(p.why) + '</p>' +
+      (p.entrySkills ? '<p class="entryLabel">Você já aproveita</p><div class="entrySkills">' +
+        p.entrySkills.map(s => '<span class="entrySkill">' + esc(s) + '</span>').join('') + '</div>' : '') +
+      (svcs.length ? '<p class="entryLabel">Primeiro passo na AWS</p><div class="entrySvcs">' +
+        svcs.map(s => '<span class="entrySvc">' + s.icon + ' ' + esc(s.name) + '</span>').join('') + '</div>' : '') +
+    '</div>' +
+    (extras.length ? '<div class="entryAlt"><p class="entryAltLabel">Outras sugestões de cargo</p>' +
+      extras.map(s => entryMiniHtml(area, s, 'prof')).join('') + '</div>' : '');
+}
+
 function renderSkillList(){
   const area = AREAS.find(a => a.id === state.area);
-  $('#skillList').innerHTML = area.pairs.map((p, i) =>
-    '<button class="skillChip" type="button" data-i="' + i + '" aria-pressed="' + state.selected.has(i) + '">' + p.skill + '</button>'
-  ).join('');
+  const fromWrap = $('#techFromWrap');
+  const select = $('#techFrom');
+  const useFrom = !!area.fromOptions;
+  const sug = suggestedEntry();
+  const entryIdx = sug ? entryIndexForKey(sug.key) : defaultEntryIndex(area);
+  fromWrap.hidden = !useFrom;
+
+  if (useFrom){
+    if (select.options.length <= 1){
+      select.innerHTML = '<option value="">Escolha sua experiência anterior</option>' +
+        TECH_FROM.map(f => '<option value="' + f.id + '">' + f.label + '</option>').join('');
+    }
+    select.value = state.techFrom || (sug && !sug.manual ? sug.origin : '');
+  }
+  updateTechHint(area, entryIdx, sug);
+  renderEntryCard(area, entryIdx, sug);
+
+  const cardKey = area.pairs[entryIdx] && area.pairs[entryIdx].entry ? area.pairs[entryIdx].entryKey : '';
+  const sugs = sug ? entrySuggestions(cardKey, sug) : [];
+  const suggestedIdx = new Set(sugs.length ? sugs.map(s => s.idx) : [entryIdx]);
+  const suggestedRank = new Map(
+    sugs.length ? sugs.map((s, i) => [s.idx, i]) : [...suggestedIdx].map((idx, i) => [idx, i])
+  );
+  const nearOn = useFrom && !!sug && sug.manual && sug.origin !== 'ti';
+  function chip(p, i){
+    const suggested = suggestedIdx.has(i);
+    const primary = suggested && i === entryIdx;
+    const near = !suggested && nearOn && p.near && p.near.indexOf(sug.origin) >= 0;
+    const label = suggested
+      ? p.skill + (primary ? ' — sugestão de entrada júnior' : ' — outra sugestão de entrada')
+      : (near ? p.skill + ' — próximo da sua experiência anterior' : p.skill);
+    const hint = suggested ? (primary ? 'Sugestão de entrada júnior' : 'Outra sugestão de entrada') : (near ? 'Próximo da sua experiência anterior' : '');
+    return '<button class="skillChip' + (near ? ' near' : '') + (suggested ? ' suggested' : '') + (suggested && !primary ? ' altSug' : '') + '" type="button" data-i="' + i + '"' +
+      ' aria-pressed="' + state.selected.has(i) + '"' +
+      (hint ? ' title="' + hint + '" aria-label="' + esc(label) + '"' : '') +
+      '>' + p.skill + '</button>';
+  }
+
+  if (area.pairs.some(p => p.group)){
+    const groups = [];
+    if (useFrom){
+      const entries = area.pairs.map((p, i) => ({p, i})).filter(x => x.p.entry);
+      const rankOf = x => suggestedRank.has(x.i) ? suggestedRank.get(x.i) : 99;
+      const ordered = entries.slice().sort((a, b) => rankOf(a) - rankOf(b));
+      const keep = new Set([...suggestedIdx].filter(i => i >= 0).concat([...state.selected]));
+      const picks = keep.size ? ordered.filter(x => keep.has(x.i)) : ordered.slice(0, 3);
+      const items = state.showAllEntries ? ordered : picks;
+      groups.push({g:'Comece por aqui · Júnior', items, entryGroup:true,
+        toggle: ordered.length > picks.length, total: ordered.length});
+    }
+    area.pairs.forEach((p, i) => {
+      if (p.entry) return;
+      const g = p.group || 'Suas habilidades';
+      let box = groups.find(x => x.g === g);
+      if (!box){ box = {g, items:[]}; groups.push(box); }
+      box.items.push({p, i});
+    });
+    $('#skillList').classList.add('grouped');
+    $('#skillList').innerHTML = groups.map(gr =>
+      '<div class="skillGroup' + (gr.entryGroup ? ' entryGroup' : '') + '"><h4>' + gr.g + '</h4><div class="skillChips">' +
+        gr.items.map(x => chip(x.p, x.i)).join('') +
+        (gr.entryGroup && gr.toggle ? '<button class="entryMore" type="button" data-more-entries="1">' +
+          (state.showAllEntries ? 'Mostrar menos' : 'Ver todas as portas (' + gr.total + ')') + '</button>' : '') +
+      '</div></div>'
+    ).join('');
+  } else {
+    $('#skillList').classList.remove('grouped');
+    $('#skillList').innerHTML = area.pairs.map((p, i) => chip(p, i)).join('');
+  }
   $('#cntProf').textContent = state.selected.size;
+  renderFreeEntry();
 }
 
 function renderFreeList(){
@@ -838,10 +1634,88 @@ function renderFreeList(){
   $('#cntFree').textContent = state.freeSkills.length;
 }
 
-function renderProfList(){
-  $('#profList').innerHTML = state.freeProfession.trim()
-    ? '<span class="freeChip prof">🧑 ' + esc(state.freeProfession) + '<button type="button" data-prof="1" aria-label="Remover profissão livre">×</button></span>'
-    : '';
+function professionsChipsHtml(){
+  return state.professions.map((txt, i) => {
+    const origin = originForText(txt);
+    const ok = !!origin;
+    const title = ok ? 'Reconhecida: ' + originLabel(origin) : 'Não reconhecida — escolha “De onde você vem?” na aba Profissões';
+    return '<span class="freeChip prof' + (ok ? '' : ' miss') + '" title="' + esc(title) + '">🧑 ' + esc(txt) +
+      '<button type="button" data-profession="' + i + '" aria-label="Remover ' + esc(txt) + '">×</button></span>';
+  }).join('');
+}
+
+function professionNote(full){
+  const missing = state.professions.filter(t => !originForText(t));
+  let note = !state.professions.length
+    ? 'Adicione até 3 profissões: a sugestão de cargo de entrada considera todas elas.'
+    : (full ? 'Limite de 3 profissões. Remova uma para trocar.' : 'A sugestão de cargo de entrada considera as profissões acima.');
+  if (missing.length) note += ' Não reconheci: ' + missing.join(', ') + '. Escolha “De onde você vem?” para ajustar.';
+  return note;
+}
+
+function renderProfChips(){
+  const full = state.professions.length >= MAX_PROFESSIONS;
+  const html = professionsChipsHtml();
+  const note = professionNote(full);
+  const count = state.professions.length + '/' + MAX_PROFESSIONS;
+  $('#profChips').innerHTML = html;
+  $('#profList').innerHTML = html;
+  $('#profLimit').textContent = count;
+  $('#freeProfLimit').textContent = count;
+  $('#profNote').textContent = note;
+  $('#freeProfNote').textContent = note;
+  $('#profInput').disabled = full;
+  $('#btnAddProf').disabled = full;
+  $('#freeProfInput').disabled = full;
+  $('#btnApplyProf').disabled = full;
+}
+
+function renderProfList(){ renderProfChips(); }
+
+function renderFreeEntry(){
+  const el = $('#freeEntryCard');
+  if (!el) return;
+  const found = freeOriginSuggestion();
+  const key = found ? TECH_ENTRY_FROM[found.origin] : '';
+  const p = key ? ENTRY_PAIRS.find(x => x.entryKey === key) : null;
+  if (!p){
+    el.hidden = true;
+    el.innerHTML = '';
+    return;
+  }
+  const fit = TECH_FIT[found.origin] === 'possivel' ? 'possivel' : 'forte';
+  const gap = fit === 'possivel' ? TECH_GAP[found.origin] : '';
+  const svcs = servicesOf(p).map(id => SVC_BY_ID[id]).filter(Boolean).slice(0, 3);
+  const area = AREAS.find(a => a.id === state.area);
+  const idx = area.pairs.findIndex(x => x.entry && x.entryKey === key);
+  const chosen = idx >= 0 && state.selected.has(idx);
+  const open = !!state.showFreeEntryDetails;
+  const extras = entrySuggestions(key, found).filter(s => s.idx !== idx).slice(0, 2);
+  el.hidden = false;
+  el.innerHTML =
+    '<div class="entryTop"><span class="entryBadge">' + (fit === 'possivel' ? 'ENTRADA POSSÍVEL' : 'JÚNIOR') + '</span>' +
+      '<span class="entryKicker">Sua porta de entrada</span></div>' +
+    '<div class="entryHead"><h4>' + esc(p.skill) + '</h4>' +
+      (idx >= 0 ? '<button class="entryUse' + (chosen ? ' isChosen' : '') + '" type="button" data-free-entry="' + idx + '" aria-pressed="' + chosen + '" aria-label="' +
+        (chosen ? 'Remover esta sugestão da tradução' : 'Incluir esta sugestão na tradução') + '">' + (chosen ? '✓ Incluído' : 'Incluir') + '</button>' : '') +
+    '</div>' +
+    '<p class="entrySource">Baseado em: ' + esc(found.source) + '</p>' +
+    (gap ? '<div class="entryGap"><b>O que falta</b><span>' + esc(gap) + '</span>' +
+      '<em>Antes: Cloud Practitioner (CLF-C02)</em></div>' : '') +
+    '<div class="entryLinks">' +
+      '<button class="entryToggle" type="button" data-free-details="1" aria-expanded="' + open + '" aria-controls="freeEntryDetails">' +
+        (open ? 'Ocultar detalhes ▴' : 'Ver detalhes ▾') + '</button>' +
+      '<button class="entryToggle" type="button" data-report="1">Ver minha ponte ↓</button>' +
+    '</div>' +
+    '<div class="entryDetails" id="freeEntryDetails"' + (open ? '' : ' hidden') + '>' +
+      '<p class="entryWhy">' + esc(p.why) + '</p>' +
+      (p.entrySkills ? '<p class="entryLabel">Você já aproveita</p><div class="entrySkills">' +
+        p.entrySkills.map(s => '<span class="entrySkill">' + esc(s) + '</span>').join('') + '</div>' : '') +
+      (svcs.length ? '<p class="entryLabel">Primeiro passo na AWS</p><div class="entrySvcs">' +
+        svcs.map(s => '<span class="entrySvc">' + s.icon + ' ' + esc(s.name) + '</span>').join('') + '</div>' : '') +
+    '</div>' +
+    (extras.length ? '<div class="entryAlt"><p class="entryAltLabel">Outras sugestões de cargo</p>' +
+      extras.map(s => entryMiniHtml(area, s, 'free')).join('') + '</div>' : '');
 }
 
 function setInputTab(name){
@@ -960,7 +1834,7 @@ function goHub(){
   if (window.parent && window.parent !== window){
     try { window.parent.postMessage({type:'nuvem:hub'}, '*'); return; } catch (e) {}
   }
-  window.location.href = '../index.html';
+  window.location.href = 'Nuvem_Hub.html';
 }
 
 /* ================= ACESSIBILIDADE ================= */
@@ -1014,23 +1888,132 @@ $('#areaChips').addEventListener('click', e => {
   if (!b) return;
   state.area = b.dataset.area;
   state.selected.clear();
+  state.autoPick = null;
+  state.showAllEntries = false;
+  state.showEntryDetails = false;
   renderAreaChips();
   renderSkillList();
   renderReport();
   sfx.click();
 });
 
+$('#techFrom').addEventListener('change', e => {
+  state.techFrom = e.target.value;
+  const area = AREAS.find(a => a.id === state.area);
+  if (state.autoPick !== null && state.selected.size === 1 && state.selected.has(state.autoPick)){
+    state.selected.delete(state.autoPick);
+  }
+  state.autoPick = null;
+  state.showAllEntries = false;
+  state.showEntryDetails = false;
+  if (area.fromOptions){
+    const sug = suggestedEntry();
+    const idx = sug ? entryIndexForKey(sug.key) : -1;
+    if (idx >= 0 && state.selected.size === 0){ state.selected.add(idx); state.autoPick = idx; }
+  }
+  renderSkillList();
+  renderReport();
+  sfx.click();
+});
+
+$('#entryCard').addEventListener('click', e => {
+  const det = e.target.closest('[data-entry-details]');
+  if (det){
+    state.showEntryDetails = !state.showEntryDetails;
+    const area = AREAS.find(a => a.id === state.area);
+    const sug = suggestedEntry();
+    renderEntryCard(area, sug ? entryIndexForKey(sug.key) : defaultEntryIndex(area), sug);
+    sfx.click();
+    return;
+  }
+  const use = e.target.closest('[data-entry]');
+  if (use){
+    const i = Number(use.dataset.entry);
+    state.selected.clear();
+    state.selected.add(i);
+    state.autoPick = i;
+    renderSkillList();
+    renderReport();
+    sfx.click();
+    return;
+  }
+  if (e.target.closest('[data-report]')){
+    $('#reportPanel').scrollIntoView({behavior:'smooth', block:'start'});
+    sfx.click();
+  }
+});
+
 $('#skillList').addEventListener('click', e => {
+  const more = e.target.closest('[data-more-entries]');
+  if (more){
+    state.showAllEntries = !state.showAllEntries;
+    renderSkillList();
+    sfx.click();
+    return;
+  }
   const b = e.target.closest('.skillChip');
   if (!b) return;
   const i = Number(b.dataset.i);
+  state.autoPick = null;
   if (state.selected.has(i)) state.selected.delete(i);
   else state.selected.add(i);
   b.setAttribute('aria-pressed', String(state.selected.has(i)));
+  const area = AREAS.find(a => a.id === state.area);
+  updateTechHint(area, displayEntryIndex(area), suggestedEntry());
+  renderEntryCard(area, displayEntryIndex(area), suggestedEntry());
   $('#cntProf').textContent = state.selected.size;
   renderReport();
   sfx.click();
 });
+
+function autoPickFromProfessions(addIfEmpty){
+  const area = AREAS.find(a => a.id === state.area);
+  if (!area || !area.fromOptions) return;
+  const sug = professionSuggestion();
+  const hadAuto = state.autoPick !== null && state.selected.size === 1 && state.selected.has(state.autoPick);
+  if (hadAuto) state.selected.delete(state.autoPick);
+  state.autoPick = null;
+  if (sug && (hadAuto || (addIfEmpty && state.selected.size === 0))){
+    const idx = entryIndexForKey(sug.key);
+    if (idx >= 0){ state.selected.add(idx); state.autoPick = idx; }
+  }
+}
+function addProfession(inputId, addIfEmpty){
+  const input = $('#' + inputId);
+  const txt = input.value.trim();
+  if (!txt) return;
+  if (state.professions.length >= MAX_PROFESSIONS){ msg('Você pode adicionar até 3 profissões.', 'warn'); return; }
+  if (state.professions.some(p => normKey(p) === normKey(txt))){ msg('Essa profissão já está na lista.', 'warn'); return; }
+  state.professions.push(txt);
+  input.value = '';
+  state.techFrom = '';
+  state.showAllEntries = false;
+  state.showEntryDetails = false;
+  autoPickFromProfessions(addIfEmpty);
+  renderProfChips();
+  renderSkillList();
+  renderReport();
+  sfx.click();
+}
+function removeProfession(i){
+  state.professions.splice(i, 1);
+  state.techFrom = '';
+  state.showAllEntries = false;
+  state.showEntryDetails = false;
+  autoPickFromProfessions(false);
+  renderProfChips();
+  renderSkillList();
+  renderReport();
+  sfx.click();
+}
+function onProfessionRemove(e){
+  const b = e.target.closest('[data-profession]');
+  if (!b) return;
+  removeProfession(Number(b.dataset.profession));
+}
+$('#btnAddProf').addEventListener('click', () => addProfession('profInput', true));
+$('#profInput').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); addProfession('profInput', true); } });
+$('#profChips').addEventListener('click', onProfessionRemove);
 
 function addFree(){
   const input = $('#freeInput');
@@ -1040,28 +2023,35 @@ function addFree(){
   state.freeSkills.push(txt);
   input.value = '';
   renderFreeList();
+  renderFreeEntry();
   renderReport();
   sfx.click();
 }
-function applyProf(){
-  const txt = $('#freeProfInput').value.trim();
-  if (!txt) return;
-  state.freeProfession = txt;
-  $('#freeProfInput').value = '';
-  renderProfList();
-  renderFreeList();
-  renderReport();
-  sfx.click();
-}
-$('#btnApplyProf').addEventListener('click', applyProf);
-$('#freeProfInput').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); applyProf(); } });
-$('#profList').addEventListener('click', e => {
-  const b = e.target.closest('[data-prof]');
-  if (!b) return;
-  state.freeProfession = '';
-  renderProfList();
-  renderFreeList();
-  renderReport();
+$('#btnApplyProf').addEventListener('click', () => addProfession('freeProfInput', false));
+$('#freeProfInput').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); addProfession('freeProfInput', false); } });
+$('#profList').addEventListener('click', onProfessionRemove);
+$('#freeEntryCard').addEventListener('click', e => {
+  if (e.target.closest('[data-free-details]')){
+    state.showFreeEntryDetails = !state.showFreeEntryDetails;
+    renderFreeEntry();
+    sfx.click();
+    return;
+  }
+  const inc = e.target.closest('[data-free-entry]');
+  if (inc){
+    const i = Number(inc.dataset.freeEntry);
+    if (state.selected.has(i)) state.selected.delete(i);
+    else state.selected.add(i);
+    state.autoPick = null;
+    renderSkillList();
+    renderReport();
+    sfx.click();
+    return;
+  }
+  if (e.target.closest('[data-report]')){
+    $('#reportPanel').scrollIntoView({behavior:'smooth', block:'start'});
+    sfx.click();
+  }
 });
 $('#btnAddFree').addEventListener('click', addFree);
 $('#freeInput').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); addFree(); } });
@@ -1070,6 +2060,7 @@ $('#freeList').addEventListener('click', e => {
   if (!b) return;
   state.freeSkills.splice(Number(b.dataset.free), 1);
   renderFreeList();
+  renderFreeEntry();
   renderReport();
 });
 
@@ -1083,13 +2074,16 @@ $('#btnGen').addEventListener('click', () => {
 
 $('#btnClear').addEventListener('click', () => {
   state.selected.clear();
+  state.professions = [];
+  state.techFrom = '';
   state.freeSkills = [];
-  state.freeProfession = '';
+  $('#profInput').value = '';
   $('#freeProfInput').value = '';
   state.variant = 0;
+  renderProfChips();
   renderSkillList();
-  renderProfList();
   renderFreeList();
+  renderFreeEntry();
   renderReport();
   sfx.click();
 });
@@ -1121,6 +2115,7 @@ const muteBtn = $('#btnMute');
 if (sfx.isMuted()){ muteBtn.textContent = '🔇'; muteBtn.title = 'Som desligado'; muteBtn.setAttribute('aria-label', 'Ligar som'); }
 renderAreaChips();
 renderSkillList();
+renderProfChips();
 renderProfList();
 renderFreeList();
 setInputTab('prof');

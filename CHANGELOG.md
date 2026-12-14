@@ -2,6 +2,24 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [3.2.0] - 2026-12-14
+
+### Adicionado
+
+- **Base curada de 500 profissões** → origem de experiência, consultada antes das palavras-chave: “gari”, “barman”, “atendente de SAC” e afins deixam de cair na regra genérica.
+- **Até 3 profissões por pessoa**, compartilhadas entre as abas **Profissões** e **Habilidades livres**, com contador 0/3, limite, deduplicação e chips removíveis nas duas abas.
+- **Até 3 sugestões de cargo de entrada** (⭐ principal, ☆ outras) no cartão e nos chips, votadas pela ordem e pela força de cada profissão; empate prioriza a origem mais forte.
+- Cartão de entrada com 1 cargo principal + até 2 alternativas, cada uma com botão **Usar/Incluir**.
+- Nova origem **Serviços gerais / limpeza e conservação**: gari, limpeza e conservação apontam para Cloud Operations (com preparo), com Infra e Suporte N1 como alternativas.
+
+### Alterado
+
+- A lista **Comece por aqui · Júnior** abre limpa, só com as sugestões, e revela as 14 portas em **Ver todas as portas (14)** / **Mostrar menos**.
+- A escolha manual em “De onde você vem?” continua visível junto das sugestões, sem esconder o cargo escolhido.
+- **Habilidades livres** passou a usar a mesma votação de profissões, com queda para as habilidades digitadas quando nada é reconhecido.
+- **RH dividido**: folha, cargos/salários, benefícios e people analytics vão para dados; pessoas, cultura e treinamento vão para instrutoria.
+- **Marketing** passa de UX para Produto, com UX e Dados como portas alternativas.
+
 ## [3.1.0] - 2026-12-12
 
 ### Adicionado
