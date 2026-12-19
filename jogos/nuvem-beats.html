@@ -474,6 +474,7 @@ const audio = (() => {
   try { muted = localStorage.getItem('nuvemMute') === '1'; } catch (e) {}
   function ac(){
     try {
+      if (window.__nuvemPaused) return null;
       if (!ctx){
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
@@ -712,6 +713,38 @@ function endTrack(){
   audio.ui('win');
   setTimeout(showResult, 350);
 }
+
+/* Ponte do hub: silencia e congela a faixa ao trocar de aba/jogo */
+window.__nuvemPaused = false;
+window.__nuvemGamePaused = false;
+let hubMusicWasOn = false;
+function hubPauseAudio(){
+  if (window.__nuvemPaused) return;
+  window.__nuvemPaused = true;
+  window.__nuvemGamePaused = true;
+  hubMusicWasOn = state.playing;
+  stopScheduler();
+  const c = audio.ctx;
+  try { if (c && c.state === 'running') c.suspend(); } catch(e){}
+
+  try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch(e){}
+}
+function hubResumeAudio(){
+  if (!window.__nuvemPaused) return;
+  window.__nuvemPaused = false;
+  window.__nuvemGamePaused = false;
+  const c = audio.ctx;
+  try { if (c && c.state === 'suspended') c.resume(); } catch(e){}
+  const wasOn = hubMusicWasOn;
+  hubMusicWasOn = false;
+  if (wasOn && state.playing){ stopScheduler(); state.schedTimer = setInterval(scheduler, 25); }
+}
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (!d || typeof d !== 'object') return;
+  if (d.type === 'nuvem:pause') hubPauseAudio();
+  else if (d.type === 'nuvem:resume') hubResumeAudio();
+});
 
 /* ================= SCHEDULER ================= */
 function playChartNote(n, when){

@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuvem Defesa · CLF-C02</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#eef7e9; --panel:#fffdf7; --panel2:#f0f7ec;
+    --ink:#1e3325; --muted:#61776a; --line:#d3e3cd;
+    --orange:#ff9900; --green:#54b56a; --greenDark:#2c7a45;
+    --yellow:#ffd166; --red:#e0607c; --blue:#6db3f2; --purple:#b58cf2;
+    --shadow:0 8px 22px rgba(55,80,55,.08);
+  }
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    background:
+      radial-gradient(900px 520px at 6% -8%, #dff1e4 0, transparent 52%),
+      radial-gradient(820px 500px at 98% 0%, #fff1d6 0, transparent 48%),
+      var(--bg);
+  }
+  [hidden]{display:none !important}
+  button{font-family:inherit}
+  h1,h2,h3,p{margin:0}
+  :focus-visible{outline:3px solid #1f6feb; outline-offset:2px}
+  .skip{position:fixed; left:12px; top:-64px; z-index:500; background:var(--yellow); color:var(--ink); padding:9px 16px; border-radius:8px; font-weight:900; text-decoration:none; transition:top .15s}
+  .skip:focus{top:12px}
+
+  /* ---------- HUD ---------- */
+  .hud{
+    position:sticky; top:0; z-index:30; padding:10px 16px 0;
+    background:rgba(238,247,233,.93); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .hudTop{display:flex; align-items:center; gap:10px}
+  .brand{font-weight:900; font-size:20px; letter-spacing:.2px; display:flex; align-items:center; gap:8px; min-width:0}
+  .brand .badge{font-size:9.5px; letter-spacing:.12em; background:var(--yellow); color:var(--ink); border-radius:99px; padding:3px 7px; white-space:nowrap}
+  .hudBtns{margin-left:auto; display:flex; gap:6px}
+  .iconbtn{
+    width:36px; height:36px; border-radius:10px; border:1px solid var(--line);
+    background:var(--panel); color:var(--ink); font-size:16px; cursor:pointer; display:grid; place-items:center;
+  }
+  .iconbtn:hover{border-color:var(--green)}
+  .hudStats{display:flex; gap:7px; flex-wrap:wrap; margin:8px 0 0}
+  .stat{display:flex; align-items:baseline; gap:6px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:4px 10px}
+  .stat span{font-size:9.5px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+  .stat b{font-size:14px}
+  .progress{height:5px; margin-top:8px; background:#dbe8d8; border-radius:99px 99px 0 0; overflow:hidden}
+  .progress i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--green),var(--yellow),var(--red)); transition:width .25s}
+
+  /* ---------- PALCO ---------- */
+  main{max-width:1120px; margin:0 auto; padding:14px 16px 26px; display:flex; flex-direction:column; gap:12px}
+  main:focus{outline:none}
+  .bank{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    padding:10px 12px 11px; box-shadow:var(--shadow);
+  }
+  .bankHead{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px}
+  .bankHead h2{font-size:13.5px; letter-spacing:.01em}
+  .bankHint{font-size:11px; color:var(--muted); font-weight:750; line-height:1.35; flex:1; min-width:130px}
+  .btnPrimary{
+    border:0; border-radius:11px; padding:10px 18px; cursor:pointer;
+    background:var(--green); color:#10261b; font-weight:900; font-size:13.5px;
+    box-shadow:0 6px 16px rgba(84,181,106,.32);
+  }
+  .btnPrimary:hover{filter:brightness(1.04)}
+  .btnPrimary:disabled{opacity:.45; cursor:not-allowed; box-shadow:none}
+  .btnGhost{
+    border:1px solid var(--line); background:var(--panel2); color:var(--ink);
+    border-radius:11px; padding:9px 13px; cursor:pointer; font-weight:800; font-size:12.5px;
+  }
+  .btnGhost:hover{border-color:var(--green)}
+  .btnGhost[aria-pressed="true"]{background:#fff0d4; border-color:#d99a32; color:#5c3c00}
+  .btnSmall{padding:7px 10px; min-height:34px; font-size:11.5px}
+
+  .seedRow{display:flex; gap:8px; overflow-x:auto; padding:2px 2px 5px; scrollbar-width:thin}
+  .seed{
+    position:relative; flex:0 0 auto; width:108px; min-height:98px;
+    border:2px solid var(--line); border-radius:12px; background:var(--panel);
+    color:var(--ink); cursor:pointer; padding:8px 7px 7px; text-align:left;
+    display:flex; flex-direction:column; gap:2px; overflow:hidden;
+    transition:transform .1s, border-color .1s, box-shadow .1s;
+  }
+  .seed:hover{transform:translateY(-1px); border-color:var(--green)}
+  .seed[aria-pressed="true"]{border-color:var(--orange); box-shadow:0 0 0 3px rgba(255,153,0,.22)}
+  .seed.poor{opacity:.62}
+  .seed .sIco{font-size:22px; line-height:1.1}
+  .seed .sName{font-size:12px; font-weight:900; line-height:1.15}
+  .seed .sSvc{font-size:8.5px; font-weight:800; color:var(--muted); letter-spacing:.03em; line-height:1.15; text-transform:uppercase}
+  .seed .sCost{margin-top:auto; font-size:11px; font-weight:900; color:#6b4b00}
+  .seed .cool{position:absolute; inset:0; background:rgba(24,42,29,.58); transform-origin:bottom; transform:scaleY(var(--cool,0)); pointer-events:none; transition:transform .18s linear}
+  .seed .coolTxt{position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-weight:900; font-size:14px; text-shadow:0 1px 3px #000; pointer-events:none}
+  .seed .coolTxt[hidden]{display:none !important}
+  .seed.cooling .sIco, .seed.cooling .sName, .seed.cooling .sSvc, .seed.cooling .sCost{opacity:0}
+  .seed .sIco, .seed .sName, .seed .sSvc, .seed .sCost{transition:opacity .12s}
+  @media (prefers-reduced-motion: reduce){ .seed .sIco, .seed .sName, .seed .sSvc, .seed .sCost{transition:none} }
+
+  .canvasWrap{position:relative; border-radius:16px; overflow:hidden; border:1px solid var(--line); background:#dff4ff; box-shadow:var(--shadow)}
+  canvas{display:block; width:100%; height:auto; aspect-ratio:1000/700; touch-action:none; cursor:pointer}
+  canvas:focus-visible{outline:3px solid #1f6feb; outline-offset:-3px}
+  .waveBanner{
+    position:absolute; left:50%; top:16%; transform:translateX(-50%);
+    background:rgba(18,38,25,.9); color:#fff; border:1px solid rgba(255,255,255,.28);
+    border-radius:14px; padding:12px 22px; text-align:center; pointer-events:none;
+    box-shadow:0 10px 30px rgba(0,0,0,.28); max-width:86%;
+  }
+  .waveBanner b{display:block; font-size:19px; letter-spacing:.02em}
+  .waveBanner span{display:block; font-size:12px; opacity:.9; margin-top:2px}
+  .waveBanner.show{animation:bannerIn .35s ease-out}
+  @keyframes bannerIn{from{opacity:0; transform:translate(-50%,-8px) scale(.97)} to{opacity:1; transform:translate(-50%,0) scale(1)}}
+
+  .below{display:grid; grid-template-columns:1.35fr 1fr; gap:12px; align-items:start}
+  .infoCard{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:12px 14px; box-shadow:var(--shadow); min-width:0}
+  .infoCard h2{font-size:13px; letter-spacing:.02em; margin-bottom:5px; display:flex; align-items:center; gap:6px}
+  .infoCard p{font-size:12px; line-height:1.45; color:var(--muted); font-weight:650}
+  .infoCard p b{color:var(--ink)}
+  .threatRow{display:flex; flex-wrap:wrap; gap:5px; margin-top:8px}
+  .threatChip{display:inline-flex; align-items:center; gap:4px; font-size:10px; font-weight:900; background:var(--panel2); border:1px solid var(--line); border-radius:99px; padding:3px 8px; color:var(--ink)}
+  .logList{list-style:none; margin:4px 0 0; padding:0; display:flex; flex-direction:column; gap:4px; max-height:110px; overflow:auto}
+  .logList li{font-size:11px; line-height:1.35; color:var(--muted); font-weight:700; padding-left:10px; position:relative}
+  .logList li::before{content:"•"; position:absolute; left:0; color:var(--greenDark)}
+  .logList li:first-child{color:var(--ink)}
+  .msg{
+    min-height:40px; display:flex; align-items:center; font-size:12.5px; font-weight:800; line-height:1.35;
+    background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--line);
+    border-radius:10px; padding:8px 11px; color:var(--muted);
+  }
+  .msg.ok{border-left-color:var(--green); color:#1f6b4e}
+  .msg.bad{border-left-color:#e0607c; color:#a1263c}
+  .msg.warn{border-left-color:var(--yellow); color:#7a5900}
+  details.guide{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:10px 14px; box-shadow:var(--shadow)}
+  details.guide summary{cursor:pointer; font-weight:900; font-size:13px; min-height:34px; display:flex; align-items:center; gap:7px}
+  .guideGrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:8px; margin-top:8px}
+  .guideItem{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:8px 10px; font-size:11px; line-height:1.4; color:var(--muted)}
+  .guideItem b{display:block; color:var(--ink); font-size:12px; margin-bottom:2px}
+  .guideItem .tag{font-size:9px; font-weight:900; letter-spacing:.05em; text-transform:uppercase; color:#6b4b00; background:#fff0d4; border-radius:99px; padding:1px 6px; margin-left:4px}
+  footer{padding:0 0 22px; color:var(--muted); font-size:10.5px; text-align:center}
+
+  /* ---------- OVERLAYS ---------- */
+  .overlay{position:fixed; inset:0; z-index:200; display:grid; place-items:center; padding:16px; background:rgba(25,40,30,.58); backdrop-filter:blur(4px)}
+  .sheet{
+    width:100%; max-width:700px; max-height:92vh; overflow:auto;
+    background:var(--panel); border:1px solid var(--line); border-radius:20px;
+    padding:24px 24px 21px; box-shadow:0 24px 70px rgba(30,45,30,.32);
+  }
+  .sheetTop{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px}
+  .sheetTop h1{font-size:30px; letter-spacing:-.5px}
+  .bigEmoji{font-size:38px}
+  .badge{font-size:10px; letter-spacing:.12em; background:var(--yellow); color:var(--ink); border-radius:99px; padding:3px 8px; font-weight:900}
+  .lead{color:var(--muted); font-size:13.5px; line-height:1.5; margin-bottom:13px}
+  .sheet h2{font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:14px 0 6px}
+  .rules{margin:0; padding-left:18px; color:var(--muted); font-size:12px; line-height:1.65}
+  .rules b{color:var(--ink)}
+  .keys{display:inline-block; border:1px solid var(--line); background:var(--panel2); border-radius:5px; padding:0 5px; font-size:10.5px; font-weight:900; color:var(--ink)}
+  .sheetActions{display:flex; gap:9px; flex-wrap:wrap; margin-top:18px}
+  .miniLegend{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+  .miniLegend span{font-size:10px; font-weight:800; background:var(--panel2); border:1px solid var(--line); border-radius:99px; padding:3px 8px}
+
+  /* ---------- RESULTADO ---------- */
+  .resTop{text-align:center; margin-bottom:12px}
+  .resTop .bigEmoji{font-size:54px; display:block; line-height:1.1}
+  .resTop h1{font-size:25px; margin:2px 0 4px}
+  .resScore{font-size:48px; font-weight:900; letter-spacing:-2px; line-height:1}
+  .resScore small{font-size:13px; letter-spacing:0; color:var(--muted); font-weight:800}
+  .resGrid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:14px 0}
+  .resGrid div{background:var(--panel2); border:1px solid var(--line); border-radius:11px; padding:8px; text-align:center}
+  .resGrid b{display:block; font-size:18px}
+  .resGrid span{font-size:9px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+  details.review{background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:9px 12px; margin-top:6px}
+  details.review summary{cursor:pointer; font-weight:900; font-size:12px}
+  .reviewList{list-style:none; margin:9px 0 0; padding:0; display:flex; flex-direction:column; gap:7px}
+  .reviewList li{font-size:11px; line-height:1.4; color:var(--muted); border-left:3px solid var(--green); padding-left:8px}
+  .reviewList b{color:var(--ink)}
+
+  /* ---------- ACESSIBILIDADE ---------- */
+  .a11yPanel{position:fixed; inset:0; z-index:400; display:none; place-items:center; padding:16px; background:rgba(0,0,0,.62)}
+  .a11yPanel.open{display:grid}
+  .a11yBox{width:100%; max-width:390px; background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:16px; padding:20px 22px; box-shadow:0 24px 70px rgba(0,0,0,.35)}
+  .a11yBox h2{margin:0 0 10px; font-size:18px}
+  .a11yBox label{display:flex; align-items:center; gap:10px; padding:9px 2px; font-size:14px; cursor:pointer; border-bottom:1px solid rgba(0,0,0,.06)}
+  .a11yBox label:last-of-type{border-bottom:0}
+  .a11yBox input{width:19px; height:19px; accent-color:var(--green); flex:none}
+  .a11yNote{font-size:11px; color:var(--muted); margin:6px 0 0}
+  .a11yBox .btnPrimary{width:100%; margin-top:12px}
+
+  body.a11y-contrast{
+    --bg:#000; --panel:#000; --panel2:#111; --ink:#fff; --muted:#e6e6e6; --line:#fff;
+    background:#000;
+  }
+  body.a11y-contrast .hud{background:#000}
+  body.a11y-contrast .stat, body.a11y-contrast .bank, body.a11y-contrast .infoCard,
+  body.a11y-contrast .seed, body.a11y-contrast details.guide, body.a11y-contrast .msg,
+  body.a11y-contrast .sheet, body.a11y-contrast .a11yBox, body.a11y-contrast .guideItem,
+  body.a11y-contrast .resGrid div, body.a11y-contrast details.review, body.a11y-contrast .threatChip{
+    background:#000; color:#fff; border-color:#fff;
+  }
+  body.a11y-contrast .seed[aria-pressed="true"]{box-shadow:0 0 0 3px #fff; border-color:#fff}
+  body.a11y-contrast .seed .sSvc, body.a11y-contrast .seed .sCost{color:#fff}
+  body.a11y-contrast .btnPrimary{background:#fff; color:#000; box-shadow:none}
+  body.a11y-contrast .btnGhost, body.a11y-contrast .iconbtn{background:#000; color:#fff; border-color:#fff}
+  body.a11y-contrast .msg.ok, body.a11y-contrast .msg.bad, body.a11y-contrast .msg.warn{color:#fff; border-color:#fff; border-left-color:#fff}
+  body.a11y-contrast .guideItem .tag{background:#fff; color:#000}
+  body.a11y-contrast .reviewList li{border-left-color:#fff}
+  body.a11y-contrast .waveBanner{background:#000; border-color:#fff}
+  body.a11y-contrast .seed .cool{background:rgba(255,255,255,.45)}
+  body.a11y-big{font-size:18px}
+  body.a11y-big .seed{width:124px; min-height:110px}
+  body.a11y-big .seed .sName{font-size:14px} body.a11y-big .seed .sSvc{font-size:10px} body.a11y-big .seed .sCost{font-size:12px}
+  body.a11y-big .stat b{font-size:16px} body.a11y-big .bankHint, body.a11y-big .infoCard p, body.a11y-big .msg{font-size:14px}
+  body.a11y-nomotion *, body.a11y-nomotion *::before, body.a11y-nomotion *::after{animation:none !important; transition:none !important}
+
+  @media (max-width:760px){
+    .below{grid-template-columns:1fr}
+    .hud{padding:8px 12px 0}
+    .brand{font-size:18px}
+    main{padding:10px 12px 20px; gap:10px}
+    .bank{padding:9px 10px 10px}
+    .sheet{padding:19px 18px 17px}
+    .sheetTop h1{font-size:25px}
+    .resGrid{grid-template-columns:repeat(2,1fr)}
+    .resScore{font-size:42px}
+    .seed{width:100px; min-height:94px}
+    .waveBanner{padding:8px 14px; border-radius:11px}
+    .waveBanner b{font-size:14px}
+    .waveBanner span{font-size:10.5px}
+  }
+  @media (max-width:420px){
+    .hudStats{gap:5px}
+    .stat{padding:3px 7px}
+    .stat span{font-size:8.5px}
+    .stat b{font-size:13px}
+    .bankHead h2{width:100%}
+    .bankHint{order:4; width:100%; flex:1 1 100%}
+    .bankHead .btnGhost, .bankHead .btnPrimary{margin-left:0}
+    .brand .badge{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o jogo</a>
+
+<header class="hud">
+  <div class="hudTop">
+    <div class="brand">🌻 Nuvem Defesa <span class="badge">CLF-C02</span></div>
+    <div class="hudBtns">
+      <button class="iconbtn" id="btnA11y" type="button" title="Acessibilidade" aria-haspopup="dialog" aria-expanded="false">♿</button>
+      <button class="iconbtn" id="btnMute" type="button" title="Som ligado" aria-label="Desligar som">🎵</button>
+      <button class="iconbtn" id="btnPause" type="button" title="Pausar jogo" aria-label="Pausar jogo">⏸</button>
+      <button class="iconbtn" id="btnHub" type="button" title="Voltar ao hub de jogos" aria-label="Voltar ao hub de jogos">🏠</button>
+    </div>
+  </div>
+  <div class="hudStats">
+    <div class="stat"><span>Onda</span><b id="statWave">0/5</b></div>
+    <div class="stat"><span>Créditos</span><b id="statCredits">175</b></div>
+    <div class="stat"><span>Pontos</span><b id="statScore">0</b></div>
+    <div class="stat"><span>Defesas</span><b id="statPlants">0</b></div>
+    <div class="stat"><span>Ameaça</span><b id="statThreat">0</b></div>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="bank" aria-labelledby="bankTitle">
+    <div class="bankHead">
+      <h2 id="bankTitle">🌱 Plante serviços</h2>
+      <span class="bankHint" id="bankHint">Escolha um serviço e clique na grama. Os créditos caem do céu.</span>
+      <button class="btnGhost btnSmall" id="btnShovel" type="button" aria-pressed="false" title="Remover uma defesa">🧹 Remover</button>
+      <button class="btnPrimary" id="btnStartWave" type="button" hidden>▶ Começar onda</button>
+    </div>
+    <div class="seedRow" id="seedRow" role="group" aria-label="Serviços disponíveis para plantar"></div>
+  </section>
+
+  <div class="canvasWrap">
+    <canvas id="game" width="1000" height="700" tabindex="0" role="application"
+      aria-label="Tabuleiro da Nuvem Defesa: cinco faixas com oito colunas. Selecione um serviço e clique numa célula para plantar. Use as setas para mover o cursor, Enter para plantar e Delete para remover."></canvas>
+    <div class="waveBanner" id="waveBanner" hidden aria-hidden="true"><b id="waveBannerTitle"></b><span id="waveBannerSub"></span></div>
+  </div>
+
+  <div class="below">
+    <section class="infoCard" aria-labelledby="infoTitle">
+      <h2 id="infoTitle">🛡️ Sua missão</h2>
+      <p id="infoText">Defenda a nuvem por 5 ondas. Comece plantando <b>Créditos</b> para gerar orçamento e <b>EC2</b> para atacar. S3 segura, CloudFront desacelera e Shield limpa emergências.</p>
+      <div class="threatRow" id="threatRow"></div>
+    </section>
+    <section class="infoCard" aria-labelledby="logTitle">
+      <h2 id="logTitle">📋 Diário de bordo</h2>
+      <ul class="logList" id="log"></ul>
+    </section>
+  </div>
+
+  <p class="msg" id="msg" role="status" aria-live="polite">Escolha um serviço no banco e clique na grama.</p>
+
+  <details class="guide">
+    <summary>📖 Guia de serviços e ameaças</summary>
+    <div class="guideGrid" id="guidePlants"></div>
+    <div class="guideGrid" id="guideZombies" style="margin-top:8px"></div>
+  </details>
+</main>
+
+<footer>Nuvem Defesa · HTML autocontido, sem internet · feito para a Escola da Nuvem</footer>
+
+<!-- TELA INICIAL -->
+<div class="overlay" id="startScreen">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="sheetTop">
+      <span class="bigEmoji" aria-hidden="true">🌻</span>
+      <h1 id="startTitle">Nuvem Defesa</h1>
+      <span class="badge">CLF-C02</span>
+    </div>
+    <p class="lead">As ameaças da nuvem estão vindo em cinco ondas. Plante serviços AWS na grama, junte créditos e defenda a sua nuvem até o fim. É um tower defense de faixas inspirado em Plants vs. Zombies.</p>
+    <h2>Como jogar</h2>
+    <ul class="rules">
+      <li>Escolha um <b>serviço</b> no banco e clique numa célula vazia da grama para plantar.</li>
+      <li>Colete os <b>créditos ☀️</b> que caem do céu: clique neles ou espere o pouso. O serviço de orçamento também gera créditos.</li>
+      <li>Cada faixa tem um <b>guardrail 🛡️</b> que limpa a faixa uma vez. Se um zumbi passar e não houver guardrail, a nuvem cai.</li>
+      <li>Use <b>S3</b> como parede, <b>CloudFront</b> para desacelerar e <b>Shield</b> para explodir uma área.</li>
+      <li>Teclado: <span class="keys">setas</span> movem o cursor, <span class="keys">Enter</span> planta, <span class="keys">Delete</span> remove, <span class="keys">1–6</span> escolhem, <span class="keys">Esc</span> cancela e <span class="keys">P</span> pausa.</li>
+    </ul>
+    <div class="miniLegend" aria-label="Serviços do jogo">
+      <span>☀️ Créditos</span><span>🖥️ EC2</span><span>🗄️ S3</span><span>⚡ Lambda</span><span>❄️ CloudFront</span><span>💥 Shield</span>
+    </div>
+    <div class="sheetActions">
+      <button class="btnPrimary" id="btnStart" type="button">Começar a defender ▶</button>
+      <button class="btnGhost" id="btnA11yStart" type="button">♿ Acessibilidade</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSA -->
+<div class="overlay" id="pauseScreen" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <div class="sheetTop">
+      <span class="bigEmoji" aria-hidden="true">⏸</span>
+      <h1 id="pauseTitle">Jogo pausado</h1>
+    </div>
+    <p class="lead">A horda espera por você. Aproveite para revisar os serviços e planejar a próxima defesa.</p>
+    <div class="sheetActions">
+      <button class="btnPrimary" id="btnResume" type="button">Continuar ▶</button>
+      <button class="btnGhost" id="btnRestartPause" type="button">Reiniciar 🔁</button>
+      <button class="btnGhost" id="btnA11yPause" type="button">♿ Acessibilidade</button>
+      <button class="btnGhost" id="btnHubPause" type="button">🏠 Voltar ao hub</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTADO -->
+<div class="overlay" id="resultScreen" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+    <div class="resTop">
+      <span class="bigEmoji" id="resEmoji" aria-hidden="true">🏆</span>
+      <h1 id="resTitle">Nuvem defendida!</h1>
+      <div class="resScore" id="resScore">0 <small>pontos</small></div>
+    </div>
+    <div class="resGrid" id="resGrid"></div>
+    <p class="lead" id="resLead" style="text-align:center"></p>
+    <details class="review" open>
+      <summary>Revisar os serviços que entraram em campo</summary>
+      <ul class="reviewList" id="resReview"></ul>
+    </details>
+    <div class="sheetActions">
+      <button class="btnPrimary" id="btnRestart" type="button">Jogar novamente 🔁</button>
+      <button class="btnGhost" id="btnHubResult" type="button">🏠 Voltar ao hub</button>
+      <button class="btnGhost" id="btnA11yResult" type="button">♿ Acessibilidade</button>
+    </div>
+  </div>
+</div>
+
+<!-- ACESSIBILIDADE -->
+<div class="a11yPanel" id="a11yPanel" role="dialog" aria-modal="true" aria-labelledby="a11yTitle">
+  <div class="a11yBox">
+    <h2 id="a11yTitle">♿ Acessibilidade</h2>
+    <label><input type="checkbox" data-a11y="contrast"> Alto contraste</label>
+    <label><input type="checkbox" data-a11y="big"> Texto maior</label>
+    <label><input type="checkbox" data-a11y="nomotion"> Reduzir animações</label>
+    <p class="a11yNote">As preferências ficam salvas neste navegador.</p>
+    <button class="btnPrimary" id="a11yClose" type="button">Fechar</button>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+/* ================= DEFINIÇÕES ================= */
+const W = 1000, H = 700;
+const BOARD = { x: 130, y: 130, w: 850, h: 530, cols: 8, rows: 5 };
+const CELL_W = BOARD.w / BOARD.cols;
+const CELL_H = BOARD.h / BOARD.rows;
+const LANE_Y = i => BOARD.y + CELL_H * i + CELL_H / 2;
+const CELL_X = i => BOARD.x + CELL_W * i + CELL_W / 2;
+const HOUSE_X = 88;
+const TOTAL_WAVES = 5;
+
+const PLANTS = {
+  credito: {key:'credito', name:'Créditos', icon:'☀️', svc:'Orçamento', cost:50, hp:300, cool:5, color:'#f4c542', desc:'Gera 25 créditos a cada 8 s. Na AWS, orçamento e alertas de custo são controlados com AWS Budgets e Cost Explorer.'},
+  ec2: {key:'ec2', name:'EC2', icon:'🖥️', svc:'Amazon EC2', cost:100, hp:340, cool:4, dmg:26, rate:1.4, color:'#6db3f2', desc:'Instância de computação que atira na faixa. Serve para hospedar aplicações e serviços.'},
+  s3: {key:'s3', name:'S3', icon:'🗄️', svc:'Amazon S3', cost:50, hp:1500, cool:8, color:'#5fd3a6', desc:'Armazenamento de objetos com muita vida. No jogo, vira uma parede para segurar a horda.'},
+  lambda: {key:'lambda', name:'Lambda', icon:'⚡', svc:'AWS Lambda', cost:150, hp:280, cool:7, dmg:22, rate:0.72, color:'#ffd166', desc:'Computação sob demanda: dispara rápido e sem servidor para gerenciar. Ótimo contra ameaças velozes.'},
+  cloudfront: {key:'cloudfront', name:'CloudFront', icon:'❄️', svc:'Amazon CloudFront', cost:125, hp:300, cool:7, dmg:18, rate:1.5, slow:2600, color:'#7cd6e8', desc:'Rede de entrega de conteúdo: acerta e desacelera os zumbis com a borda global.'},
+  shield: {key:'shield', name:'Shield', icon:'💥', svc:'AWS Shield', cost:150, hp:1, cool:12, color:'#b58cf2', desc:'Proteção gerenciada contra DDoS. Planta uma carga que explode em 0,75 s, atinge as faixas vizinhas e não pode ser comido.'}
+};
+const PLANT_KEYS = Object.keys(PLANTS);
+
+const ZOMBIES = {
+  latencia: {key:'latencia', name:'Latência', icon:'🧟', hp:140, speed:21, dps:40, color:'#7e9a6f', score:10, desc:'Atraso que corrói a experiência. A ameaça básica da horda.'},
+  ddos: {key:'ddos', name:'DDoS', icon:'🧟‍♂️', hp:105, speed:40, dps:32, color:'#e06a6a', score:15, desc:'Tráfego malicioso em alta velocidade. Use CloudFront ou Lambda para reagir rápido.'},
+  vazamento: {key:'vazamento', name:'Vazamento', icon:'🧟‍♀️', hp:400, speed:16, dps:46, color:'#b58cf2', score:25, desc:'Exposição de dados: muita vida. S3 e Shield ajudam a conter o estrago.'},
+  apagao: {key:'apagao', name:'Apagão', icon:'🧟', hp:290, speed:19, dps:44, color:'#a8844b', score:20, armor:0.25, desc:'Falha que derruba serviços. Tem armadura e reduz o dano dos projéteis.'},
+  caos: {key:'caos', name:'Caos', icon:'👹', hp:1600, speed:14, dps:75, color:'#a8241b', score:100, boss:true, desc:'Incidente crítico: o chefão da última onda. Reúna todas as defesas para vencê-lo.'}
+};
+
+const WAVES = [
+  {name:'Aviso de latência', tip:'Latência é a ameaça básica. EC2 e S3 já seguram esta onda.', spawns:[
+    ['latencia',1],['latencia',8],['latencia',15],['latencia',22]
+  ]},
+  {name:'Tráfego suspeito', tip:'DDoS corre mais rápido. CloudFront e Lambda ajudam a desacelerar.', spawns:[
+    ['latencia',1],['latencia',6],['ddos',9],['latencia',13],['latencia',18],['ddos',21],['latencia',24],['ddos',27],['latencia',30]
+  ]},
+  {name:'Dados expostos', tip:'Vazamento tem muita vida. Use S3 como parede e Shield para emergências.', spawns:[
+    ['latencia',1],['latencia',5],['ddos',8],['latencia',11],['latencia',15],['vazamento',18],['ddos',21],['latencia',24],['latencia',27],['ddos',30],['vazamento',33],['latencia',36],['ddos',39]
+  ]},
+  {name:'Serviços em risco', tip:'Apagão tem armadura. CloudFront reduz a velocidade e EC2 em número segura a faixa.', spawns:[
+    ['latencia',1],['ddos',4],['latencia',7],['apagao',10],['ddos',13],['latencia',16],['vazamento',19],['latencia',22],['ddos',25],['apagao',28],['latencia',31],['vazamento',34],['ddos',37],['apagao',40],['latencia',43]
+  ]},
+  {name:'Incidente crítico', tip:'A horda final traz o Caos. Mantenha defesas em todas as faixas e guarde um Shield.', spawns:[
+    ['latencia',1],['ddos',4],['latencia',7],['apagao',10],['ddos',13],['vazamento',16],['latencia',19],['apagao',22],['ddos',25],['vazamento',28],['latencia',31],['caos',34],['ddos',38],['latencia',41],['apagao',44],['vazamento',47],['ddos',50],['latencia',53]
+  ]}
+];
+
+/* ================= SOM ================= */
+const sfx = (() => {
+  let ctx = null, muted = false, musicTimer = null, step = 0, paused = false, resumeMusic = false;
+  window.__nuvemGamePaused = false;
+  try { muted = localStorage.getItem('nuvemMute') === '1'; } catch(e){}
+  function ac(){
+    if (paused) return null;
+    try {
+      if (!ctx){
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    } catch(e){ return null; }
+  }
+  function tone(freq, dur, type, vol, delay){
+    if (muted) return;
+    const c = ac(); if (!c) return;
+    try {
+      const t0 = c.currentTime + (delay || 0);
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'square';
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.03, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch(e){}
+  }
+  function sweep(f1, f2, dur, vol, type){
+    if (muted) return;
+    const c = ac(); if (!c) return;
+    try {
+      const t0 = c.currentTime;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'triangle';
+      o.frequency.setValueAtTime(f1, t0);
+      o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.03, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch(e){}
+  }
+  const melody = [392.0, 440.0, 523.25, 659.25, 587.33, 523.25, 440.0, 493.88];
+  const bass = [98.0, 98.0, 110.0, 110.0, 130.81, 130.81, 98.0, 98.0];
+  function startMusic(){
+    if (paused){ resumeMusic = true; return; }
+    stopMusic(); step = 0;
+    musicTimer = setInterval(() => {
+      if (muted){ step++; return; }
+      tone(melody[step % melody.length], 0.42, 'triangle', 0.011);
+      if (step % 4 === 0) tone(bass[(step / 4 | 0) % bass.length], 0.75, 'sine', 0.013);
+      step++;
+    }, 500);
+  }
+  function stopMusic(){ if (musicTimer){ clearInterval(musicTimer); musicTimer = null; } if (paused) resumeMusic = false; }
+  function hubPause(){
+    if (paused) return;
+    const wasOn = !!musicTimer;
+    stopMusic();
+    paused = true;
+    window.__nuvemGamePaused = true;
+    resumeMusic = wasOn;
+    try { if (ctx && ctx.state === 'running') ctx.suspend(); } catch(e){}
+    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch(e){}
+  }
+  function hubResume(){
+    if (!paused) return;
+    paused = false;
+    window.__nuvemGamePaused = false;
+    try { if (ctx && ctx.state === 'suspended') ctx.resume(); } catch(e){}
+    const wasOn = resumeMusic;
+    resumeMusic = false;
+    if (wasOn && !muted) startMusic();
+  }
+  function toggleMute(){
+    muted = !muted;
+    try { localStorage.setItem('nuvemMute', muted ? '1' : '0'); } catch(e){}
+    return muted;
+  }
+  window.addEventListener('message', e => {
+    const d = e.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'nuvem:pause') hubPause();
+    else if (d.type === 'nuvem:resume') hubResume();
+  });
+  return {
+    unlock: () => { ac(); }, startMusic, stopMusic, toggleMute,
+    isMuted: () => muted, hubPause, hubResume,
+    click: () => tone(520, 0.06, 'sine', 0.02),
+    plant: () => { tone(300, 0.08, 'sine', 0.03); tone(420, 0.1, 'triangle', 0.025, 0.04); },
+    shoot: () => tone(720, 0.045, 'square', 0.012),
+    hit: () => tone(160, 0.08, 'square', 0.025),
+    sun: () => { tone(880, 0.08, 'sine', 0.03); tone(1174.66, 0.12, 'sine', 0.025, 0.06); },
+    explode: () => { sweep(220, 60, 0.35, 0.05, 'sawtooth'); tone(90, 0.3, 'square', 0.04, 0.05); },
+    wave: () => { [330, 392, 523].forEach((f, i) => tone(f, 0.16, 'triangle', 0.03, i * 0.12)); },
+    guard: () => { sweep(180, 900, 0.28, 0.04); },
+    win: () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.18, 'square', 0.032, i * 0.12)),
+    lose: () => { [330, 262, 196].forEach((f, i) => tone(f, 0.25, 'sawtooth', 0.03, i * 0.16)); },
+    error: () => tone(180, 0.14, 'sawtooth', 0.03)
+  };
+})();
+
+/* ================= ESTADO ================= */
+const state = {
+  running:false, paused:false, over:false, won:false,
+  time:0, last:0, credits:175, score:0, wave:0,
+  plants:[], zombies:[], shots:[], suns:[], particles:[], pops:[],
+  selected:null, shovel:false,
+  cool:{}, hover:null, cursor:{lane:2, col:3, visible:false},
+  waveActive:false, waveStart:0, waveTotal:0, waveSpawned:0,
+  spawnQueue:[], prep:false, prepUntil:0, nextSky:4,
+  killed:0, planted:0, collected:0, guardrails:[true,true,true,true,true],
+  log:[], bannerTimer:null, shake:0
+};
+const PALETTE = {
+  sky1:'#dff4ff', sky2:'#f7fcff', grass1:'#8ed37a', grass2:'#7fc96b', grassEdge:'#5fa84f',
+  laneLine:'rgba(35,80,40,.12)', house:'#f6e6c8', roof:'#e0a35c', ink:'#1e3325',
+  grid:'rgba(31,79,42,.16)', white:'#fffdf7', shadow:'rgba(35,55,35,.18)',
+  sun:'#ffd166', danger:'#e0607c', slow:'#7cd6e8', purple:'#b58cf2'
+};
+const HC = {
+  sky1:'#000', sky2:'#000', grass1:'#111', grass2:'#000', grassEdge:'#fff',
+  laneLine:'rgba(255,255,255,.55)', house:'#000', roof:'#fff', ink:'#fff',
+  grid:'rgba(255,255,255,.55)', white:'#000', shadow:'#000',
+  sun:'#fff', danger:'#fff', slow:'#fff', purple:'#fff'
+};
+let C = PALETTE;
+function refreshPalette(){ C = (typeof a11y !== 'undefined' && a11y.contrast) ? HC : PALETTE; }
+
+/* ================= ACESSIBILIDADE ================= */
+const A11Y_KEY = 'nuvemA11y';
+const a11y = {contrast:false, big:false, nomotion:false};
+try { Object.assign(a11y, JSON.parse(localStorage.getItem(A11Y_KEY) || '{}')); } catch(e){}
+let lastFocus = null;
+function applyA11y(){
+  document.body.classList.toggle('a11y-contrast', a11y.contrast);
+  document.body.classList.toggle('a11y-big', a11y.big);
+  document.body.classList.toggle('a11y-nomotion', a11y.nomotion);
+  $$('[data-a11y]').forEach(i => { i.checked = !!a11y[i.dataset.a11y]; });
+  refreshPalette();
+  try { localStorage.setItem(A11Y_KEY, JSON.stringify(a11y)); } catch(e){}
+}
+function openA11y(trigger){
+  lastFocus = trigger || document.activeElement;
+  $('#a11yPanel').classList.add('open');
+  $('#btnA11y').setAttribute('aria-expanded', 'true');
+  document.querySelector('.hud').inert = true;
+  $('#main').inert = true;
+  $$('.overlay').forEach(o => { o.inert = true; });
+  $('#a11yClose').focus();
+}
+function closeA11y(){
+  $('#a11yPanel').classList.remove('open');
+  $('#btnA11y').setAttribute('aria-expanded', 'false');
+  const openOverlay = $$('.overlay').find(o => !o.hidden) || null;
+  document.querySelector('.hud').inert = !!openOverlay;
+  $('#main').inert = !!openOverlay;
+  $$('.overlay').forEach(o => { o.inert = o !== openOverlay; });
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+$('#btnA11y').addEventListener('click', e => openA11y(e.currentTarget));
+$('#btnA11yStart').addEventListener('click', e => openA11y(e.currentTarget));
+$('#btnA11yPause').addEventListener('click', e => openA11y(e.currentTarget));
+$('#btnA11yResult').addEventListener('click', e => openA11y(e.currentTarget));
+$('#a11yClose').addEventListener('click', closeA11y);
+$$('[data-a11y]').forEach(i => i.addEventListener('change', () => { a11y[i.dataset.a11y] = i.checked; applyA11y(); }));
+$('#a11yPanel').addEventListener('keydown', e => { if (e.key === 'Escape') closeA11y(); });
+
+/* ================= HUB ================= */
+function goHub(){
+  if (window.parent && window.parent !== window){
+    try { window.parent.postMessage({type:'nuvem:hub'}, '*'); return; } catch(e){}
+  }
+  window.location.href = '../index.html';
+}
+$('#btnHub').addEventListener('click', goHub);
+$('#btnHubPause').addEventListener('click', goHub);
+$('#btnHubResult').addEventListener('click', goHub);
+
+/* ================= DOM E INTERFACE ================= */
+const cv = $('#game');
+const ctx = cv.getContext('2d');
+const seedRow = $('#seedRow');
+const msgEl = $('#msg');
+let uiTimer = 0;
+
+function setMsg(text, kind){
+  msgEl.textContent = text;
+  msgEl.className = 'msg' + (kind ? ' ' + kind : '');
+}
+function addLog(text){
+  state.log.unshift(text);
+  state.log = state.log.slice(0, 6);
+  $('#log').innerHTML = state.log.map(t => '<li>' + t.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) + '</li>').join('');
+}
+function showBanner(title, sub){
+  const b = $('#waveBanner');
+  $('#waveBannerTitle').textContent = title;
+  $('#waveBannerSub').textContent = sub || '';
+  b.hidden = false;
+  b.classList.remove('show');
+  void b.offsetWidth;
+  b.classList.add('show');
+  clearTimeout(state.bannerTimer);
+  state.bannerTimer = setTimeout(() => { b.hidden = true; }, 2800);
+}
+function updateHud(){
+  $('#statWave').textContent = state.wave + '/' + TOTAL_WAVES;
+  $('#statCredits').textContent = Math.floor(state.credits);
+  $('#statScore').textContent = state.score;
+  $('#statPlants').textContent = state.plants.length;
+  $('#statThreat').textContent = state.zombies.length;
+  const p = state.wave >= TOTAL_WAVES && !state.waveActive ? 1 : clamp(((state.wave - 1) + (state.waveActive ? state.waveSpawned / Math.max(1, state.waveTotal) : 1)) / TOTAL_WAVES, 0, 1);
+  $('#progressFill').style.width = (p * 100).toFixed(1) + '%';
+  const btn = $('#btnStartWave');
+  const show = state.running && !state.over && state.prep && state.wave < TOTAL_WAVES;
+  btn.hidden = !show;
+  if (show) btn.textContent = '▶ Começar onda ' + (state.wave + 1);
+  $('#bankHint').textContent = state.prep
+    ? 'Preparação: plante defesas. A onda ' + (state.wave + 1) + ' começa em ' + Math.ceil(Math.max(0, state.prepUntil - state.time)) + 's.'
+    : (state.waveActive ? 'Onda ' + state.wave + ' em andamento. Colete créditos e segure as faixas.' : 'Escolha um serviço e clique na grama.');
+}
+function updateSeedUI(){
+  const t = state.time;
+  $$('#seedRow .seed').forEach(btn => {
+    const key = btn.dataset.key;
+    const def = PLANTS[key];
+    const left = Math.max(0, (state.cool[key] || 0) - t);
+    const ratio = left > 0 ? clamp(left / def.cool, 0, 1) : 0;
+    btn.style.setProperty('--cool', ratio.toFixed(3));
+    btn.classList.toggle('poor', state.credits < def.cost);
+    btn.classList.toggle('cooling', left > 0);
+    btn.setAttribute('aria-pressed', String(state.selected === key));
+    const ct = btn.querySelector('.coolTxt');
+    ct.hidden = left <= 0;
+    ct.textContent = Math.ceil(left) + 's';
+  });
+}
+function renderSeeds(){
+  seedRow.innerHTML = PLANT_KEYS.map(key => {
+    const p = PLANTS[key];
+    return '<button class="seed" type="button" data-key="' + key + '" aria-pressed="false" title="' + p.name + ' — ' + p.desc + '">' +
+      '<span class="sIco" aria-hidden="true">' + p.icon + '</span>' +
+      '<span class="sName">' + p.name + '</span>' +
+      '<span class="sSvc">' + p.svc + '</span>' +
+      '<span class="sCost">☀️ ' + p.cost + '</span>' +
+      '<span class="cool" aria-hidden="true"></span><span class="coolTxt" hidden aria-hidden="true"></span>' +
+    '</button>';
+  }).join('');
+  seedRow.querySelectorAll('.seed').forEach(b => b.addEventListener('click', () => selectSeed(b.dataset.key)));
+}
+function renderGuide(){
+  $('#guidePlants').innerHTML = PLANT_KEYS.map(k => {
+    const p = PLANTS[k];
+    return '<div class="guideItem"><b>' + p.icon + ' ' + p.name + ' <span class="tag">' + p.svc + '</span></b>' + p.desc + ' <strong>Custo: ' + p.cost + ' créditos.</strong></div>';
+  }).join('');
+  $('#guideZombies').innerHTML = Object.keys(ZOMBIES).map(k => {
+    const z = ZOMBIES[k];
+    return '<div class="guideItem"><b>' + z.icon + ' ' + z.name + (z.boss ? ' <span class="tag">chefão</span>' : '') + '</b>' + z.desc + '</div>';
+  }).join('');
+}
+function showInfo(key){
+  if (!key){
+    $('#infoTitle').textContent = '🛡️ Sua missão';
+    $('#infoText').innerHTML = 'Defenda a nuvem por 5 ondas. Comece plantando <b>Créditos</b> para gerar orçamento e <b>EC2</b> para atacar. S3 segura, CloudFront desacelera e Shield limpa emergências.';
+    return;
+  }
+  const p = PLANTS[key];
+  $('#infoTitle').textContent = p.icon + ' ' + p.name + ' · ' + p.svc;
+  $('#infoText').innerHTML = p.desc + ' <b>Custo: ' + p.cost + ' créditos; recarga: ' + p.cool + 's.</b>';
+}
+function showThreats(waveIndex){
+  const row = $('#threatRow');
+  if (waveIndex == null || !WAVES[waveIndex]){ row.innerHTML = ''; return; }
+  const kinds = Array.from(new Set(WAVES[waveIndex].spawns.map(s => s[0])));
+  row.innerHTML = kinds.map(k => {
+    const z = ZOMBIES[k];
+    return '<span class="threatChip">' + z.icon + ' ' + z.name + (z.boss ? ' · chefão' : '') + '</span>';
+  }).join('');
+}
+
+function showScreen(id){
+  ['startScreen','pauseScreen','resultScreen'].forEach(k => {
+    const el = $('#' + k);
+    el.hidden = k !== id;
+    el.inert = false;
+  });
+  const hud = document.querySelector('.hud'), main = $('#main');
+  hud.inert = !!id;
+  main.inert = !!id;
+  if (id){
+    const first = $('#' + id).querySelector('button');
+    if (first) setTimeout(() => first.focus(), 40);
+  }
+}
+
+function resetGame(){
+  state.running = false; state.paused = false; state.over = false; state.won = false;
+  state.time = 0; state.last = 0; state.credits = 175; state.score = 0; state.wave = 0;
+  state.plants = []; state.zombies = []; state.shots = []; state.suns = []; state.particles = []; state.pops = [];
+  state.selected = null; state.shovel = false; state.hover = null;
+  state.cursor = {lane:2, col:3, visible:false};
+  state.cool = {}; PLANT_KEYS.forEach(k => state.cool[k] = 0);
+  state.waveActive = false; state.waveStart = 0; state.waveTotal = 0; state.waveSpawned = 0;
+  state.spawnQueue = []; state.prep = true; state.prepUntil = 20; state.nextSky = 4;
+  state.killed = 0; state.planted = 0; state.collected = 0; state.guardrails = [true,true,true,true,true];
+  state.log = []; state.shake = 0;
+  $('#log').innerHTML = ''; $('#threatRow').innerHTML = '';
+  $('#btnShovel').setAttribute('aria-pressed', 'false');
+  showInfo(null);
+  updateHud(); updateSeedUI();
+}
+function startGame(){
+  resetGame();
+  state.running = true;
+  showScreen(null);
+  sfx.unlock(); sfx.startMusic();
+  addLog('Preparação iniciada. Plante Créditos e EC2 antes da primeira onda.');
+  setMsg('Você tem 20 segundos de preparação. Plante Créditos e EC2 e clique em “Começar onda” quando estiver pronto.', 'warn');
+  showBanner('Prepare-se!', 'A primeira onda começa em 20 segundos');
+  updateHud();
+  cv.focus({preventScroll:true});
+}
+function endGame(win){
+  if (state.over) return;
+  state.over = true; state.won = win; state.running = false; state.waveActive = false;
+  state.selected = null; state.shovel = false;
+  sfx.stopMusic();
+  if (win) sfx.win(); else sfx.lose();
+  let best = state.score;
+  try {
+    best = Math.max(Number(localStorage.getItem('nuvemDefesaBest') || 0), state.score);
+    localStorage.setItem('nuvemDefesaBest', String(best));
+  } catch(e){}
+  $('#resEmoji').textContent = win ? '🏆' : '💥';
+  $('#resTitle').textContent = win ? 'Nuvem defendida!' : 'A nuvem caiu';
+  $('#resScore').innerHTML = state.score + ' <small>pontos</small>';
+  $('#resLead').textContent = win
+    ? 'Você segurou as 5 ondas e manteve os serviços no ar. Melhor pontuação: ' + best + '.'
+    : 'Uma ameaça passou sem guardrail. Revise a composição das faixas e tente de novo — a nuvem aguenta outra rodada.';
+  $('#resGrid').innerHTML = [
+    ['Onda', state.wave + '/' + TOTAL_WAVES],
+    ['Zumbis', state.killed],
+    ['Defesas', state.planted],
+    ['Créditos', state.collected]
+  ].map(x => '<div><b>' + x[1] + '</b><span>' + x[0] + '</span></div>').join('');
+  $('#resReview').innerHTML = PLANT_KEYS.map(k => {
+    const p = PLANTS[k];
+    return '<li><b>' + p.icon + ' ' + p.name + ' · ' + p.svc + '</b> — ' + p.desc + '</li>';
+  }).join('');
+  showScreen('resultScreen');
+  setMsg(win ? 'Vitória! A nuvem resistiu às 5 ondas.' : 'Fim de jogo. Ajuste as defesas e tente novamente.', win ? 'ok' : 'bad');
+  updateHud();
+}
+function togglePause(){
+  if (!state.running || state.over) return;
+  state.paused = !state.paused;
+  if (state.paused){
+    sfx.stopMusic();
+    showScreen('pauseScreen');
+    setMsg('Jogo pausado.', 'warn');
+  } else {
+    showScreen(null);
+    sfx.startMusic();
+    state.last = 0;
+    setMsg('De volta à defesa!', 'ok');
+    cv.focus({preventScroll:true});
+  }
+}
+function resumeGame(){
+  if (!state.paused) return;
+  state.paused = false;
+  showScreen(null);
+  sfx.startMusic();
+  state.last = 0;
+  setMsg('De volta à defesa!', 'ok');
+  cv.focus({preventScroll:true});
+}
+$('#btnStart').addEventListener('click', startGame);
+$('#btnRestart').addEventListener('click', startGame);
+$('#btnRestartPause').addEventListener('click', startGame);
+$('#btnResume').addEventListener('click', resumeGame);
+$('#btnPause').addEventListener('click', togglePause);
+$('#btnStartWave').addEventListener('click', () => { if (state.prep && state.running && !state.over) beginWave(state.wave + 1); });
+$('#btnShovel').addEventListener('click', toggleShovel);
+$('#btnMute').addEventListener('click', () => {
+  const muted = sfx.toggleMute();
+  const b = $('#btnMute');
+  b.textContent = muted ? '🔇' : '🎵';
+  b.title = muted ? 'Som desligado' : 'Som ligado';
+  b.setAttribute('aria-label', muted ? 'Ligar som' : 'Desligar som');
+  if (!muted) sfx.click();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && state.running && !state.paused && !state.over) togglePause();
+});
+$('#btnMute').textContent = sfx.isMuted() ? '🔇' : '🎵';
+$('#btnMute').title = sfx.isMuted() ? 'Som desligado' : 'Som ligado';
+$('#btnMute').setAttribute('aria-label', sfx.isMuted() ? 'Ligar som' : 'Desligar som');
+
+/* ================= AÇÕES ================= */
+function selectSeed(key){
+  if (!state.running || state.over) return;
+  state.shovel = false;
+  $('#btnShovel').setAttribute('aria-pressed', 'false');
+  state.selected = state.selected === key ? null : key;
+  updateSeedUI();
+  if (state.selected) showInfo(key);
+  else showInfo(null);
+  sfx.click();
+  setMsg(state.selected ? 'Serviço selecionado. Clique numa célula vazia da grama.' : 'Seleção cancelada.', '');
+}
+function toggleShovel(){
+  if (!state.running || state.over) return;
+  state.shovel = !state.shovel;
+  state.selected = null;
+  $('#btnShovel').setAttribute('aria-pressed', String(state.shovel));
+  updateSeedUI();
+  sfx.click();
+  setMsg(state.shovel ? 'Modo remover: clique numa defesa para tirá-la da grama.' : 'Modo remover desligado.', state.shovel ? 'warn' : '');
+}
+function plantAt(lane, col){
+  return state.plants.find(p => p.lane === lane && p.col === col && p.hp > 0);
+}
+function tryPlant(lane, col){
+  if (!state.running || state.over) return;
+  const existing = plantAt(lane, col);
+  if (state.shovel){
+    if (!existing){ setMsg('Não há defesa nessa célula.', 'warn'); return; }
+    existing.hp = 0;
+    state.plants = state.plants.filter(p => p !== existing);
+    sfx.click();
+    addLog('Defesa removida da faixa ' + (lane + 1) + '.');
+    updateHud();
+    return;
+  }
+  if (!state.selected){ setMsg('Escolha um serviço no banco antes de plantar.', 'warn'); return; }
+  const def = PLANTS[state.selected];
+  if (existing){ setMsg('Essa célula já tem uma defesa. Use 🧹 Remover para trocar.', 'warn'); sfx.error(); return; }
+  if (state.credits < def.cost){ setMsg('Créditos insuficientes: ' + def.name + ' custa ' + def.cost + '.', 'bad'); sfx.error(); return; }
+  const left = Math.max(0, (state.cool[state.selected] || 0) - state.time);
+  if (left > 0){ setMsg(def.name + ' ainda está recarregando: ' + Math.ceil(left) + 's.', 'warn'); sfx.error(); return; }
+  state.credits -= def.cost;
+  state.cool[state.selected] = state.time + def.cool;
+  const plant = {
+    key: def.key, lane: lane, col: col, x: CELL_X(col), y: LANE_Y(lane),
+    hp: def.hp, maxHp: def.hp, shotCd: 0, genCd: 4.5, fuse: def.key === 'shield' ? 0.75 : 0,
+    flash: 0, pulse: 0
+  };
+  state.plants.push(plant);
+  state.planted++;
+  const key = state.selected;
+  state.selected = null;
+  sfx.plant();
+  setMsg(def.name + ' plantado na faixa ' + (lane + 1) + '.', 'ok');
+  if (state.planted === 1) addLog('Primeira defesa: ' + def.name + '.');
+  updateHud(); updateSeedUI();
+  if (key) showInfo(null);
+}
+function collectSun(s, manual){
+  if (s.collected) return;
+  s.collected = true;
+  state.credits = Math.min(999, state.credits + s.value);
+  state.collected += s.value;
+  state.score += 2;
+  state.suns = state.suns.filter(x => x !== s);
+  sfx.sun();
+  state.pops.push({x:s.x, y:s.y, text:'+' + s.value, color:'#8a5a00', life:0.9});
+  if (manual) setMsg('+' + s.value + ' créditos.', 'ok');
+  updateHud();
+}
+function beginWave(n){
+  if (!state.running || state.over || n < 1 || n > TOTAL_WAVES) return;
+  state.wave = n;
+  state.prep = false;
+  state.waveActive = true;
+  state.waveStart = state.time;
+  state.waveTotal = WAVES[n - 1].spawns.length;
+  state.waveSpawned = 0;
+  let lastLane = 2, same = 0;
+  state.spawnQueue = WAVES[n - 1].spawns.map(([kind, at]) => {
+    let lane;
+    if (kind === 'caos') lane = 2;
+    else {
+      do { lane = Math.floor(Math.random() * BOARD.rows); } while (lane === lastLane && same >= 2);
+      same = lane === lastLane ? same + 1 : 0;
+      lastLane = lane;
+    }
+    return {kind:kind, at: state.waveStart + at, lane:lane};
+  });
+  showBanner('Onda ' + n + '/' + TOTAL_WAVES + ' · ' + WAVES[n - 1].name, WAVES[n - 1].tip);
+  addLog('Onda ' + n + ' começou: ' + WAVES[n - 1].name + '.');
+  setMsg(WAVES[n - 1].tip, 'warn');
+  $('#infoTitle').textContent = '⚠️ Onda ' + n + ' · ' + WAVES[n - 1].name;
+  $('#infoText').innerHTML = WAVES[n - 1].tip;
+  showThreats(n - 1);
+  sfx.wave();
+  updateHud();
+}
+function pickLane(){
+  return Math.floor(Math.random() * BOARD.rows);
+}
+function spawnZombie(kind, lane){
+  const def = ZOMBIES[kind] || ZOMBIES.latencia;
+  state.zombies.push({
+    kind: kind, lane: lane, x: W + 26 + rnd(0, 36), y: LANE_Y(lane),
+    hp: def.hp, maxHp: def.hp, speed: def.speed, dps: def.dps,
+    slowUntil: 0, eating: null, flash: 0, dead: false, phase: rnd(0, 6.28)
+  });
+}
+function spawnSun(x, targetY, value, fromPlant){
+  state.suns.push({
+    x: x, y: fromPlant ? targetY - 42 : 26, targetY: targetY,
+    vy: fromPlant ? 95 : 115, value: value || 25, age: 0, auto: 0,
+    landed: false, collected: false, fromPlant: !!fromPlant
+  });
+}
+function burst(x, y, color, n){
+  if (a11y.nomotion) return;
+  for (let i = 0; i < n; i++){
+    const a = rnd(0, Math.PI * 2), sp = rnd(30, 140);
+    state.particles.push({x:x, y:y, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp - 30, life:rnd(.35,.8), max:.8, color:color, size:rnd(2,5)});
+  }
+}
+function damageZombie(z, dmg, color){
+  if (!z || z.dead) return;
+  z.hp -= dmg;
+  z.flash = 0.12;
+  burst(z.x, z.y, color || '#f6d365', 4);
+  if (z.hp <= 0){
+    z.dead = true;
+    state.killed++;
+    state.score += ZOMBIES[z.kind].score;
+    state.pops.push({x:z.x, y:z.y - 20, text:'+' + ZOMBIES[z.kind].score, color:'#1f6b3a', life:.9, max:.9});
+    if (ZOMBIES[z.kind].boss) state.shake = 12;
+    updateHud();
+  }
+}
+function explodeShield(p){
+  state.plants = state.plants.filter(x => x !== p);
+  state.zombies.forEach(z => {
+    if (!z.dead && Math.abs(z.lane - p.lane) <= 1 && Math.abs(z.x - p.x) <= 205) damageZombie(z, 760, C.purple);
+  });
+  burst(p.x, p.y, C.purple, 28);
+  state.shake = 12;
+  sfx.explode();
+  addLog('Shield explodiu e limpou a área da faixa ' + (p.lane + 1) + '.');
+  updateHud();
+}
+function updatePlants(dt){
+  state.plants.forEach(p => {
+    const def = PLANTS[p.key];
+    p.flash = Math.max(0, p.flash - dt);
+    p.pulse = Math.max(0, p.pulse - dt);
+    if (p.key === 'shield'){
+      p.fuse -= dt;
+      if (p.fuse <= 0) explodeShield(p);
+      return;
+    }
+    if (p.key === 'credito'){
+      p.genCd -= dt;
+      if (p.genCd <= 0){
+        p.genCd = 8;
+        p.pulse = 0.5;
+        spawnSun(p.x + rnd(-10, 10), p.y + 16, 25, true);
+        sfx.sun();
+      }
+    }
+    if (def.dmg){
+      p.shotCd -= dt;
+      const hasTarget = state.zombies.some(z => !z.dead && z.lane === p.lane && z.x > p.x - 16 && z.x < W + 80);
+      if (hasTarget && p.shotCd <= 0){
+        p.shotCd = def.rate;
+        state.shots.push({
+          x: p.x + 30, y: p.y - 16, lane: p.lane, dmg: def.dmg,
+          slow: def.slow || 0, color: def.color, key: p.key
+        });
+        sfx.shoot();
+      }
+    }
+  });
+  state.plants = state.plants.filter(p => p.hp > 0);
+}
+function updateShots(dt){
+  state.shots.forEach(s => {
+    s.x += 560 * dt;
+    if (s.x > W + 30) s.gone = true;
+    if (s.gone) return;
+    let target = null;
+    state.zombies.forEach(z => {
+      if (z.dead || z.lane !== s.lane) return;
+      if (s.x >= z.x - 34 && s.x <= z.x + 36){
+        if (!target || z.x < target.x) target = z;
+      }
+    });
+    if (target){
+      let dmg = s.dmg;
+      if (ZOMBIES[target.kind].armor) dmg *= (1 - ZOMBIES[target.kind].armor);
+      damageZombie(target, dmg, s.color);
+      if (s.slow) target.slowUntil = state.time + s.slow / 1000;
+      s.gone = true;
+      sfx.hit();
+    }
+  });
+  state.shots = state.shots.filter(s => !s.gone);
+}
+function updateZombies(dt){
+  for (const z of state.zombies){
+    if (z.dead) continue;
+    z.flash = Math.max(0, z.flash - dt);
+    z.phase += dt * (z.slowUntil > state.time ? 2 : 6);
+    const slow = z.slowUntil > state.time;
+    const block = state.plants
+      .filter(p => p.key !== 'shield' && p.lane === z.lane && p.hp > 0 && p.x < z.x + 8 && z.x - p.x < 60)
+      .sort((a, b) => b.x - a.x)[0];
+    z.eating = block || null;
+    if (block){
+      block.hp -= z.dps * dt;
+      block.flash = 0.1;
+      if (block.hp <= 0){
+        addLog(ZOMBIES[z.kind].name + ' derrubou ' + PLANTS[block.key].name + ' na faixa ' + (z.lane + 1) + '.');
+        burst(block.x, block.y, '#d9b08c', 10);
+        z.eating = null;
+      }
+    } else {
+      z.x -= z.speed * (slow ? 0.45 : 1) * dt;
+    }
+    if (z.x < HOUSE_X + 22){
+      if (state.guardrails[z.lane]){
+        state.guardrails[z.lane] = false;
+        state.zombies.forEach(v => {
+          if (!v.dead && v.lane === z.lane){
+            v.dead = true; state.killed++; state.score += ZOMBIES[v.kind].score;
+          }
+        });
+        burst(HOUSE_X + 20, z.y, '#ffd166', 24);
+        state.shake = 9;
+        sfx.guard();
+        showBanner('Guardrail da faixa ' + (z.lane + 1) + ' ativado!', 'Ele limpou a faixa, mas só podia ser usado uma vez.');
+        addLog('Guardrail da faixa ' + (z.lane + 1) + ' ativado.');
+        setMsg('Guardrail usado na faixa ' + (z.lane + 1) + '. Reforce essa faixa!', 'warn');
+        updateHud();
+      } else {
+        endGame(false);
+        return;
+      }
+    }
+  }
+  state.zombies = state.zombies.filter(z => !z.dead);
+}
+function updateSuns(dt){
+  state.suns.forEach(s => {
+    if (s.collected) return;
+    if (s.y < s.targetY) s.y = Math.min(s.targetY, s.y + s.vy * dt);
+    else {
+      s.landed = true;
+      s.auto += dt;
+      if (s.auto > 4.5) collectSun(s, false);
+    }
+    s.age += dt;
+    if (s.age > 15) s.collected = true;
+  });
+  state.suns = state.suns.filter(s => !s.collected);
+}
+function updateParticles(dt){
+  state.particles.forEach(p => {
+    p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 180 * dt;
+  });
+  state.particles = state.particles.filter(p => p.life > 0);
+  state.pops.forEach(p => { p.life -= dt; p.y -= 32 * dt; });
+  state.pops = state.pops.filter(p => p.life > 0);
+}
+function finishWave(){
+  state.waveActive = false;
+  state.score += 100;
+  updateHud();
+  if (state.wave >= TOTAL_WAVES){ endGame(true); return; }
+  state.prep = true;
+  state.prepUntil = state.time + 15;
+  showBanner('Onda ' + state.wave + ' concluída!', '+100 pontos · prepare-se para a próxima');
+  addLog('Onda ' + state.wave + ' concluída. +100 pontos.');
+  setMsg('Onda ' + state.wave + ' concluída! Use a preparação para reforçar as faixas.', 'ok');
+  $('#infoTitle').textContent = '✅ Preparação para a onda ' + (state.wave + 1);
+  $('#infoText').innerHTML = WAVES[state.wave].tip;
+  showThreats(state.wave);
+  sfx.wave();
+  updateHud();
+}
+function update(dt){
+  if (!state.running || state.paused || state.over || window.__nuvemGamePaused) return;
+  state.time += dt;
+  state.shake = Math.max(0, state.shake - dt * 30);
+  if (state.prep && state.time >= state.prepUntil) beginWave(state.wave + 1);
+  if (state.over) return;
+
+  state.nextSky -= dt;
+  if (state.nextSky <= 0){
+    state.nextSky = rnd(7.5, 10.5);
+    spawnSun(rnd(BOARD.x + 45, BOARD.x + BOARD.w - 45), rnd(BOARD.y + 70, BOARD.y + BOARD.h - 70), 25, false);
+  }
+
+  if (state.waveActive && state.spawnQueue.length){
+    while (state.spawnQueue.length && state.spawnQueue[0].at <= state.time){
+      const item = state.spawnQueue.shift();
+      spawnZombie(item.kind, item.lane);
+      state.waveSpawned++;
+    }
+  }
+
+  updatePlants(dt);
+  updateShots(dt);
+  updateZombies(dt);
+  if (state.over) return;
+  updateSuns(dt);
+  updateParticles(dt);
+
+  if (state.waveActive && !state.spawnQueue.length && !state.zombies.length) finishWave();
+  uiTimer -= dt;
+  if (uiTimer <= 0){
+    uiTimer = 0.18;
+    updateHud();
+    updateSeedUI();
+  }
+}
+
+/* ================= DESENHO ================= */
+const EMOJI_FONT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+const UI_FONT = '"Segoe UI",system-ui,-apple-system,Roboto,sans-serif';
+const DECOR = [];
+for (let i = 0; i < 26; i++){
+  const lane = i % BOARD.rows, col = (i * 3 + 1) % BOARD.cols;
+  DECOR.push({
+    x: BOARD.x + col * CELL_W + 11 + (i % 5) * 14,
+    y: BOARD.y + lane * CELL_H + CELL_H - 13 - (i % 4) * 9,
+    icon: ['🌼', '🍀', '🌿', '🌱'][i % 4]
+  });
+}
+function roundRectPath(x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function drawPill(cx, cy, text, bg, fg, font, padX, h){
+  ctx.font = font || ('800 11px ' + UI_FONT);
+  const w = ctx.measureText(text).width + (padX || 12);
+  roundRectPath(cx - w / 2, cy - h / 2, w, h || 20, 8);
+  ctx.fillStyle = bg; ctx.fill();
+  ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, cx, cy + 0.5);
+}
+
+function drawBackdrop(){
+  const sky = ctx.createLinearGradient(0, 0, 0, BOARD.y + 30);
+  sky.addColorStop(0, C.sky1); sky.addColorStop(1, C.sky2);
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+  if (C !== HC){
+    ctx.fillStyle = 'rgba(255,255,255,.78)';
+    [[300, 46, 46, 18], [540, 66, 38, 14], [800, 38, 52, 20]].forEach(c => {
+      ctx.beginPath();
+      ctx.ellipse(c[0], c[1], c[2], c[3], 0, 0, Math.PI * 2);
+      ctx.ellipse(c[0] + c[2] * .6, c[1] + 3, c[2] * .6, c[3] * .8, 0, 0, Math.PI * 2);
+      ctx.ellipse(c[0] - c[2] * .6, c[1] + 4, c[2] * .55, c[3] * .75, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  // grama em faixas
+  for (let r = 0; r < BOARD.rows; r++){
+    ctx.fillStyle = (r % 2 === 0) ? C.grass1 : C.grass2;
+    ctx.fillRect(BOARD.x, BOARD.y + r * CELL_H, BOARD.w, CELL_H);
+  }
+  // entrada dos zumbis à direita
+  ctx.fillStyle = C === HC ? '#000' : '#d8c7a0';
+  ctx.fillRect(BOARD.x + BOARD.w, BOARD.y, W - (BOARD.x + BOARD.w), BOARD.h);
+  ctx.strokeStyle = C.grassEdge; ctx.lineWidth = 3;
+  ctx.strokeRect(BOARD.x, BOARD.y, BOARD.w, BOARD.h);
+  ctx.strokeRect(BOARD.x + BOARD.w, BOARD.y, W - (BOARD.x + BOARD.w), BOARD.h);
+
+  // grade
+  ctx.strokeStyle = C.laneLine; ctx.lineWidth = 1.5;
+  for (let c = 1; c < BOARD.cols; c++){
+    const x = BOARD.x + c * CELL_W;
+    ctx.beginPath(); ctx.moveTo(x, BOARD.y); ctx.lineTo(x, BOARD.y + BOARD.h); ctx.stroke();
+  }
+  for (let r = 1; r < BOARD.rows; r++){
+    const y = BOARD.y + r * CELL_H;
+    ctx.beginPath(); ctx.moveTo(BOARD.x, y); ctx.lineTo(BOARD.x + BOARD.w, y); ctx.stroke();
+  }
+
+  // enfeites fixos
+  if (C !== HC){
+    ctx.globalAlpha = .7; ctx.font = '13px ' + EMOJI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    DECOR.forEach(d => ctx.fillText(d.icon, d.x, d.y));
+    ctx.globalAlpha = 1;
+  }
+
+  // base da nuvem + guardrails
+  ctx.fillStyle = C.house;
+  roundRectPath(16, BOARD.y, 98, BOARD.h, 16); ctx.fill();
+  ctx.strokeStyle = C.grassEdge; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = C.roof;
+  ctx.beginPath(); ctx.moveTo(16, BOARD.y + 16); ctx.lineTo(65, BOARD.y - 8); ctx.lineTo(114, BOARD.y + 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.font = '22px ' + EMOJI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = C.ink; ctx.fillText('☁️', 65, BOARD.y + 24);
+  ctx.font = '900 9px ' + UI_FONT;
+  if (C !== HC){ ctx.fillStyle = '#3a2a12'; ctx.fillText('NUVEM', 65, BOARD.y + 42); }
+
+  for (let r = 0; r < BOARD.rows; r++){
+    const gy = LANE_Y(r) + 8;
+    ctx.beginPath(); ctx.arc(78, gy, 18, 0, Math.PI * 2);
+    if (state.guardrails[r]){
+      ctx.fillStyle = C === HC ? '#000' : '#ffe08a'; ctx.fill();
+      ctx.strokeStyle = C.grassEdge; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.font = '19px ' + EMOJI_FONT; ctx.fillStyle = C.ink; ctx.fillText('🛡️', 78, gy + 1);
+    } else {
+      ctx.fillStyle = C === HC ? '#000' : '#b9ad9a'; ctx.fill();
+      ctx.strokeStyle = C.grassEdge; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = C === HC ? '#fff' : '#5c5143'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(70, gy - 8); ctx.lineTo(86, gy + 8); ctx.moveTo(86, gy - 8); ctx.lineTo(70, gy + 8); ctx.stroke();
+    }
+  }
+
+  // faixa de status no céu
+  if (state.running && !state.over){
+    const txt = state.prep
+      ? 'Preparação · próxima onda em ' + Math.ceil(Math.max(0, state.prepUntil - state.time)) + 's'
+      : 'Onda ' + state.wave + '/' + TOTAL_WAVES + ' · ' + WAVES[state.wave - 1].name;
+    drawPill(BOARD.x + BOARD.w / 2, 34, txt, C === HC ? '#000' : 'rgba(18,38,25,.82)', C === HC ? '#fff' : '#fff', '800 13px ' + UI_FONT, 22, 26);
+    if (C === HC){ ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
+  }
+}
+
+function drawHoverCells(){
+  if (!state.running || state.over) return;
+  const h = state.hover; if (!h) return;
+  const x = BOARD.x + h.col * CELL_W, y = BOARD.y + h.lane * CELL_H;
+  const ex = plantAt(h.lane, h.col);
+  ctx.fillStyle = state.shovel
+    ? (ex ? 'rgba(224,96,124,.26)' : 'rgba(224,96,124,.08)')
+    : (state.selected ? (ex ? 'rgba(224,96,124,.16)' : 'rgba(255,153,0,.18)') : 'rgba(255,255,255,.07)');
+  ctx.fillRect(x + 2, y + 2, CELL_W - 4, CELL_H - 4);
+  ctx.strokeStyle = state.shovel ? 'rgba(190,50,80,.9)' : (state.selected ? 'rgba(214,120,0,.9)' : 'rgba(255,255,255,.45)');
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(x + 2.5, y + 2.5, CELL_W - 5, CELL_H - 5);
+}
+
+function drawPlant(p){
+  const def = PLANTS[p.key];
+  const bounce = (p.pulse > 0 && !a11y.nomotion) ? Math.sin(p.pulse * 18) * 3 : 0;
+  const cy = p.y - 4 + bounce;
+  ctx.save();
+  // sombra
+  ctx.fillStyle = C.shadow;
+  ctx.beginPath(); ctx.ellipse(p.x, p.y + 30, 28, 8, 0, 0, Math.PI * 2); ctx.fill();
+  // corpo
+  roundRectPath(p.x - 31, cy - 31, 62, 62, 15);
+  ctx.fillStyle = C === HC ? '#000' : def.color; ctx.fill();
+  ctx.strokeStyle = C === HC ? '#fff' : '#264733'; ctx.lineWidth = 3; ctx.stroke();
+  if (p.flash > 0){
+    ctx.fillStyle = 'rgba(224,70,90,.4)'; ctx.fill();
+  }
+  if (p.key === 'shield'){
+    ctx.strokeStyle = C === HC ? '#fff' : '#5a38b8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(p.x, cy, 27 + (a11y.nomotion ? 0 : Math.sin(state.time * 18) * 3), 0, Math.PI * 2); ctx.stroke();
+  }
+  // ícone
+  ctx.font = '30px ' + EMOJI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = C.ink; ctx.fillText(def.icon, p.x, cy + 1);
+  // rótulo
+  drawPill(p.x, p.y + 39, def.name, C === HC ? '#000' : 'rgba(18,38,25,.86)', '#fff', '800 10px ' + UI_FONT, 10, 17);
+  if (C === HC){ ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
+  // barra de vida
+  if (p.maxHp > 1 && p.hp < p.maxHp){
+    const w = 54, h = 6, x = p.x - w / 2, y = cy - 44;
+    roundRectPath(x, y, w, h, 3); ctx.fillStyle = 'rgba(20,30,20,.55)'; ctx.fill();
+    const ratio = clamp(p.hp / p.maxHp, 0, 1);
+    roundRectPath(x, y, w * ratio, h, 3); ctx.fillStyle = ratio > .5 ? '#5fd3a6' : (ratio > .25 ? '#ffd166' : '#e0607c'); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawZombie(z){
+  const def = ZOMBIES[z.kind];
+  const slow = z.slowUntil > state.time;
+  const bob = a11y.nomotion ? 0 : Math.sin(z.phase) * (z.eating ? 1.2 : 2.4);
+  const size = def.boss ? 62 : 40;
+  const cy = z.y - 2 + bob;
+  ctx.save();
+  ctx.fillStyle = C.shadow;
+  ctx.beginPath(); ctx.ellipse(z.x, z.y + 30, def.boss ? 36 : 24, 7, 0, 0, Math.PI * 2); ctx.fill();
+  if (slow){
+    ctx.strokeStyle = C.slow; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(z.x, cy, def.boss ? 38 : 26, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = C === HC ? '#fff' : 'rgba(124,214,232,.3)';
+    ctx.beginPath(); ctx.arc(z.x, cy, def.boss ? 36 : 24, 0, Math.PI * 2); ctx.fill();
+  }
+  if (z.flash > 0){
+    ctx.fillStyle = 'rgba(255,255,255,.45)';
+    ctx.beginPath(); ctx.arc(z.x, cy, def.boss ? 30 : 21, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.font = size + 'px ' + EMOJI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = C.ink;
+  ctx.fillText(def.icon, z.x + (z.eating ? -2 : 0), cy);
+  // placa do tipo
+  if (z.kind !== 'latencia'){
+    const lum = def.color;
+    drawPill(z.x, z.y + (def.boss ? 46 : 30), def.name, C === HC ? '#000' : 'rgba(18,38,25,.84)', '#fff', '800 ' + (def.boss ? 12 : 10) + 'px ' + UI_FONT, 9, def.boss ? 20 : 17);
+    if (def.key === 'vazamento' && !a11y.nomotion){ /* pulso visual pelo anel lento */ }
+    void lum;
+  }
+  // barra de vida
+  const w = def.boss ? 72 : 42, h = def.boss ? 8 : 6, x = z.x - w / 2, y = cy - (def.boss ? 48 : 31);
+  roundRectPath(x, y, w, h, 3); ctx.fillStyle = 'rgba(20,30,20,.6)'; ctx.fill();
+  const ratio = clamp(z.hp / z.maxHp, 0, 1);
+  roundRectPath(x, y, w * ratio, h, 3); ctx.fillStyle = def.boss ? '#c0392b' : (ratio > .5 ? '#e0607c' : '#ffb86b'); ctx.fill();
+  if (C === HC){ ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke(); }
+  ctx.restore();
+}
+
+function drawShot(s){
+  ctx.save();
+  ctx.shadowColor = s.color; ctx.shadowBlur = 10;
+  ctx.fillStyle = C === HC ? '#fff' : (s.color || '#6db3f2');
+  ctx.beginPath(); ctx.arc(s.x, s.y, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = C === HC ? '#fff' : '#1f4b36'; ctx.lineWidth = 2; ctx.stroke();
+  if (s.key === 'cloudfront'){
+    ctx.fillStyle = C === HC ? '#000' : '#fff';
+    ctx.font = '9px ' + EMOJI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('❄', s.x, s.y + 0.5);
+  }
+  ctx.restore();
+}
+
+function drawSun(s){
+  if (s.collected) return;
+  const pulse = a11y.nomotion ? 0 : Math.sin(state.time * 3.2 + s.x * .05) * 2;
+  const r = 22;
+  const y = s.y + (s.landed ? pulse : 0);
+  ctx.save();
+  if (C !== HC){
+    ctx.shadowColor = 'rgba(255,190,60,.8)'; ctx.shadowBlur = 16;
+  }
+  ctx.fillStyle = C === HC ? '#000' : '#ffd23f';
+  ctx.strokeStyle = C === HC ? '#fff' : '#c98b00';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(s.x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur = 0;
+  if (C !== HC){
+    ctx.save(); ctx.translate(s.x, y); ctx.rotate(state.time * .7);
+    ctx.strokeStyle = '#f0a500'; ctx.lineWidth = 2.5;
+    for (let i = 0; i < 8; i++){
+      ctx.rotate(Math.PI / 4);
+      ctx.beginPath(); ctx.moveTo(r + 4, 0); ctx.lineTo(r + 9, 0); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.fillStyle = C === HC ? '#fff' : '#5b3a00';
+  ctx.font = '900 13px ' + UI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(String(s.value), s.x, y + 1);
+  ctx.restore();
+}
+
+function drawParticles(){
+  state.particles.forEach(p => {
+    ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
+    ctx.fillStyle = C === HC ? '#fff' : p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  state.pops.forEach(p => {
+    ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
+    ctx.font = '900 15px ' + UI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4; ctx.strokeStyle = C === HC ? '#000' : 'rgba(255,255,255,.92)';
+    ctx.strokeText(p.text, p.x, p.y);
+    ctx.fillStyle = C === HC ? '#fff' : p.color;
+    ctx.fillText(p.text, p.x, p.y);
+  });
+  ctx.globalAlpha = 1;
+}
+
+function drawGhostAndCursor(){
+  if (!state.running || state.over) return;
+  const h = state.hover;
+  if (h && state.selected && !plantAt(h.lane, h.col)){
+    const def = PLANTS[state.selected];
+    const gx = CELL_X(h.col), gy = LANE_Y(h.lane);
+    ctx.save(); ctx.globalAlpha = .5;
+    roundRectPath(gx - 31, gy - 35, 62, 62, 15);
+    ctx.fillStyle = C === HC ? '#000' : def.color; ctx.fill();
+    ctx.strokeStyle = C === HC ? '#fff' : '#264733'; ctx.lineWidth = 3; ctx.setLineDash([7, 5]); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = '30px ' + EMOJI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = C === HC ? '#fff' : C.ink; ctx.fillText(def.icon, gx, gy - 3);
+    ctx.restore();
+  }
+  if (h && state.shovel){
+    const ex = plantAt(h.lane, h.col);
+    if (ex){
+      const gx = CELL_X(h.col), gy = LANE_Y(h.lane);
+      ctx.save();
+      ctx.strokeStyle = C === HC ? '#fff' : '#c0392b'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(gx - 26, gy - 26); ctx.lineTo(gx + 26, gy + 26); ctx.moveTo(gx + 26, gy - 26); ctx.lineTo(gx - 26, gy + 26); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  if (state.cursor.visible){
+    const x = BOARD.x + state.cursor.col * CELL_W, y = BOARD.y + state.cursor.lane * CELL_H;
+    ctx.save();
+    ctx.strokeStyle = C === HC ? '#fff' : '#ff9900'; ctx.lineWidth = 4;
+    ctx.setLineDash([10, 6]);
+    ctx.strokeRect(x + 4, y + 4, CELL_W - 8, CELL_H - 8);
+    ctx.restore();
+  }
+}
+
+function render(){
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  if (state.shake > .4 && !a11y.nomotion) ctx.translate(rnd(-1, 1) * state.shake * .45, rnd(-1, 1) * state.shake * .35);
+  drawBackdrop();
+  drawHoverCells();
+  state.plants.forEach(drawPlant);
+  state.zombies.slice().sort((a, b) => a.lane - b.lane || b.x - a.x).forEach(drawZombie);
+  state.shots.forEach(drawShot);
+  state.suns.forEach(drawSun);
+  drawParticles();
+  drawGhostAndCursor();
+  ctx.restore();
+}
+
+/* ================= ENTRADA ================= */
+function canvasPoint(e){
+  const r = cv.getBoundingClientRect();
+  return {x:(e.clientX - r.left) * (W / r.width), y:(e.clientY - r.top) * (H / r.height)};
+}
+function cellFromPoint(x, y){
+  if (x < BOARD.x || x > BOARD.x + BOARD.w || y < BOARD.y || y > BOARD.y + BOARD.h) return null;
+  return {
+    col: clamp(Math.floor((x - BOARD.x) / CELL_W), 0, BOARD.cols - 1),
+    lane: clamp(Math.floor((y - BOARD.y) / CELL_H), 0, BOARD.rows - 1)
+  };
+}
+function sunAt(x, y){
+  let best = null, bestD = 34;
+  state.suns.forEach(s => {
+    const d = Math.hypot(s.x - x, s.y - y);
+    if (d < bestD){ bestD = d; best = s; }
+  });
+  return best;
+}
+function removeAt(lane, col){
+  const p = plantAt(lane, col);
+  if (!p){ setMsg('Não há defesa nessa célula.', 'warn'); return; }
+  p.hp = 0;
+  state.plants = state.plants.filter(x => x !== p);
+  burst(p.x, p.y, '#d9b08c', 8);
+  sfx.click();
+  addLog('Defesa removida da faixa ' + (lane + 1) + '.');
+  updateHud();
+  setMsg('Defesa removida.', '');
+}
+
+cv.addEventListener('pointermove', e => {
+  if (!state.running || state.over) return;
+  const pt = canvasPoint(e);
+  const cell = cellFromPoint(pt.x, pt.y);
+  state.hover = cell;
+  if (cell){
+    state.cursor = {lane:cell.lane, col:cell.col, visible:false};
+  }
+});
+cv.addEventListener('pointerleave', () => { state.hover = null; });
+cv.addEventListener('pointerdown', e => {
+  if (!state.running || state.over || state.paused) return;
+  e.preventDefault();
+  const pt = canvasPoint(e);
+  const sun = sunAt(pt.x, pt.y);
+  if (sun){ collectSun(sun, true); return; }
+  const cell = cellFromPoint(pt.x, pt.y);
+  if (!cell){ setMsg('Clique dentro da grama para plantar.', 'warn'); return; }
+  state.cursor = {lane:cell.lane, col:cell.col, visible:false};
+  tryPlant(cell.lane, cell.col);
+});
+cv.addEventListener('keydown', e => {
+  if (!state.running || state.over) return;
+  const c = state.cursor;
+  const k = e.key;
+  if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight'){
+    e.preventDefault();
+    c.visible = true;
+    if (k === 'ArrowUp') c.lane = clamp(c.lane - 1, 0, BOARD.rows - 1);
+    if (k === 'ArrowDown') c.lane = clamp(c.lane + 1, 0, BOARD.rows - 1);
+    if (k === 'ArrowLeft') c.col = clamp(c.col - 1, 0, BOARD.cols - 1);
+    if (k === 'ArrowRight') c.col = clamp(c.col + 1, 0, BOARD.cols - 1);
+    state.hover = {lane:c.lane, col:c.col};
+    setMsg('Cursor na faixa ' + (c.lane + 1) + ', coluna ' + (c.col + 1) + '. Enter planta, Delete remove.', '');
+    return;
+  }
+  if (k === 'Enter' || k === ' '){
+    e.preventDefault();
+    state.hover = {lane:c.lane, col:c.col};
+    tryPlant(c.lane, c.col);
+    return;
+  }
+  if (k === 'Delete' || k === 'Backspace'){
+    e.preventDefault();
+    removeAt(c.lane, c.col);
+    return;
+  }
+  if (/^[1-6]$/.test(k)){
+    e.preventDefault();
+    selectSeed(PLANT_KEYS[Number(k) - 1]);
+    return;
+  }
+  if (k === 'Escape'){
+    e.preventDefault();
+    state.selected = null; state.shovel = false; state.cursor.visible = false;
+    $('#btnShovel').setAttribute('aria-pressed', 'false');
+    updateSeedUI(); showInfo(null);
+    setMsg('Seleção cancelada.', '');
+    return;
+  }
+  if (k === 'p' || k === 'P'){
+    e.preventDefault();
+    togglePause();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'p' && e.key !== 'P') return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if (!state.running || state.over) return;
+  e.preventDefault();
+  togglePause();
+});
+
+/* ================= LAÇO ================= */
+let lastFrame = 0;
+function frame(now){
+  const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 0;
+  lastFrame = now;
+  update(dt);
+  render();
+  requestAnimationFrame(frame);
+}
+
+/* ================= INÍCIO ================= */
+renderSeeds();
+renderGuide();
+resetGame();
+showScreen('startScreen');
+applyA11y();
+updateHud();
+updateSeedUI();
+render();
+requestAnimationFrame(frame);
+
+})();
+</script>
+</body>
+</html>

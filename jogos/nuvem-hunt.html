@@ -386,13 +386,14 @@ const hudShots = $('#hudShots');
 /* ================= ÁUDIO ================= */
 let audioCtx = null;
 function audioInit(){
+  if(window.__nuvemPaused) return;
   try{
     if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if(audioCtx.state === 'suspended') audioCtx.resume();
   }catch(e){}
 }
 function toneAt(freq, dur, type, vol, at){
-  if(!state.soundOn || !audioCtx) return;
+  if(!state.soundOn || !audioCtx || window.__nuvemPaused) return;
   try{
     const t0 = Math.max(audioCtx.currentTime, at);
     const o = audioCtx.createOscillator();
@@ -455,6 +456,7 @@ function scheduleMusic(){
   }
 }
 function startMusic(){
+  if(window.__nuvemPaused){ hubMusicWasOn = true; return; }
   if(MUSIC.playing || !audioCtx) return;
   MUSIC.playing = true;
   MUSIC.step = 0;
@@ -466,7 +468,37 @@ function stopMusic(){
   if(MUSIC.timer) clearInterval(MUSIC.timer);
   MUSIC.timer = null;
   MUSIC.playing = false;
+  if(window.__nuvemPaused) hubMusicWasOn = false;
 }
+/* Ponte do hub: silencia ao trocar de aba/jogo */
+let hubMusicWasOn = false;
+window.__nuvemPaused = false;
+window.__nuvemGamePaused = false;
+function hubPauseAudio(){
+  if(window.__nuvemPaused) return;
+  const wasOn = MUSIC.playing;
+  stopMusic();
+  window.__nuvemPaused = true;
+  window.__nuvemGamePaused = true;
+  hubMusicWasOn = wasOn;
+  try{ if(audioCtx && audioCtx.state === 'running') audioCtx.suspend(); }catch(e){}
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+}
+function hubResumeAudio(){
+  if(!window.__nuvemPaused) return;
+  window.__nuvemPaused = false;
+  window.__nuvemGamePaused = false;
+  try{ if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }catch(e){}
+  const wasOn = hubMusicWasOn;
+  hubMusicWasOn = false;
+  if(wasOn && state.soundOn && state.musicOn && audioCtx) startMusic();
+}
+window.addEventListener('message', e => {
+  const d = e.data;
+  if(!d || typeof d !== 'object') return;
+  if(d.type === 'nuvem:pause') hubPauseAudio();
+  else if(d.type === 'nuvem:resume') hubResumeAudio();
+});
 
 /* ================= HELPERS ================= */
 function shuffle(a){
@@ -503,7 +535,7 @@ function loop(ts){
   if(!lastTs) lastTs = ts;
   const dt = Math.min(0.05, (ts - lastTs) / 1000);
   lastTs = ts;
-  if(state.paused){ raf = requestAnimationFrame(loop); return; }
+  if(state.paused || window.__nuvemGamePaused){ raf = requestAnimationFrame(loop); return; }
 
   const w = fieldEl.clientWidth;
   for(const d of state.ducks){

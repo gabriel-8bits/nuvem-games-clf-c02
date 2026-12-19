@@ -125,7 +125,8 @@
   @media (max-width:620px){
     .top{padding:10px 10px 0}
     .brand{font-size:17px}
-    .tab{padding:7px 11px; font-size:12px; border-radius:10px}
+    .tabs{flex-wrap:nowrap; overflow-x:auto; padding-bottom:4px; scrollbar-width:thin}
+    .tab{flex:0 0 auto; white-space:nowrap; padding:7px 11px; font-size:12px; border-radius:10px}
     main{padding:8px 10px 10px}
     iframe{border-radius:10px}
     .gameGrid{grid-template-columns:1fr}
@@ -158,6 +159,10 @@
       <button class="tab" data-src="jogos/nuvem-explica.html">💡 Nuvem Explica</button>
       <button class="tab" data-src="jogos/nuvem-miner.html">⛏️ Nuvem Miner</button>
       <button class="tab" data-src="jogos/nuvem-genio.html">🧞 Nuvem Gênio <span class="new">novo</span></button>
+      <button class="tab" data-src="jogos/nuvem-defesa.html">🌻 Nuvem Defesa <span class="new">novo</span></button>
+      <button class="tab" data-src="jogos/nuvem-buckshot.html">🔫 Nuvem Buckshot <span class="new">novo</span></button>
+      <button class="tab" data-src="jogos/nuvem-masmorra.html">🏰 Nuvem Masmorra <span class="new">novo</span></button>
+      <button class="tab" data-src="jogos/nuvem-fronteira.html">🛂 Nuvem Fronteira <span class="new">novo</span></button>
       <button class="tab" data-src="jogos/nuvem-simulados.html">📝 Nuvem Simulados <span class="new">novo</span></button>
       <button class="tab" disabled>➕ Em breve</button>
     </nav>
@@ -167,7 +172,7 @@
     <section class="view show" id="select">
       <div class="selHead">
         <h1>Escolha um jogo ou faça um simulado</h1>
-        <p>Dezoito atividades para fixar CLF-C02: dezessete jogos e uma central com quinze simulados, com mais a caminho.</p>
+        <p>Vinte e duas atividades para fixar CLF-C02: vinte e um jogos e uma central com quinze simulados, com mais a caminho.</p>
       </div>
       <div class="gameGrid">
         <article class="gameCard" data-sector="arcade" data-src="jogos/nuvem-diner.html" tabindex="0" role="button">
@@ -289,6 +294,34 @@
           <div class="tags"><span>26 conceitos</span><span>sim/não</span><span>adivinhador</span></div>
           <button class="play">Jogar ▶</button>
         </article>
+        <article class="gameCard" data-sector="arcade" data-src="jogos/nuvem-defesa.html" tabindex="0" role="button">
+          <div class="gEmoji">🌻</div>
+          <h2>Nuvem Defesa <span class="new">novo</span></h2>
+          <p>Tower defense inspirado em Plants vs. Zombies: plante serviços AWS na grama, junte créditos e segure 5 ondas de ameaças.</p>
+          <div class="tags"><span>6 serviços</span><span>5 ondas</span><span>5 faixas</span></div>
+          <button class="play">Jogar ▶</button>
+        </article>
+        <article class="gameCard" data-sector="arcade" data-src="jogos/nuvem-buckshot.html" tabindex="0" role="button">
+          <div class="gEmoji">🔫</div>
+          <h2>Nuvem Buckshot <span class="new">novo</span></h2>
+          <p>Duelo de tambor inspirado em roleta russa e Buckshot Roulette: conte as cargas, use itens e passe nas auditorias CLF-C02 para vencer o Dealer em 3 andares.</p>
+          <div class="tags"><span>3 andares</span><span>5 itens</span><span>26 perguntas CLF-C02</span></div>
+          <button class="play">Jogar ▶</button>
+        </article>
+        <article class="gameCard" data-sector="arcade" data-src="jogos/nuvem-masmorra.html" tabindex="0" role="button">
+          <div class="gEmoji">🏰</div>
+          <h2>Nuvem Masmorra <span class="new">novo</span></h2>
+          <p>Roguelike por turnos com mapa procedural: explore três andares, derrote bugs e vazamentos, responda terminais CLF-C02 para ganhar selos e enfrente o Caos.</p>
+          <div class="tags"><span>3 andares</span><span>mapa procedural</span><span>30 perguntas CLF-C02</span></div>
+          <button class="play">Jogar ▶</button>
+        </article>
+        <article class="gameCard" data-sector="arcade" data-src="jogos/nuvem-fronteira.html" tabindex="0" role="button">
+          <div class="gEmoji">🛂</div>
+          <h2>Nuvem Fronteira <span class="new">novo</span></h2>
+          <p>Inspetor de compliance inspirado em Papers, Please: confira passaporte, formulário e anexo técnico, compare com as regras do dia e carimbe liberar ou negar.</p>
+          <div class="tags"><span>5 dias</span><span>20 viajantes</span><span>7 regras + guia de serviços</span></div>
+          <button class="play">Jogar ▶</button>
+        </article>
         <article class="gameCard" data-sector="exam" data-src="jogos/nuvem-simulados.html" tabindex="0" role="button">
           <div class="gEmoji">📝</div>
           <h2>Nuvem Simulados <span class="new">novo</span></h2>
@@ -330,19 +363,32 @@ const gameTabs = Array.from(document.querySelectorAll('.tab[data-src]'));
 const cards = Array.from(document.querySelectorAll('.gameCard[data-src]'));
 const frames = {};
 
+function frameMsg(f, type){
+  try { if (f && f.contentWindow) f.contentWindow.postMessage({type}, '*'); } catch(e){}
+}
+function pauseActiveFrame(){
+  const active = stage.querySelector('iframe.show');
+  if (active) frameMsg(active, 'nuvem:pause');
+}
+
 function setActive(el){
   document.querySelectorAll('.tab').forEach(t => {
     const on = t === el;
     t.classList.toggle('active', on);
     t.setAttribute('aria-selected', on ? 'true' : 'false');
   });
+  if (el && el.scrollIntoView){
+    try { el.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch(e){}
+  }
 }
 function showHome(){
+  pauseActiveFrame();
   selectView.classList.add('show');
   stage.classList.remove('show');
   setActive(tabHome);
 }
 function openGame(src, tab, title){
+  const prev = stage.querySelector('iframe.show');
   selectView.classList.remove('show');
   stage.classList.add('show');
   if(!frames[src]){
@@ -350,10 +396,16 @@ function openGame(src, tab, title){
     f.src = src;
     f.title = title || 'Jogo';
     f.loading = 'eager';
+    f.addEventListener('load', () => {
+      const active = stage.querySelector('iframe.show');
+      frameMsg(f, active === f ? 'nuvem:resume' : 'nuvem:pause');
+    });
     stage.appendChild(f);
     frames[src] = f;
   }
+  if (prev && prev !== frames[src]) frameMsg(prev, 'nuvem:pause');
   Object.values(frames).forEach(f => f.classList.toggle('show', f === frames[src]));
+  frameMsg(frames[src], 'nuvem:resume');
   setActive(tab || gameTabs.find(t => t.dataset.src === src) || tabHome);
 }
 
@@ -368,6 +420,13 @@ cards.forEach(card => {
 window.addEventListener('message', (e) => {
   const d = e.data;
   if(d && d.type === 'nuvem:hub') showHome();
+});
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden) pauseActiveFrame();
+  else if(stage.classList.contains('show')){
+    const active = stage.querySelector('iframe.show');
+    if(active) frameMsg(active, 'nuvem:resume');
+  }
 });
 
 /* ---------- acessibilidade ---------- */

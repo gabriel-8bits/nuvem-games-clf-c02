@@ -255,6 +255,12 @@
 </div>
 
 <script>
+function laterWhenActive(fn, ms){
+  setTimeout(function check(){
+    if (window.__nuvemGamePaused){ setTimeout(check, 100); return; }
+    fn();
+  }, ms);
+}
 (() => {
 'use strict';
 
@@ -353,13 +359,14 @@ let W = 0, H = 0;
 /* ================= ÁUDIO ================= */
 let audioCtx = null;
 function audioInit(){
+  if(window.__nuvemPaused) return;
   try{
     if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if(audioCtx.state === 'suspended') audioCtx.resume();
   }catch(e){}
 }
 function toneAt(freq, dur, type, vol, at){
-  if(!state.soundOn || !audioCtx) return;
+  if(!state.soundOn || !audioCtx || window.__nuvemPaused) return;
   try{
     const t0 = Math.max(audioCtx.currentTime, at);
     const o = audioCtx.createOscillator();
@@ -412,6 +419,7 @@ function scheduleMusic(){
   }
 }
 function startMusic(){
+  if(window.__nuvemPaused){ hubMusicWasOn = true; return; }
   if(MUSIC.playing || !audioCtx) return;
   MUSIC.playing = true;
   MUSIC.step = 0;
@@ -423,7 +431,37 @@ function stopMusic(){
   if(MUSIC.timer) clearInterval(MUSIC.timer);
   MUSIC.timer = null;
   MUSIC.playing = false;
+  if(window.__nuvemPaused) hubMusicWasOn = false;
 }
+/* Ponte do hub: silencia ao trocar de aba/jogo */
+let hubMusicWasOn = false;
+window.__nuvemPaused = false;
+window.__nuvemGamePaused = false;
+function hubPauseAudio(){
+  if(window.__nuvemPaused) return;
+  const wasOn = MUSIC.playing;
+  stopMusic();
+  window.__nuvemPaused = true;
+  window.__nuvemGamePaused = true;
+  hubMusicWasOn = wasOn;
+  try{ if(audioCtx && audioCtx.state === 'running') audioCtx.suspend(); }catch(e){}
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+}
+function hubResumeAudio(){
+  if(!window.__nuvemPaused) return;
+  window.__nuvemPaused = false;
+  window.__nuvemGamePaused = false;
+  try{ if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }catch(e){}
+  const wasOn = hubMusicWasOn;
+  hubMusicWasOn = false;
+  if(wasOn && state.soundOn && state.musicOn && audioCtx) startMusic();
+}
+window.addEventListener('message', e => {
+  const d = e.data;
+  if(!d || typeof d !== 'object') return;
+  if(d.type === 'nuvem:pause') hubPauseAudio();
+  else if(d.type === 'nuvem:resume') hubResumeAudio();
+});
 
 /* ================= PISTA ================= */
 const SEG_LEN = 200;
@@ -926,7 +964,7 @@ function resolveQuestion(chosen, timedOut){
   }
   updateHud();
   renderQuestion();
-  setTimeout(() => {
+  laterWhenActive(() => {
     state.active = null;
     renderQuestion();
   }, 2300);
@@ -977,7 +1015,7 @@ let raf = null, lastTs = 0;
 function loop(ts){
   const dt = Math.min(.05, lastTs ? (ts - lastTs) / 1000 : .016);
   lastTs = ts;
-  if(!state.paused && (state.phase === 'race' || state.phase === 'count')) update(dt);
+  if(!state.paused && !window.__nuvemGamePaused && (state.phase === 'race' || state.phase === 'count')) update(dt);
   render();
   raf = requestAnimationFrame(loop);
 }

@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuvem Fronteira · CLF-C02</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#0a0d09; --panel:#131911; --panel2:#0d130c; --card:#1b2418;
+    --ink:#ede8d4; --muted:#a3aa94; --line:#313d2c;
+    --accent:#e0b45a; --accentInk:#261b07; --gold:#ffd166;
+    --green:#67c779; --danger:#e2695b; --cyan:#7fb7c9; --blue:#82bfe0;
+    --paper:#f0e3c4; --paper2:#e5d6b2; --paperInk:#2b2416; --paperMuted:#695d45; --paperLine:rgba(43,36,22,.3);
+    --shadow:0 18px 46px rgba(0,0,0,.48);
+  }
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    background:
+      radial-gradient(900px 520px at 6% -8%, rgba(224,180,90,.12) 0, transparent 55%),
+      radial-gradient(760px 480px at 96% 4%, rgba(127,183,201,.08) 0, transparent 52%),
+      radial-gradient(760px 560px at 50% 112%, rgba(103,199,121,.06) 0, transparent 55%),
+      linear-gradient(180deg,#0d120c,#080b07 78%);
+    background-attachment:fixed;
+  }
+  [hidden]{display:none !important}
+  button{font-family:inherit}
+  h1,h2,h3,h4,p,dl,dd{margin:0}
+  :focus-visible{outline:3px solid #8fd8ff; outline-offset:2px}
+  .srOnly{position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+  .skip{position:fixed; left:12px; top:-64px; z-index:700; background:var(--accent); color:var(--accentInk); padding:9px 16px; border-radius:8px; font-weight:900; text-decoration:none; transition:top .15s}
+  .skip:focus{top:12px}
+  .keys{display:inline-block; min-width:20px; text-align:center; font-family:Consolas,"Courier New",monospace; font-size:11px; font-weight:900; background:var(--card); border:1px solid var(--line); border-radius:5px; padding:1px 5px; color:var(--ink)}
+
+  /* ---------- HUD ---------- */
+  .hud{
+    position:sticky; top:0; z-index:30; padding:9px 16px 0;
+    background:rgba(10,13,9,.94); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .hudTop{display:flex; align-items:center; gap:10px}
+  .brand{font-weight:900; font-size:20px; letter-spacing:.2px; display:flex; align-items:center; gap:8px; min-width:0; white-space:nowrap}
+  .brand .badge{font-size:9px; letter-spacing:.11em; background:var(--accent); color:var(--accentInk); border-radius:99px; padding:3px 7px; white-space:nowrap}
+  .hudBtns{margin-left:auto; display:flex; gap:6px}
+  .iconbtn{
+    width:36px; height:36px; border-radius:10px; border:1px solid var(--line);
+    background:var(--panel); color:var(--ink); font-size:16px; cursor:pointer; display:grid; place-items:center;
+  }
+  .iconbtn:hover{border-color:var(--accent)}
+  .hudStats{display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 0; padding-bottom:9px}
+  .stat{display:flex; align-items:baseline; gap:6px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:4px 9px}
+  .stat span{font-size:9.5px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+  .stat b{font-size:14px}
+
+  /* ---------- LAYOUT ---------- */
+  .booth{
+    max-width:1260px; margin:0 auto; padding:14px 16px 26px;
+    display:grid; grid-template-columns:270px minmax(0,1fr) 322px; gap:14px; align-items:start;
+  }
+  .applicantCol, .deskCol, .rulesCol{min-width:0}
+  .rulesCol{display:flex; flex-direction:column; gap:10px}
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:12px 13px}
+  .panel h2{font-size:11px; font-weight:900; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:8px}
+  .panelHint{font-size:11px; line-height:1.45; color:var(--muted); margin:-2px 0 8px}
+
+  /* ---------- JANELA DO VIAJANTE ---------- */
+  .boothWindow{
+    position:relative; overflow:hidden; border:1px solid var(--line); border-radius:18px; padding:12px;
+    background:
+      radial-gradient(300px 160px at 50% 28%, rgba(224,180,90,.12), transparent 70%),
+      linear-gradient(180deg,#1a2317,#0e140d 80%);
+    box-shadow:var(--shadow);
+  }
+  .windowTop{display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:10px}
+  .dayPill, .queuePill{font-size:10px; font-weight:900; letter-spacing:.06em; border-radius:99px; padding:5px 9px; white-space:nowrap}
+  .dayPill{color:var(--accent); background:rgba(224,180,90,.1); border:1px solid rgba(224,180,90,.34)}
+  .queuePill{color:var(--muted); background:var(--panel2); border:1px solid var(--line)}
+  .avatarWrap{
+    border:1px solid var(--line); border-radius:14px; padding:12px 11px 14px; text-align:center;
+    background:
+      radial-gradient(circle at 50% 34%, rgba(224,180,90,.2), transparent 64%),
+      repeating-linear-gradient(0deg, transparent 0 10px, rgba(224,180,90,.045) 10px 11px);
+  }
+  .avatar{font-size:66px; line-height:1.08; filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+  .speech{
+    position:relative; margin-top:11px; padding:9px 10px; border-radius:10px; text-align:left;
+    background:var(--paper); color:var(--paperInk); font-size:12px; line-height:1.42; font-weight:600;
+    box-shadow:0 5px 12px rgba(0,0,0,.28);
+  }
+  .speech::before{content:""; position:absolute; top:-7px; left:24px; border:7px solid transparent; border-bottom-color:var(--paper); border-top:0}
+  .applicantId{text-align:center; margin-top:11px}
+  .applicantId h2{font-size:18px; line-height:1.2}
+  .applicantId p{font-size:11.5px; color:var(--muted); line-height:1.4; margin-top:3px}
+  .counter{
+    margin-top:11px; padding:6px 8px; border-radius:8px; background:rgba(0,0,0,.3); border:1px solid var(--line);
+    font-size:9.5px; font-weight:900; letter-spacing:.12em; color:var(--muted); text-align:center;
+  }
+
+  /* ---------- GUIA DE SERVIÇOS ---------- */
+  .guideList{max-height:330px; overflow:auto; padding-right:4px; display:flex; flex-direction:column; gap:10px}
+  .guideGroup h3{font-size:10px; font-weight:900; letter-spacing:.09em; text-transform:uppercase; color:var(--accent); margin:0 0 5px}
+  .guideGroup ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px}
+  .guideGroup li{display:flex; flex-wrap:wrap; align-items:baseline; gap:1px 5px; font-size:11px; line-height:1.35; padding-bottom:4px; border-bottom:1px dashed rgba(49,61,44,.75)}
+  .guideGroup li:last-child{border-bottom:0; padding-bottom:0}
+  .gPurpose{color:var(--muted); min-width:0}
+  .gArrow{color:var(--accent); font-weight:900; flex:none}
+  .gService{color:var(--ink); font-weight:800; flex:1 1 auto; min-width:140px; overflow-wrap:anywhere}
+
+  /* ---------- BALCÃO E DOCUMENTOS ---------- */
+  .deskCol{display:flex; flex-direction:column; gap:10px}
+  .deskHead{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .docTabs{display:flex; gap:6px; flex-wrap:wrap; flex:1; min-width:0}
+  .docTab{
+    border:1px solid var(--line); background:var(--panel); color:var(--muted); border-radius:10px;
+    padding:8px 11px; font-weight:800; font-size:12.5px; cursor:pointer; min-height:38px; white-space:nowrap;
+  }
+  .docTab:hover{border-color:var(--accent); color:var(--ink)}
+  .docTab.active{background:var(--accent); color:var(--accentInk); border-color:var(--accent)}
+  .docCounter{font-size:10.5px; font-weight:900; color:var(--muted); letter-spacing:.06em; white-space:nowrap}
+  .paperStage{position:relative}
+  .paper{
+    position:relative; min-height:432px; border-radius:12px; padding:20px 22px; overflow:hidden;
+    background:
+      radial-gradient(320px 190px at 86% 0%, rgba(255,255,255,.4), transparent 72%),
+      linear-gradient(180deg,var(--paper),var(--paper2));
+    color:var(--paperInk); border:1px solid rgba(43,36,22,.38);
+    box-shadow:0 14px 34px rgba(0,0,0,.42), inset 0 0 60px rgba(120,90,40,.1);
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  .paper::before{content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, transparent 0 26px, rgba(43,36,22,.035) 26px 27px); opacity:.7}
+  .paper > *{position:relative; z-index:1}
+  .paper.flip{animation:paperIn .18s ease-out}
+  @keyframes paperIn{from{transform:translateY(5px) rotate(-.3deg); opacity:.55} to{transform:none; opacity:1}}
+  .docHead{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; border-bottom:2px solid var(--paperLine); padding-bottom:10px; margin-bottom:13px}
+  .docKicker{font-family:"Segoe UI",system-ui,sans-serif; font-size:9.5px; font-weight:900; letter-spacing:.14em; color:var(--paperMuted)}
+  .paper h3{font-size:22px; line-height:1.15; margin-top:3px; color:var(--paperInk)}
+  .docEmoji{font-size:28px; opacity:.85; line-height:1}
+  .docFields{display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; margin:0}
+  .docFields > div{border-bottom:1px dashed var(--paperLine); padding-bottom:6px; min-width:0}
+  .docFields dt{font-family:"Segoe UI",system-ui,sans-serif; font-size:9.5px; font-weight:900; letter-spacing:.09em; text-transform:uppercase; color:var(--paperMuted); margin-bottom:2px}
+  .docFields dd{margin:0; font-size:15.5px; font-weight:700; line-height:1.3; overflow-wrap:anywhere}
+  .docFields dd.big{font-size:19px}
+  .docFields dd.strong{font-weight:900}
+  .docFields dd.mono{font-family:Consolas,"Courier New",monospace; letter-spacing:.02em; font-weight:800}
+  .docFields .span2{grid-column:1 / -1}
+  .passportBody{display:grid; grid-template-columns:116px minmax(0,1fr); gap:16px; align-items:start}
+  .passportPhoto{background:rgba(43,36,22,.08); border:1px solid var(--paperLine); border-radius:8px; padding:11px 8px; text-align:center}
+  .passportPhoto span{font-size:52px; display:block; line-height:1.15}
+  .passportPhoto small{display:block; font-family:"Segoe UI",system-ui,sans-serif; font-size:9px; font-weight:900; letter-spacing:.07em; text-transform:uppercase; color:var(--paperMuted); margin-top:5px; line-height:1.3}
+  .docFoot{display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-top:16px; padding-top:9px; border-top:1px solid var(--paperLine); font-family:"Segoe UI",system-ui,sans-serif; font-size:10.5px; color:var(--paperMuted); line-height:1.4}
+  .docSign{font-family:"Segoe Script","Brush Script MT",cursive; font-size:15px; color:#3c2f1b; white-space:nowrap}
+  .annexChecks{display:flex; flex-direction:column; gap:8px; margin:2px 0 14px}
+  .checkRow{
+    display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 12px;
+    border:1px solid var(--paperLine); border-radius:8px; background:rgba(43,36,22,.045);
+    font-family:"Segoe UI",system-ui,sans-serif; font-size:13px; font-weight:800;
+  }
+  .yn{font-family:Consolas,"Courier New",monospace; font-size:12.5px; padding:3px 10px; border-radius:99px; border:2px solid currentColor; white-space:nowrap}
+  .yn.yes{color:#22652d}
+  .yn.no{color:#9a2c22}
+  .annexNote{border-left:3px solid var(--paperMuted); padding:2px 0 2px 11px; margin:0 0 12px}
+  .annexNote h4{font-family:"Segoe UI",system-ui,sans-serif; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--paperMuted); margin:0 0 4px}
+  .annexNote p{font-size:14px; line-height:1.5}
+
+  .stampSeal{
+    position:absolute; right:20px; bottom:16px; z-index:4; pointer-events:none;
+    font-family:"Segoe UI",system-ui,sans-serif; font-weight:900; letter-spacing:.08em; font-size:23px;
+    padding:7px 13px; border:4px solid currentColor; border-radius:8px; text-transform:uppercase;
+    transform:rotate(-12deg) scale(1); opacity:0; background:rgba(255,255,255,.22);
+  }
+  .stampSeal.show{opacity:1; animation:stampIn .3s ease-out}
+  .stampSeal.approved{color:#1e7432; border-color:#1e7432}
+  .stampSeal.denied{color:#a92720; border-color:#a92720}
+  @keyframes stampIn{0%{opacity:0; transform:rotate(-12deg) scale(2.2)} 65%{transform:rotate(-12deg) scale(.94)} 100%{opacity:1; transform:rotate(-12deg) scale(1)}}
+
+  .deskMsg{
+    min-height:38px; display:flex; align-items:center; justify-content:center; text-align:center;
+    font-size:12.5px; font-weight:800; line-height:1.4; color:var(--ink);
+    border:1px solid var(--line); background:var(--panel); border-radius:12px; padding:8px 12px;
+  }
+  .deskMsg.ok{color:var(--green); border-color:rgba(103,199,121,.36)}
+  .deskMsg.warn{color:var(--gold); border-color:rgba(255,209,102,.36)}
+  .deskMsg.bad{color:var(--danger); border-color:rgba(226,105,91,.42)}
+  .decisionBar{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .stampBtn{
+    display:flex; align-items:center; gap:10px; text-align:left; border-radius:14px; padding:10px 14px;
+    font-weight:900; cursor:pointer; min-height:58px; border:2px solid; transition:transform .08s ease, background .12s ease;
+  }
+  .stampBtn:active{transform:translateY(2px)}
+  .stampBtn .stampIcon{font-size:22px; line-height:1}
+  .stampBtn b{display:block; font-size:15px; letter-spacing:.05em}
+  .stampBtn small{display:block; font-size:10.5px; font-weight:700; opacity:.85; margin-top:1px}
+  .stampBtn.approve{background:rgba(103,199,121,.13); color:#b5f2c0; border-color:rgba(103,199,121,.58)}
+  .stampBtn.approve:hover{background:rgba(103,199,121,.23); border-color:var(--green)}
+  .stampBtn.deny{background:rgba(226,105,91,.12); color:#ffb8b0; border-color:rgba(226,105,91,.58)}
+  .stampBtn.deny:hover{background:rgba(226,105,91,.23); border-color:var(--danger)}
+  .stampBtn:disabled{opacity:.4; cursor:not-allowed}
+  .nextBar{display:flex; gap:8px; flex-wrap:wrap}
+  .nextBar .btnPrimary{flex:1 1 200px}
+
+  /* ---------- LIVRO DE REGRAS E MOTIVOS ---------- */
+  .ruleHead{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:5px}
+  .ruleHead h2{margin-bottom:0}
+  .ruleCount{font-size:9.5px; font-weight:900; letter-spacing:.06em; color:var(--accent); border:1px solid rgba(224,180,90,.32); background:rgba(224,180,90,.08); border-radius:99px; padding:3px 8px; white-space:nowrap}
+  .ruleList{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px}
+  .ruleItem{display:flex; align-items:flex-start; gap:8px; padding:8px 9px; border:1px solid var(--line); border-radius:10px; background:var(--panel2)}
+  .ruleItem.new{border-color:rgba(224,180,90,.55); background:rgba(224,180,90,.07)}
+  .ruleNum{flex:none; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:10px; font-weight:900; background:var(--card); border:1px solid var(--line); color:var(--muted)}
+  .ruleItem.new .ruleNum{background:var(--accent); color:var(--accentInk); border-color:var(--accent)}
+  .ruleItem b{font-size:12px; line-height:1.3}
+  .ruleItem p{font-size:11px; line-height:1.42; color:var(--muted); margin-top:2px}
+  .newTag{display:inline-block; font-size:8.5px; font-weight:900; letter-spacing:.08em; background:var(--accent); color:var(--accentInk); border-radius:99px; padding:1px 6px; vertical-align:1px; margin-left:3px}
+  .reasonPanel{border-color:rgba(226,105,91,.48); box-shadow:0 0 0 1px rgba(226,105,91,.12)}
+  .reasonList{display:flex; flex-direction:column; gap:6px}
+  .reasonOpt{
+    display:flex; align-items:flex-start; gap:8px; padding:8px 9px; border:1px solid var(--line); border-radius:10px;
+    background:var(--panel2); cursor:pointer;
+  }
+  .reasonOpt:hover{border-color:var(--danger)}
+  .reasonOpt.sel{border-color:var(--danger); background:rgba(226,105,91,.13)}
+  .reasonOpt input{margin:3px 0 0; width:16px; height:16px; accent-color:var(--danger); flex:none}
+  .reasonOpt b{display:block; font-size:12px; line-height:1.3}
+  .reasonOpt small{display:block; font-size:10.5px; line-height:1.4; color:var(--muted); margin-top:1px}
+  .reasonActions{display:flex; gap:7px; flex-wrap:wrap; margin-top:10px}
+  .reasonActions .btnDanger{flex:1 1 130px}
+
+  /* ---------- BOTÕES ---------- */
+  .btnPrimary, .btnGhost, .btnDanger{
+    border-radius:11px; padding:10px 16px; font-weight:900; font-size:13.5px; cursor:pointer; min-height:42px;
+    border:1px solid transparent;
+  }
+  .btnPrimary{background:var(--accent); color:var(--accentInk); border-color:var(--accent)}
+  .btnPrimary:hover{filter:brightness(1.08)}
+  .btnGhost{background:transparent; color:var(--ink); border-color:var(--line)}
+  .btnGhost:hover{border-color:var(--accent); background:var(--panel2)}
+  .btnDanger{background:var(--danger); color:#240806; border-color:var(--danger)}
+  .btnDanger:hover{filter:brightness(1.08)}
+  .btnDanger:disabled{opacity:.42; cursor:not-allowed; filter:none}
+
+  /* ---------- OVERLAYS E RELATÓRIOS ---------- */
+  .overlay{position:fixed; inset:0; z-index:400; display:grid; place-items:center; padding:16px; background:rgba(5,7,4,.82); backdrop-filter:blur(4px)}
+  .sheet{
+    width:100%; max-width:680px; max-height:92vh; overflow:auto; background:var(--panel);
+    border:1px solid var(--line); border-radius:20px; padding:22px; box-shadow:var(--shadow);
+  }
+  .sheetTop{display:flex; align-items:center; gap:11px; margin-bottom:9px}
+  .bigEmoji{font-size:34px; line-height:1}
+  .sheet h1{font-size:25px; line-height:1.15}
+  .quizTag{display:inline-block; margin-top:5px; font-size:10px; font-weight:900; letter-spacing:.1em; text-transform:uppercase; color:var(--cyan); background:rgba(127,183,201,.1); border:1px solid rgba(127,183,201,.32); border-radius:99px; padding:3px 9px}
+  .sheet .lead{font-size:13px; color:var(--muted); line-height:1.55; margin:8px 0 12px}
+  .sheet h2{font-size:13px; margin:13px 0 7px}
+  .rules{margin:0 0 13px; padding-left:19px; display:flex; flex-direction:column; gap:6px; font-size:12.5px; line-height:1.52; color:#d8d4c4}
+  .rules b{color:var(--ink)}
+  .miniLegend{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px}
+  .miniLegend span{font-size:10.5px; font-weight:800; border:1px solid var(--line); background:var(--panel2); border-radius:99px; padding:4px 8px; color:var(--muted)}
+  .sheetActions{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+  .sheetActions .btnPrimary{flex:1 1 190px}
+
+  .resTop{display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center}
+  .resTop .bigEmoji{font-size:46px}
+  .resTop h1{font-size:24px; text-align:center}
+  .resScore{font-size:34px; font-weight:900; color:var(--gold); line-height:1.1; margin:4px 0 2px}
+  .resScore small{font-size:12px; color:var(--muted); font-weight:800}
+  .resGrid{display:grid; grid-template-columns:repeat(4, 1fr); gap:7px; margin:12px 0}
+  .resCell{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:7px 6px; text-align:center; min-width:0}
+  .resCell b{display:block; font-size:15px; color:var(--ink); overflow-wrap:anywhere}
+  .resCell span{font-size:9px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+  .nextRule{margin-top:10px; padding:9px 11px; border:1px solid rgba(224,180,90,.36); border-radius:10px; background:rgba(224,180,90,.08); font-size:11.5px; line-height:1.45; color:#f3e2ba}
+  .nextRule b{color:var(--gold)}
+
+  .reportList{display:flex; flex-direction:column; gap:8px; max-height:40vh; overflow:auto; padding-right:3px; margin:2px 0 4px}
+  .resItem{border:1px solid var(--line); border-radius:12px; background:var(--panel2); padding:10px 11px}
+  .resItem.ok{border-left:4px solid var(--green)}
+  .resItem.bad{border-left:4px solid var(--danger)}
+  .resItemHead{display:flex; align-items:center; gap:8px}
+  .resItemHead .rEmoji{font-size:19px; line-height:1}
+  .resItemHead .rWho{flex:1; min-width:0}
+  .resItemHead b{display:block; font-size:13px; line-height:1.25}
+  .resItemHead small{display:block; font-size:10.5px; color:var(--muted); margin-top:1px; line-height:1.35}
+  .resPay{font-size:11px; font-weight:900; color:var(--green); white-space:nowrap}
+  .resPay.zero{color:var(--muted)}
+  .resLine{font-size:11px; line-height:1.45; margin-top:6px; color:#d8d4c4}
+  .resLine b{color:var(--ink)}
+  .resWhy{font-size:11.5px; line-height:1.5; color:var(--muted); margin-top:4px}
+  .resWhy b{color:var(--ink)}
+
+  .review{margin-top:11px; border-top:1px solid var(--line); padding-top:10px}
+  .review summary{cursor:pointer; font-size:12px; font-weight:900; color:var(--accent)}
+  .reviewList{margin-top:8px; max-height:38vh; overflow:auto; padding-right:3px}
+  .revDay{font-size:10px; font-weight:900; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); margin:10px 0 5px}
+  .revDay:first-child{margin-top:0}
+  .revItem{border:1px solid var(--line); border-radius:10px; background:var(--panel2); padding:8px 9px; margin-bottom:6px}
+  .revItem.ok{border-left:3px solid var(--green)}
+  .revItem.bad{border-left:3px solid var(--danger)}
+  .revItem b{font-size:11.5px; line-height:1.4; display:block}
+  .revItem p{font-size:11px; line-height:1.48; color:var(--muted); margin-top:3px}
+  .revItem p b{display:inline; color:var(--ink)}
+
+  /* ---------- ACESSIBILIDADE ---------- */
+  .a11yPanel{position:fixed; inset:0; z-index:600; display:none; place-items:center; padding:16px; background:rgba(0,0,0,.72)}
+  .a11yPanel.open{display:grid}
+  .a11yBox{width:100%; max-width:370px; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:20px; box-shadow:var(--shadow)}
+  .a11yBox h2{font-size:19px; margin-bottom:12px}
+  .a11yBox label{display:flex; align-items:center; gap:9px; padding:8px 0; font-size:13.5px; font-weight:700; cursor:pointer; border-bottom:1px solid var(--line)}
+  .a11yBox input{width:18px; height:18px; accent-color:var(--accent)}
+  .a11yNote{font-size:11px; color:var(--muted); margin:11px 0 13px; line-height:1.5}
+  .a11yBox .btnPrimary{width:100%}
+
+  /* ---------- RESPONSIVO ---------- */
+  @media (max-width:1080px){
+    .booth{grid-template-columns:236px minmax(0,1fr); max-width:900px}
+    .rulesCol{grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; align-items:start}
+    .rulesCol .guidePanel{grid-column:1 / -1}
+    .guideList{max-height:240px}
+    .guideGroup ul{display:grid; grid-template-columns:1fr 1fr; gap:4px 16px}
+    .guideGroup li{border-bottom:0; padding-bottom:0}
+  }
+  @media (max-width:780px){
+    .booth{grid-template-columns:1fr; max-width:660px; padding:10px 10px 24px; gap:10px}
+    .rulesCol{grid-template-columns:1fr; grid-column:auto}
+    .guideGroup ul{display:flex}
+    .guideGroup li{border-bottom:1px dashed rgba(49,61,44,.75); padding-bottom:4px}
+    .avatarWrap{display:grid; grid-template-columns:78px minmax(0,1fr); gap:10px; align-items:center; text-align:left; padding:9px 10px}
+    .avatar{font-size:50px; text-align:center}
+    .speech{margin-top:0}
+    .speech::before{display:none}
+    .applicantId{display:flex; align-items:baseline; justify-content:center; gap:7px; flex-wrap:wrap; margin-top:8px}
+    .applicantId p{margin-top:0}
+    .counter{display:none}
+    .guideList{max-height:270px}
+  }
+  @media (max-width:560px){
+    .hud{padding:8px 12px 0}
+    .brand{font-size:17px; gap:6px}
+    .brand .badge{display:none}
+    .iconbtn{width:34px; height:34px}
+    .hudStats{gap:4px}
+    .stat{padding:3px 7px; gap:4px}
+    .stat span{font-size:8.5px}
+    .stat b{font-size:12.5px}
+    .paper{padding:16px 15px; min-height:400px}
+    .paper h3{font-size:20px}
+    .docFields{gap:9px 12px}
+    .docFields dd{font-size:14.5px}
+    .docFields dd.big{font-size:17.5px}
+    .passportBody{grid-template-columns:88px minmax(0,1fr); gap:11px}
+    .passportPhoto span{font-size:40px}
+    .passportPhoto small{font-size:8px}
+    .docFoot{flex-direction:column; gap:5px; align-items:flex-start}
+    .stampSeal{font-size:19px; right:12px; bottom:12px; padding:6px 10px; border-width:3px}
+    .docTab{padding:8px 9px; font-size:11.5px; flex:1 1 auto; justify-content:center; text-align:center}
+    .decisionBar{gap:8px}
+    .stampBtn{padding:9px 10px; gap:7px; min-height:56px}
+    .stampBtn b{font-size:14px}
+    .stampBtn small{font-size:9.5px}
+    .sheet{padding:17px; border-radius:17px}
+    .sheet h1{font-size:22px}
+    .sheet .lead{font-size:12.5px}
+    .rules{font-size:12px}
+    .resGrid{grid-template-columns:repeat(2, 1fr)}
+    .reportList{max-height:44vh}
+    .reviewList{max-height:42vh}
+    .checkRow{font-size:12px; padding:9px 10px}
+  }
+  @media (max-width:380px){
+    .brand{font-size:15.5px}
+    .iconbtn{width:31px; height:31px; font-size:14px}
+    .stat span{font-size:8px}
+    .stat b{font-size:12px}
+    .docFields{grid-template-columns:1fr}
+    .docFields .span2{grid-column:auto}
+    .passportBody{grid-template-columns:76px minmax(0,1fr)}
+    .dayPill, .queuePill{font-size:9px; padding:4px 7px}
+    .stampBtn{flex-direction:column; align-items:flex-start; gap:4px}
+  }
+
+  /* ---------- ACESSIBILIDADE: MODOS ---------- */
+  body.a11y-contrast{
+    --bg:#000; --panel:#000; --panel2:#000; --card:#000;
+    --ink:#fff; --muted:#f0f0f0; --line:#fff;
+    --accent:#ffe600; --accentInk:#000; --gold:#ffe600; --danger:#ff8a7a; --green:#a8ff9c; --cyan:#8ff7ee;
+    background:#000;
+  }
+  body.a11y-contrast .hud{background:#000}
+  body.a11y-contrast .boothWindow{background:#000}
+  body.a11y-contrast .panel, body.a11y-contrast .sheet, body.a11y-contrast .boothWindow, body.a11y-contrast .a11yBox, body.a11y-contrast .resItem, body.a11y-contrast .revItem{border-color:#fff}
+  body.a11y-contrast .paper{background:#fff; border-color:#000; box-shadow:none}
+  body.a11y-contrast .speech{background:#fff; color:#000; border:2px solid #000}
+  body.a11y-contrast .speech::before{border-bottom-color:#fff}
+  body.a11y-contrast .stampBtn.approve, body.a11y-contrast .stampBtn.deny{background:#000; color:#fff; border-color:#fff}
+  body.a11y-contrast .guideGroup li{border-bottom-color:#666}
+  body.a11y-contrast .ruleItem.new{background:#000; border-color:#ffe600}
+  body.a11y-contrast .reasonOpt.sel{background:#000; border-color:#ff8a7a}
+  body.a11y-contrast .reasonPanel{border-color:#ff8a7a}
+  body.a11y-contrast .stampSeal{background:#fff}
+  body.a11y-contrast .stampSeal.approved{color:#0f7a23; border-color:#0f7a23}
+  body.a11y-contrast .stampSeal.denied{color:#b3140c; border-color:#b3140c}
+  body.a11y-big{font-size:17px}
+  body.a11y-big .brand{font-size:22px}
+  body.a11y-big .stat b{font-size:16px}
+  body.a11y-big .stat span{font-size:10.5px}
+  body.a11y-big .speech{font-size:14px}
+  body.a11y-big .applicantId h2{font-size:21px}
+  body.a11y-big .applicantId p{font-size:13px}
+  body.a11y-big .dayPill, body.a11y-big .queuePill{font-size:11.5px}
+  body.a11y-big .docTab{font-size:14.5px}
+  body.a11y-big .paper h3{font-size:25px}
+  body.a11y-big .docKicker, body.a11y-big .docFields dt{font-size:11px}
+  body.a11y-big .docFields dd{font-size:18px}
+  body.a11y-big .docFields dd.big{font-size:22px}
+  body.a11y-big .checkRow{font-size:15.5px}
+  body.a11y-big .yn{font-size:14.5px}
+  body.a11y-big .annexNote p{font-size:16.5px}
+  body.a11y-big .annexNote h4{font-size:11px}
+  body.a11y-big .docFoot{font-size:12px}
+  body.a11y-big .deskMsg{font-size:14.5px}
+  body.a11y-big .stampBtn b{font-size:17px}
+  body.a11y-big .stampBtn small{font-size:12px}
+  body.a11y-big .panel h2{font-size:13px}
+  body.a11y-big .panelHint, body.a11y-big .guideGroup li{font-size:13px}
+  body.a11y-big .guideGroup h3{font-size:11.5px}
+  body.a11y-big .ruleItem b{font-size:14.5px}
+  body.a11y-big .ruleItem p{font-size:13px}
+  body.a11y-big .reasonOpt b{font-size:14px}
+  body.a11y-big .reasonOpt small{font-size:12px}
+  body.a11y-big .btnPrimary, body.a11y-big .btnGhost, body.a11y-big .btnDanger{font-size:15.5px}
+  body.a11y-big .sheet .lead{font-size:15px}
+  body.a11y-big .rules{font-size:14.5px}
+  body.a11y-big .sheet h2, body.a11y-big .review summary{font-size:14.5px}
+  body.a11y-big .resItemHead b{font-size:15px}
+  body.a11y-big .resItemHead small, body.a11y-big .resLine, body.a11y-big .resWhy, body.a11y-big .revItem p{font-size:13px}
+  body.a11y-big .revItem b{font-size:13.5px}
+  body.a11y-big .a11yBox label{font-size:15.5px}
+  body.a11y-big .a11yNote{font-size:12.5px}
+  body.a11y-nomotion *, body.a11y-nomotion *::before, body.a11y-nomotion *::after{animation:none !important; transition:none !important; scroll-behavior:auto !important}
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{animation:none !important; transition:none !important; scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#desk">Pular para o balcão de documentos</a>
+
+<header class="hud">
+  <div class="hudTop">
+    <div class="brand">🛂 Nuvem Fronteira <span class="badge">CLF-C02 · INSPEÇÃO</span></div>
+    <div class="hudBtns">
+      <button class="iconbtn" id="btnA11y" type="button" aria-label="Acessibilidade" aria-expanded="false" title="Acessibilidade">♿</button>
+      <button class="iconbtn" id="btnMute" type="button" aria-label="Desligar som" title="Som ligado">🎵</button>
+      <button class="iconbtn" id="btnPause" type="button" aria-label="Pausar" title="Pausar">⏸</button>
+      <button class="iconbtn" id="btnHub" type="button" aria-label="Voltar ao hub" title="Voltar ao hub">🏠</button>
+    </div>
+  </div>
+  <div class="hudStats" aria-label="Situação do plantão">
+    <div class="stat"><span>Dia</span><b id="statDay">1/5</b></div>
+    <div class="stat"><span>Viajante</span><b id="statQueue">1/4</b></div>
+    <div class="stat"><span>Acertos</span><b id="statScore">0/0</b></div>
+    <div class="stat"><span>Caixa</span><b id="statMoney">R$ 40</b></div>
+    <div class="stat"><span>Recorde</span><b id="statBest">—</b></div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="booth">
+    <!-- JANELA DO VIAJANTE -->
+    <section class="applicantCol" aria-label="Viajante na janela do posto">
+      <div class="boothWindow">
+        <div class="windowTop">
+          <span class="dayPill" id="dayPill">Dia 1 · 03/03/2026</span>
+          <span class="queuePill" id="queuePill">Viajante 1 de 4</span>
+        </div>
+        <div class="avatarWrap">
+          <div class="avatar" id="avatar" aria-hidden="true">👩‍💻</div>
+          <div class="speech" id="speech">—</div>
+        </div>
+        <div class="applicantId">
+          <h2 id="applicantName">—</h2>
+          <p id="applicantOrg">—</p>
+        </div>
+        <div class="counter" aria-hidden="true">🛂 POSTO 07 · FRONTEIRA DA NUVEM</div>
+      </div>
+    </section>
+
+    <!-- BALCÃO DE DOCUMENTOS -->
+    <section class="deskCol" id="desk" tabindex="-1" aria-label="Balcão de documentos">
+      <div class="deskHead">
+        <div class="docTabs" role="tablist" aria-label="Documentos do viajante">
+          <button class="docTab active" id="tabPassport" type="button" data-doc="passport" role="tab" aria-selected="true" aria-controls="docView">🛂 Passaporte</button>
+          <button class="docTab" id="tabForm" type="button" data-doc="form" role="tab" aria-selected="false" aria-controls="docView">📋 Formulário</button>
+          <button class="docTab" id="tabAnnex" type="button" data-doc="annex" role="tab" aria-selected="false" aria-controls="docView">📎 Anexo técnico</button>
+        </div>
+        <span class="docCounter" id="docCounter">1/3</span>
+      </div>
+      <div class="paperStage">
+        <article class="paper" id="docView" role="tabpanel" aria-live="polite"></article>
+        <div class="stampSeal" id="stampSeal" aria-hidden="true">LIBERADO</div>
+      </div>
+      <p class="deskMsg" id="deskMsg" role="status" aria-live="polite">Confira os três documentos e compare com o Livro de Regras.</p>
+      <div class="decisionBar" id="decisionBar" role="group" aria-label="Decisão do inspetor">
+        <button class="stampBtn approve" id="btnApprove" type="button">
+          <span class="stampIcon" aria-hidden="true">✅</span>
+          <span><b>LIBERAR</b><small>Carimbo verde · tecla A</small></span>
+        </button>
+        <button class="stampBtn deny" id="btnDeny" type="button">
+          <span class="stampIcon" aria-hidden="true">⛔</span>
+          <span><b>NEGAR</b><small>Carimbo vermelho · tecla N</small></span>
+        </button>
+      </div>
+      <div class="nextBar" id="nextBar" hidden>
+        <button class="btnPrimary" id="btnNext" type="button">Próximo viajante ▶</button>
+      </div>
+    </section>
+
+    <!-- LIVRO DE REGRAS, MOTIVOS E GUIA -->
+    <aside class="rulesCol" aria-label="Livro de regras e guia de serviços">
+      <section class="panel" aria-labelledby="rulesTitle">
+        <div class="ruleHead">
+          <h2 id="rulesTitle">📖 Regras de hoje</h2>
+          <span class="ruleCount" id="ruleCount"></span>
+        </div>
+        <p class="panelHint" id="ruleHint"></p>
+        <ol class="ruleList" id="ruleList"></ol>
+      </section>
+
+      <section class="panel reasonPanel" id="reasonPanel" hidden aria-labelledby="reasonTitle">
+        <h2 id="reasonTitle">⛔ Motivo da recusa</h2>
+        <p class="panelHint">Escolha a irregularidade que fundamenta o carimbo vermelho e confirme.</p>
+        <div class="reasonList" id="reasonList" role="radiogroup" aria-labelledby="reasonTitle"></div>
+        <div class="reasonActions">
+          <button class="btnDanger" id="btnConfirmDeny" type="button" disabled>Confirmar recusa</button>
+          <button class="btnGhost" id="btnCancelDeny" type="button">Cancelar</button>
+        </div>
+      </section>
+
+      <section class="panel guidePanel" aria-labelledby="guideTitle">
+        <h2 id="guideTitle">📚 Guia rápido de serviços</h2>
+        <p class="panelHint">Relacione a finalidade declarada no formulário ao serviço AWS correspondente.</p>
+        <div class="guideList" id="serviceGuide"></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<!-- INÍCIO -->
+<div class="overlay" id="startScreen">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="sheetTop">
+      <span class="bigEmoji" aria-hidden="true">🛂</span>
+      <div>
+        <h1 id="startTitle">Nuvem Fronteira</h1>
+        <span class="quizTag">CLF-C02 · INSPEÇÃO DE FRONTEIRA</span>
+      </div>
+    </div>
+    <p class="lead">Você acaba de ser contratado como inspetor de compliance do Posto 07, a fronteira entre o mundo real e a Nuvem. A cada dia, empresas e cidadãos pedem para operar serviços AWS. Sua missão é conferir os documentos, comparar com o Livro de Regras e carimbar <b>LIBERAR</b> ou <b>NEGAR</b>.</p>
+    <h2>Como jogar</h2>
+    <ul class="rules">
+      <li><b>Três documentos por viajante:</b> 🛂 passaporte, 📋 formulário de entrada e 📎 anexo técnico. Alterne pelas abas, pelas teclas <span class="keys">1</span> <span class="keys">2</span> <span class="keys">3</span> ou pelas setas.</li>
+      <li><b>Compare com as regras do dia</b> e com o Guia rápido de serviços. Regras novas entram em vigor a cada dia e ganham o selo <b>NOVA</b> no livro.</li>
+      <li><b>Sem irregularidades:</b> carimbe <b>LIBERAR</b> (<span class="keys">A</span>). <b>Com irregularidade:</b> carimbe <b>NEGAR</b> (<span class="keys">N</span>) e escolha o motivo da recusa.</li>
+      <li><b>Pagamento:</b> R$ 8 por liberação correta e R$ 12 por recusa correta. O posto custa R$ 20 por dia. Errar não rende nada.</li>
+      <li><b>Cinco dias, vinte viajantes.</b> O relatório de cada turno explica todas as decisões, e a partir de <b>70%</b> de acertos você é aprovado.</li>
+      <li>Teclado: <span class="keys">P</span> ou <span class="keys">Esc</span> pausa; no carimbo vermelho, <span class="keys">Esc</span> cancela a recusa.</li>
+    </ul>
+    <div class="miniLegend" aria-label="Elementos do jogo">
+      <span>🛂 Passaporte</span><span>📋 Formulário</span><span>📎 Anexo técnico</span><span>✅ Liberar</span><span>⛔ Negar</span><span>📖 Regras do dia</span><span>📚 Guia de serviços</span>
+    </div>
+    <div class="sheetActions">
+      <button class="btnPrimary" id="btnStart" type="button">Iniciar plantão ▶</button>
+      <button class="btnGhost" id="btnA11yStart" type="button">♿ Acessibilidade</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSA -->
+<div class="overlay" id="pauseScreen" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <div class="sheetTop">
+      <span class="bigEmoji" aria-hidden="true">⏸</span>
+      <h1 id="pauseTitle">Plantão pausado</h1>
+    </div>
+    <p class="lead">A fila espera. Respire, revise as regras do dia e retome quando quiser.</p>
+    <ul class="rules">
+      <li>As regras novas aparecem com o selo <b>NOVA</b> no Livro de Regras.</li>
+      <li>Confira sempre os três documentos antes de carimbar.</li>
+      <li>O relatório do turno mostra a explicação de cada viajante e a regra que entra em vigor no dia seguinte.</li>
+      <li>Teclado: <span class="keys">P</span> ou <span class="keys">Esc</span> retoma o plantão.</li>
+    </ul>
+    <div class="sheetActions">
+      <button class="btnPrimary" id="btnResume" type="button">Continuar ▶</button>
+      <button class="btnGhost" id="btnRestartPause" type="button">Reiniciar jornada 🔁</button>
+      <button class="btnGhost" id="btnA11yPause" type="button">♿ Acessibilidade</button>
+      <button class="btnGhost" id="btnHubPause" type="button">🏠 Voltar ao hub</button>
+    </div>
+  </div>
+</div>
+
+<!-- RELATÓRIO DO TURNO -->
+<div class="overlay" id="reportScreen" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <div class="sheetTop">
+      <span class="bigEmoji" id="reportEmoji" aria-hidden="true">📋</span>
+      <div>
+        <h1 id="reportTitle">Relatório do turno</h1>
+        <span class="quizTag" id="reportTag"></span>
+      </div>
+    </div>
+    <p class="lead" id="reportLead"></p>
+    <div class="resGrid" id="reportGrid"></div>
+    <div class="reportList" id="reportList"></div>
+    <p class="nextRule" id="reportNextRule"></p>
+    <div class="sheetActions">
+      <button class="btnPrimary" id="btnNextDay" type="button">Abrir próximo turno ▶</button>
+      <button class="btnGhost" id="btnA11yReport" type="button">♿ Acessibilidade</button>
+      <button class="btnGhost" id="btnHubReport" type="button">🏠 Voltar ao hub</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTADO FINAL -->
+<div class="overlay" id="resultScreen" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+    <div class="resTop">
+      <span class="bigEmoji" id="resEmoji" aria-hidden="true">🏆</span>
+      <h1 id="resTitle">Jornada concluída</h1>
+      <span class="quizTag" id="resGrade"></span>
+      <div class="resScore" id="resScore"></div>
+    </div>
+    <p class="lead" id="resLead" style="text-align:center"></p>
+    <div class="resGrid" id="resGrid"></div>
+    <details class="review" open>
+      <summary>🔎 Revisão dos 20 viajantes</summary>
+      <div class="reviewList" id="resReview"></div>
+    </details>
+    <div class="sheetActions">
+      <button class="btnPrimary" id="btnRestart" type="button">Jogar novamente 🔁</button>
+      <button class="btnGhost" id="btnA11yResult" type="button">♿ Acessibilidade</button>
+      <button class="btnGhost" id="btnHubResult" type="button">🏠 Voltar ao hub</button>
+    </div>
+  </div>
+</div>
+
+<!-- ACESSIBILIDADE -->
+<div class="a11yPanel" id="a11yPanel" role="dialog" aria-modal="true" aria-labelledby="a11yTitle" inert>
+  <div class="a11yBox">
+    <h2 id="a11yTitle">♿ Acessibilidade</h2>
+    <label><input type="checkbox" data-a11y="contrast"> Alto contraste</label>
+    <label><input type="checkbox" data-a11y="big"> Texto maior</label>
+    <label><input type="checkbox" data-a11y="nomotion"> Reduzir animações</label>
+    <p class="a11yNote">As preferências ficam salvas neste navegador. No plantão: <b>1–3</b> trocam o documento, <b>A</b> libera, <b>N</b> nega e <b>P/Esc</b> pausa.</p>
+    <button class="btnPrimary" id="a11yClose" type="button">Fechar</button>
+  </div>
+</div>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmtDate(iso){
+  const p = String(iso).split('-');
+  return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(iso);
+}
+function money(n){
+  const v = Number(n) || 0;
+  return (v < 0 ? '-R$ ' : 'R$ ') + Math.abs(v);
+}
+
+/* ================= CONSTANTES E CONTEÚDO ================= */
+const START_MONEY = 40, DAY_COST = 20, PAY_APPROVE = 8, PAY_DENY = 12;
+const REGION_NAMES = {
+  'sa-east-1': 'sa-east-1 · São Paulo',
+  'us-east-1': 'us-east-1 · Virgínia do Norte',
+  'eu-west-1': 'eu-west-1 · Irlanda'
+};
+function regionLabel(code){ return REGION_NAMES[code] || code; }
+
+const RULES = [
+  {key:'validade', since:1, icon:'📅', title:'Passaporte válido', text:'A validade do passaporte não pode ser anterior à data do turno.'},
+  {key:'divergencia', since:1, icon:'🛂', title:'Identidade confere', text:'Nome e ID do formulário precisam ser iguais aos do passaporte.'},
+  {key:'servico', since:1, icon:'🔀', title:'Serviço adequado', text:'O serviço pedido precisa ser o indicado no Guia rápido para a finalidade declarada.'},
+  {key:'cripto', since:2, icon:'🔐', title:'Criptografia para dados sensíveis', text:'Categoria "Dados sensíveis" exige "Criptografia em repouso: Sim" no anexo técnico.'},
+  {key:'backup', since:3, icon:'💾', title:'Backup para missão crítica', text:'Categoria "Missão crítica" exige "Backup e recuperação de desastre: Sim" no anexo técnico.'},
+  {key:'regiao', since:4, icon:'🌎', title:'Residência de dados', text:'Categoria "Dados sensíveis" só pode usar a região sa-east-1 (São Paulo).'},
+  {key:'suporte', since:5, icon:'🎫', title:'Suporte para missão crítica', text:'Categoria "Missão crítica" exige plano de suporte Business ou Enterprise no formulário.'}
+];
+const RULE_BY_KEY = {};
+RULES.forEach(r => { RULE_BY_KEY[r.key] = r; });
+
+const REASONS = [
+  {key:'validade', icon:'📅', label:'Passaporte vencido', hint:'A validade é anterior à data do turno.'},
+  {key:'divergencia', icon:'🛂', label:'Dados divergentes', hint:'Nome ou ID do formulário não confere com o passaporte.'},
+  {key:'servico', icon:'🔀', label:'Serviço incompatível', hint:'O serviço não é o indicado para a finalidade declarada.'},
+  {key:'cripto', icon:'🔐', label:'Falta de criptografia', hint:'Dados sensíveis sem criptografia em repouso comprovada.'},
+  {key:'backup', icon:'💾', label:'Sem backup/DR', hint:'Missão crítica sem backup e recuperação de desastre.'},
+  {key:'regiao', icon:'🌎', label:'Região inadequada', hint:'Dados sensíveis fora da região sa-east-1.'},
+  {key:'suporte', icon:'🎫', label:'Suporte insuficiente', hint:'Missão crítica sem plano Business ou Enterprise.'}
+];
+const REASON_BY_KEY = {};
+REASONS.forEach(r => { REASON_BY_KEY[r.key] = r; });
+function reasonLabel(key){
+  const r = REASON_BY_KEY[key];
+  return r ? r.icon + ' ' + r.label : key;
+}
+
+const GUIDE = [
+  {group:'Armazenamento e bancos', items:[
+    {purpose:'Hospedar site estático', service:'Amazon S3'},
+    {purpose:'Armazenar arquivos e backups', service:'Amazon S3'},
+    {purpose:'Consultar dados no S3 com SQL', service:'Amazon Athena'},
+    {purpose:'Banco de dados relacional', service:'Amazon RDS'},
+    {purpose:'Banco de dados NoSQL', service:'Amazon DynamoDB'}
+  ]},
+  {group:'Computação e contêineres', items:[
+    {purpose:'Máquinas virtuais', service:'Amazon EC2'},
+    {purpose:'Executar código sob demanda', service:'AWS Lambda'},
+    {purpose:'Orquestrar contêineres', service:'Amazon EKS'}
+  ]},
+  {group:'Rede e integração', items:[
+    {purpose:'CDN global', service:'Amazon CloudFront'},
+    {purpose:'Fila de mensagens', service:'Amazon SQS'},
+    {purpose:'Notificações por e-mail/SMS', service:'Amazon SNS'}
+  ]},
+  {group:'Segurança e monitoramento', items:[
+    {purpose:'Gerenciar chaves de criptografia', service:'AWS KMS'},
+    {purpose:'Detectar ameaças em contas e cargas', service:'Amazon GuardDuty'},
+    {purpose:'Proteger contra DDoS', service:'AWS Shield'},
+    {purpose:'Filtrar tráfego web malicioso', service:'AWS WAF'},
+    {purpose:'Descobrir dados sensíveis no S3', service:'Amazon Macie'},
+    {purpose:'Monitorar métricas e logs', service:'Amazon CloudWatch'},
+    {purpose:'Registrar chamadas de API', service:'AWS CloudTrail'},
+    {purpose:'Gerenciar identidades e acessos', service:'AWS IAM'}
+  ]},
+  {group:'IA e custos', items:[
+    {purpose:'Reconhecer imagens e rostos', service:'Amazon Rekognition'},
+    {purpose:'Gerenciar custos e orçamentos', service:'AWS Budgets'},
+    {purpose:'Analisar custos com gráficos', service:'AWS Cost Explorer'}
+  ]}
+];
+const SERVICE_BY_PURPOSE = {};
+GUIDE.forEach(g => g.items.forEach(it => { SERVICE_BY_PURPOSE[it.purpose] = it.service; }));
+function serviceFor(purpose){ return SERVICE_BY_PURPOSE[purpose] || null; }
+function formNameOf(app){ return app.formName || app.name; }
+function formIdOf(app){ return app.formId || app.idCode; }
+
+const DAYS = [
+  {
+    date:'2026-03-03', title:'Primeiro plantão',
+    applicants:[
+      {
+        key:'ana', avatar:'👩‍💻', name:'Ana Ribeiro', org:'Padaria Pão Quente', idCode:'BR-2041',
+        category:'Padrão', validUntil:'2026-11-30', purpose:'Hospedar site estático', service:'Amazon S3',
+        region:'sa-east-1', support:'Basic', crypto:true, backup:true,
+        request:'A padaria quer um site novo para vender pão online!',
+        note:'Site institucional sem cadastro de clientes. Conteúdo público.',
+        learn:'Amazon S3 é um serviço de armazenamento de objetos e pode hospedar sites estáticos sem servidores para gerenciar. O passaporte está válido e os dados do formulário conferem.'
+      },
+      {
+        key:'bruno', avatar:'🧑‍💼', name:'Bruno Tavares', org:'Banco Aurora', idCode:'BR-3150',
+        category:'Padrão', validUntil:'2026-09-12', purpose:'Banco de dados relacional', service:'Amazon DynamoDB',
+        region:'sa-east-1', support:'Business', crypto:true, backup:true,
+        request:'Preciso de um banco SQL para o extrato dos clientes.',
+        note:'Extratos e cadastro de correntistas. Equipe de dados responsável.',
+        learn:'Para banco de dados relacional, o serviço indicado é o Amazon RDS. O Amazon DynamoDB é um banco NoSQL (chave-valor e documentos), por isso não atende a uma finalidade SQL.'
+      },
+      {
+        key:'carla', avatar:'👩‍🔧', name:'Carla Mendes', org:'Oficina Rota Livre', idCode:'BR-5520',
+        category:'Padrão', validUntil:'2027-01-20', purpose:'Máquinas virtuais', service:'Amazon EC2',
+        region:'sa-east-1', support:'Basic', crypto:false, backup:false,
+        request:'Nossa oficina precisa de servidores virtuais para as ordens de serviço.',
+        note:'Ordens de serviço e estoque da oficina.',
+        learn:'Amazon EC2 oferece máquinas virtuais (instâncias) com controle do sistema operacional. O serviço combina com a finalidade e o passaporte está dentro da validade.'
+      },
+      {
+        key:'diego', avatar:'🛵', name:'Diego Nunes', org:'Entrega Já', idCode:'BR-4408',
+        category:'Padrão', validUntil:'2026-01-15', purpose:'Executar código sob demanda', service:'AWS Lambda',
+        region:'sa-east-1', support:'Basic', crypto:false, backup:false,
+        request:'O app de entregas roda em funções sob demanda.',
+        note:'Disparo de lembretes de entrega. Sem armazenamento de dados.',
+        learn:'O AWS Lambda é o serviço certo para executar código sob demanda sem gerenciar servidores. O problema é a validade do passaporte: 15/01/2026 é anterior ao turno de 03/03/2026.'
+      }
+    ]
+  },
+  {
+    date:'2026-03-04', title:'Criptografia em pauta',
+    applicants:[
+      {
+        key:'elisa', avatar:'👩‍⚕️', name:'Elisa Prado', org:'Clínica Vida+', idCode:'BR-6102',
+        category:'Dados sensíveis', validUntil:'2026-10-08', purpose:'Armazenar arquivos e backups', service:'Amazon S3',
+        region:'sa-east-1', support:'Business', crypto:true, backup:true,
+        request:'A clínica precisa guardar prontuários e exames com segurança.',
+        note:'Prontuários eletrônicos e resultados de exames laboratoriais.',
+        learn:'Amazon S3 armazena arquivos e backups. Como a categoria é Dados sensíveis, a criptografia em repouso comprovada no anexo (com apoio do AWS KMS) é obrigatória — e está presente.'
+      },
+      {
+        key:'felipe', avatar:'🧑‍💼', name:'Felipe Ramos', org:'Financeira Prisma', idCode:'BR-6211',
+        category:'Dados sensíveis', validUntil:'2026-08-22', purpose:'Banco de dados relacional', service:'Amazon RDS',
+        region:'sa-east-1', support:'Business', crypto:false, backup:true,
+        request:'Vamos subir o banco de crédito com dados dos clientes.',
+        note:'Análise de crédito com CPF, renda e histórico de pagamentos.',
+        learn:'Amazon RDS é adequado ao banco relacional, mas o anexo informa que não há criptografia em repouso. A partir do Dia 2, dados sensíveis exigem essa proteção comprovada.'
+      },
+      {
+        key:'gabriela', avatar:'👩‍🏫', name:'Gabriela Luz', org:'ONG Semente', idCode:'BR-6320',
+        category:'Padrão', validUntil:'2026-12-01', purpose:'Notificações por e-mail/SMS', service:'Amazon SNS',
+        region:'us-east-1', support:'Basic', crypto:false, backup:false,
+        request:'Queremos avisar os voluntários das campanhas por e-mail e SMS.',
+        note:'Lista de voluntários e contatos para avisos de campanha.',
+        learn:'Amazon SNS envia notificações por e-mail, SMS e outros canais. A categoria é Padrão, então a regra de criptografia para dados sensíveis não se aplica — mesmo com "Não" no anexo.'
+      },
+      {
+        key:'henrique', avatar:'🧑‍💻', name:'Henrique Silva', org:'Loja Virtual Bela', idCode:'BR-6455',
+        formName:'Henrique Souza', category:'Padrão', validUntil:'2026-07-19',
+        purpose:'CDN global', service:'Amazon CloudFront', region:'sa-east-1', support:'Basic', crypto:true, backup:false,
+        request:'A loja precisa entregar imagens rápido para o mundo todo.',
+        note:'Catálogo de produtos e imagens para entrega global.',
+        learn:'Amazon CloudFront é a CDN global adequada para entregar conteúdo com baixa latência. Porém, o nome do formulário (Henrique Souza) diverge do passaporte (Henrique Silva): as identidades precisam coincidir.'
+      }
+    ]
+  },
+  {
+    date:'2026-03-05', title:'Missão crítica',
+    applicants:[
+      {
+        key:'igor', avatar:'🧑‍💼', name:'Igor Matos', org:'Cooperativa Central', idCode:'BR-7010',
+        category:'Missão crítica', validUntil:'2026-09-30', purpose:'Banco de dados relacional', service:'Amazon RDS',
+        region:'sa-east-1', support:'Enterprise', crypto:true, backup:false,
+        request:'O sistema de pagamentos da cooperativa não pode parar.',
+        note:'Pagamentos e compensação entre cooperados; operação 24 horas.',
+        learn:'Amazon RDS é o banco relacional correto e há criptografia. Porém, a categoria é Missão crítica e o anexo não comprova backup e recuperação de desastre, exigência que passou a valer no Dia 3.'
+      },
+      {
+        key:'juliana', avatar:'👩‍✈️', name:'Juliana Reis', org:'Aeroporto Nuvem', idCode:'BR-7124',
+        category:'Missão crítica', validUntil:'2026-11-11', purpose:'Orquestrar contêineres', service:'Amazon EKS',
+        region:'sa-east-1', support:'Business', crypto:true, backup:true,
+        request:'Precisamos orquestrar os microsserviços do painel de voos.',
+        note:'Painel de voos e alocação de equipes em contêineres.',
+        learn:'Amazon EKS orquestra contêineres com Kubernetes. A missão crítica está regular: criptografia e backup comprovados no anexo e suporte Business no formulário.'
+      },
+      {
+        key:'karen', avatar:'👩‍🔬', name:'Karen Souza', org:'Instituto Dados Vivos', idCode:'BR-7290',
+        category:'Dados sensíveis', validUntil:'2026-06-15', purpose:'Descobrir dados sensíveis no S3', service:'Amazon Macie',
+        region:'sa-east-1', support:'Business', crypto:true, backup:false,
+        request:'Queremos mapear onde há dados pessoais nos nossos buckets.',
+        note:'Varredura de buckets com dados pessoais de clientes.',
+        learn:'Amazon Macie usa machine learning para descobrir e classificar dados sensíveis no Amazon S3. A criptografia em repouso está comprovada; a regra de backup vale só para Missão crítica.'
+      },
+      {
+        key:'lucas', avatar:'🧑‍💼', name:'Lucas Ferreira', org:'Prefeitura Digital', idCode:'BR-7388',
+        category:'Padrão', validUntil:'2026-03-01', purpose:'Fila de mensagens', service:'Amazon SQS',
+        region:'sa-east-1', support:'Basic', crypto:false, backup:false,
+        request:'Os sistemas da prefeitura precisam enfileirar solicitações.',
+        note:'Protocolos e solicitações de cidadãos em fila.',
+        learn:'Amazon SQS é o serviço de filas de mensagens que desacopla componentes. O serviço está correto, mas o passaporte venceu em 01/03/2026, antes do turno de 05/03/2026.'
+      }
+    ]
+  },
+  {
+    date:'2026-03-06', title:'Residência de dados',
+    applicants:[
+      {
+        key:'marina', avatar:'👩‍💻', name:'Marina Alves', org:'HealthTech Vida', idCode:'BR-8012',
+        category:'Dados sensíveis', validUntil:'2026-10-25', purpose:'Banco de dados relacional', service:'Amazon RDS',
+        region:'us-east-1', support:'Business', crypto:true, backup:true,
+        request:'Nosso app de saúde precisa de um banco com dados de pacientes.',
+        note:'Dados de pacientes para agendamento e prontuário.',
+        learn:'Amazon RDS é o banco relacional adequado e a criptografia está comprovada. A partir do Dia 4, dados sensíveis só podem ser processados em sa-east-1 (São Paulo); us-east-1 (Virgínia do Norte) viola essa regra.'
+      },
+      {
+        key:'nathan', avatar:'🎬', name:'Nathan Costa', org:'Streaming CineNuvem', idCode:'BR-8144',
+        category:'Padrão', validUntil:'2026-08-08', purpose:'CDN global', service:'Amazon CloudFront',
+        region:'us-east-1', support:'Business', crypto:true, backup:false,
+        request:'Queremos cache global para os pôsteres e vídeos do streaming.',
+        note:'Pôsteres e catálogo de vídeos sob demanda.',
+        learn:'Amazon CloudFront é a CDN global para cache e entrega de conteúdo. A regra de residência em sa-east-1 vale apenas para Dados sensíveis; como a categoria é Padrão, us-east-1 é permitida.'
+      },
+      {
+        key:'olivia', avatar:'👩‍💼', name:'Olívia Martins', org:'Fintech PIX Ágil', idCode:'BR-8250',
+        category:'Dados sensíveis', validUntil:'2026-12-12', purpose:'Detectar ameaças em contas e cargas', service:'Amazon GuardDuty',
+        region:'sa-east-1', support:'Enterprise', crypto:true, backup:true,
+        request:'Precisamos monitorar ameaças na conta que movimenta dados financeiros.',
+        note:'Monitoramento contínuo de ameaças na conta de pagamentos.',
+        learn:'Amazon GuardDuty detecta ameaças e atividades suspeitas em contas e cargas de trabalho. Dados sensíveis com criptografia em repouso e processamento em sa-east-1 atendem às regras.'
+      },
+      {
+        key:'paulo', avatar:'🧑‍🔧', name:'Paulo Henrique', org:'Frota Norte', idCode:'BR-8377',
+        category:'Missão crítica', validUntil:'2026-07-03', purpose:'Armazenar arquivos e backups', service:'Amazon S3',
+        region:'sa-east-1', support:'Business', crypto:true, backup:false,
+        request:'O rastreamento da frota não pode perder dados se algo falhar.',
+        note:'Telemetria e backups do rastreamento da frota.',
+        learn:'Amazon S3 é o armazenamento de objetos adequado e há criptografia em repouso. O anexo, porém, não comprova backup e recuperação de desastre, exigência para Missão crítica desde o Dia 3.'
+      }
+    ]
+  },
+  {
+    date:'2026-03-07', title:'Suporte e fechamento',
+    applicants:[
+      {
+        key:'quiteria', avatar:'👩‍⚕️', name:'Quitéria Lopes', org:'Rede Hospitalar Santa Nuvem', idCode:'BR-9001',
+        category:'Missão crítica', validUntil:'2026-11-20', purpose:'Máquinas virtuais', service:'Amazon EC2',
+        region:'sa-east-1', support:'Basic', crypto:true, backup:true,
+        request:'Os prontuários eletrônicos rodam em servidores virtuais e não podem parar.',
+        note:'Prontuário eletrônico e agenda médica; operação 24 horas.',
+        learn:'Amazon EC2 é o serviço de máquinas virtuais e o anexo comprova criptografia e backup. A partir do Dia 5, Missão crítica exige suporte Business ou Enterprise; o plano Basic não é suficiente.'
+      },
+      {
+        key:'rafael', avatar:'🧑‍💼', name:'Rafael Dias', org:'Marketplace Sul', idCode:'BR-9120',
+        category:'Missão crítica', validUntil:'2026-09-09', purpose:'Banco de dados NoSQL', service:'Amazon DynamoDB',
+        region:'sa-east-1', support:'Business', crypto:true, backup:true,
+        request:'O carrinho de compras precisa de um banco NoSQL rápido e escalável.',
+        note:'Carrinho e catálogo de produtos com picos de acesso.',
+        learn:'Amazon DynamoDB é o banco NoSQL gerenciado, indicado para alta escala e baixa latência. Com suporte Business, criptografia e backup comprovados, a missão crítica está regular.'
+      },
+      {
+        key:'sofia', avatar:'👩‍🎨', name:'Sofia Cardoso', org:'Agência Histórias', idCode:'BR-9240',
+        category:'Dados sensíveis', validUntil:'2026-02-28', purpose:'Consultar dados no S3 com SQL', service:'Amazon Athena',
+        region:'sa-east-1', support:'Basic', crypto:false, backup:true,
+        request:'Queremos analisar com SQL os dados de campanha guardados no S3.',
+        note:'Dados de campanhas com nomes e contatos de clientes.',
+        learn:'Amazon Athena consulta dados no Amazon S3 com SQL. Há duas irregularidades: o passaporte venceu em 28/02/2026 e dados sensíveis exigem criptografia em repouso, que o anexo não comprova. Qualquer uma das duas fundamenta a recusa.'
+      },
+      {
+        key:'tiago', avatar:'🧑‍🏭', name:'Tiago Moreira', org:'Logística Expressa', idCode:'BR-9365',
+        category:'Padrão', validUntil:'2027-02-01', purpose:'Gerenciar custos e orçamentos', service:'AWS Budgets',
+        region:'us-east-1', support:'Basic', crypto:false, backup:false,
+        request:'A diretoria quer alertas quando os gastos passarem do orçamento.',
+        note:'Controle mensal de gastos por centro de custo.',
+        learn:'AWS Budgets define orçamentos e envia alertas quando os custos ou o uso se aproximam do limite. A categoria é Padrão, então criptografia, backup, região e suporte especiais não se aplicam.'
+      }
+    ]
+  }
+];
+
+/* ================= REGRAS E CONTEÚDO ================= */
+function activeRules(dayIndex){ return RULES.filter(r => r.since <= dayIndex + 1); }
+function newRuleForDay(dayNumber){ return RULES.find(r => r.since === dayNumber) || null; }
+function violationsFor(app, dayIndex){
+  const day = DAYS[dayIndex];
+  const active = k => RULE_BY_KEY[k].since <= dayIndex + 1;
+  const out = [];
+  if (active('validade') && app.validUntil < day.date) out.push('validade');
+  if (active('divergencia') && (formNameOf(app) !== app.name || formIdOf(app) !== app.idCode)) out.push('divergencia');
+  const expected = serviceFor(app.purpose);
+  if (active('servico') && expected && app.service !== expected) out.push('servico');
+  if (active('cripto') && app.category === 'Dados sensíveis' && !app.crypto) out.push('cripto');
+  if (active('backup') && app.category === 'Missão crítica' && !app.backup) out.push('backup');
+  if (active('regiao') && app.category === 'Dados sensíveis' && app.region !== 'sa-east-1') out.push('regiao');
+  if (active('suporte') && app.category === 'Missão crítica' && !['Business', 'Enterprise'].includes(app.support)) out.push('suporte');
+  return out;
+}
+function gradeFor(acc){
+  if (acc >= 100) return {emoji:'🏆', title:'Lenda da Fronteira', key:'lenda'};
+  if (acc >= 85) return {emoji:'🥇', title:'Inspetor Sênior', key:'senior'};
+  if (acc >= 70) return {emoji:'🎖️', title:'Inspetor Aprovado', key:'aprovado'};
+  if (acc >= 50) return {emoji:'📘', title:'Inspetor em Treinamento', key:'treinamento'};
+  return {emoji:'📚', title:'Precisa reciclar', key:'reciclar'};
+}
+
+/* ================= SOM ================= */
+const sfx = (() => {
+  let ctx = null, muted = false, musicTimer = null, step = 0, audioPaused = false, resumeMusic = false;
+  try { muted = localStorage.getItem('nuvemMute') === '1'; } catch(e){}
+  function ac(){
+    if (audioPaused) return null;
+    try {
+      if (!ctx){
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    } catch(e){ return null; }
+  }
+  function tone(freq, dur, type, vol, delay){
+    if (muted) return;
+    const c = ac(); if (!c) return;
+    try {
+      const t0 = c.currentTime + (delay || 0);
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.02), t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.max(0.03, dur));
+      o.connect(g); g.connect(c.destination);
+      o.start(t0); o.stop(t0 + dur + 0.04);
+    } catch(e){}
+  }
+  function sweep(f1, f2, dur, vol, type, delay){
+    if (muted) return;
+    const c = ac(); if (!c) return;
+    try {
+      const t0 = c.currentTime + (delay || 0);
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'triangle';
+      o.frequency.setValueAtTime(f1, t0);
+      o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.03), t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t0); o.stop(t0 + dur + 0.04);
+    } catch(e){}
+  }
+  function noise(dur, vol, delay){
+    if (muted) return;
+    const c = ac(); if (!c) return;
+    try {
+      const t0 = c.currentTime + (delay || 0);
+      const len = Math.max(1, Math.floor(c.sampleRate * dur));
+      const buf = c.createBuffer(1, len, c.sampleRate), data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.setValueAtTime(900, t0);
+      g.gain.setValueAtTime(vol || 0.02, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.buffer = buf; src.connect(f); f.connect(g); g.connect(c.destination);
+      src.start(t0); src.stop(t0 + dur + 0.02);
+    } catch(e){}
+  }
+  const notes = [196, 246.94, 293.66, 261.63, 220, 246.94, 174.61, 220];
+  function startMusic(){
+    if (musicTimer) return;
+    if (audioPaused){ resumeMusic = true; return; }
+    step = 0;
+    musicTimer = setInterval(() => {
+      if (muted || audioPaused){ step++; return; }
+      const f = notes[step % notes.length];
+      tone(f, 1.5, 'sine', 0.0065);
+      if (step % 4 === 2) tone(f * 1.5, 0.5, 'triangle', 0.0035);
+      if (step % 4 === 0) noise(0.08, 0.008);
+      step++;
+    }, 1500);
+  }
+  function stopMusic(){ if (musicTimer){ clearInterval(musicTimer); musicTimer = null; } }
+  function pauseAudio(){
+    if (audioPaused) return;
+    resumeMusic = !!musicTimer;
+    stopMusic();
+    audioPaused = true;
+    try { if (ctx && ctx.state === 'running') ctx.suspend(); } catch(e){}
+    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch(e){}
+  }
+  function resumeAudio(){
+    if (!audioPaused) return;
+    audioPaused = false;
+    try { if (ctx && ctx.state === 'suspended') ctx.resume(); } catch(e){}
+    const wasOn = resumeMusic;
+    resumeMusic = false;
+    if (wasOn && !muted) startMusic();
+  }
+  function toggleMute(){
+    muted = !muted;
+    try { localStorage.setItem('nuvemMute', muted ? '1' : '0'); } catch(e){}
+    return muted;
+  }
+  return {
+    unlock: () => { ac(); }, startMusic, stopMusic, pauseAudio, resumeAudio,
+    hubPauseAudio: pauseAudio, hubResumeAudio: resumeAudio,
+    toggleMute, isMuted: () => muted, isAudioPaused: () => audioPaused,
+    click: () => tone(520, 0.05, 'sine', 0.016),
+    tab: () => tone(620, 0.04, 'triangle', 0.014),
+    paper: () => noise(0.12, 0.026),
+    next: () => { tone(440, 0.06, 'sine', 0.018); tone(554.37, 0.08, 'sine', 0.018, 0.06); },
+    stampApprove: () => { sweep(240, 90, 0.12, 0.06, 'triangle'); tone(783.99, 0.12, 'sine', 0.02, 0.08); },
+    stampDeny: () => { sweep(200, 70, 0.16, 0.07, 'sawtooth'); noise(0.1, 0.04, 0.02); },
+    day: () => { [392, 493.88, 587.33].forEach((f, i) => tone(f, 0.16, 'triangle', 0.024, i * 0.08)); },
+    win: () => { [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.25, 'triangle', 0.032, i * 0.11)); },
+    low: () => { [330, 293.66, 246.94, 196].forEach((f, i) => tone(f, 0.26, 'triangle', 0.028, i * 0.13)); },
+    error: () => tone(170, 0.12, 'sawtooth', 0.022)
+  };
+})();
+
+/* ================= ESTADO ================= */
+function loadBest(){
+  try {
+    const b = JSON.parse(localStorage.getItem('nuvemFronteiraBest') || 'null');
+    if (b && typeof b.accuracy === 'number' && typeof b.money === 'number') return b;
+  } catch(e){}
+  return null;
+}
+const state = {
+  playing:false, paused:false, finished:false,
+  dayIndex:0, queueIndex:0, doc:'passport', stage:'inspect', selectedReason:null,
+  lastResult:null, money:START_MONEY, correct:0, total:0,
+  dayResults:[], results:[], dayEarned:0, best:loadBest(), newBest:false
+};
+let hubAutoPaused = false;
+let hiddenAutoPaused = false;
+window.__nuvemGamePaused = false;
+
+/* ================= ACESSIBILIDADE ================= */
+const A11Y_KEY = 'nuvemA11y';
+const a11y = {contrast:false, big:false, nomotion:false};
+try { Object.assign(a11y, JSON.parse(localStorage.getItem(A11Y_KEY) || '{}')); } catch(e){}
+let a11yLastFocus = null;
+function applyA11y(){
+  document.body.classList.toggle('a11y-contrast', !!a11y.contrast);
+  document.body.classList.toggle('a11y-big', !!a11y.big);
+  document.body.classList.toggle('a11y-nomotion', !!a11y.nomotion);
+  $$('[data-a11y]').forEach(i => { i.checked = !!a11y[i.dataset.a11y]; });
+  try { localStorage.setItem(A11Y_KEY, JSON.stringify(a11y)); } catch(e){}
+}
+function syncInert(){
+  const a11yOpen = $('#a11yPanel').classList.contains('open');
+  const openOv = openOverlay();
+  const hud = document.querySelector('.hud'), main = $('#main');
+  if (a11yOpen){
+    hud.inert = true; main.inert = true;
+    $$('.overlay').forEach(o => { o.inert = true; });
+    $('#a11yPanel').inert = false;
+  } else {
+    $('#a11yPanel').inert = true;
+    hud.inert = !!openOv; main.inert = !!openOv;
+    $$('.overlay').forEach(o => { o.inert = o !== openOv; });
+  }
+}
+function openA11y(trigger){
+  a11yLastFocus = trigger || document.activeElement;
+  $('#a11yPanel').classList.add('open');
+  $('#btnA11y').setAttribute('aria-expanded', 'true');
+  syncInert();
+  $('#a11yClose').focus();
+}
+function closeA11y(){
+  $('#a11yPanel').classList.remove('open');
+  $('#btnA11y').setAttribute('aria-expanded', 'false');
+  syncInert();
+  if (a11yLastFocus && a11yLastFocus.focus && document.contains(a11yLastFocus)) a11yLastFocus.focus({preventScroll:true});
+  else $('#btnA11y').focus({preventScroll:true});
+}
+$('#btnA11y').addEventListener('click', e => openA11y(e.currentTarget));
+$('#btnA11yStart').addEventListener('click', e => openA11y(e.currentTarget));
+$('#btnA11yPause').addEventListener('click', e => openA11y(e.currentTarget));
+$('#btnA11yReport').addEventListener('click', e => openA11y(e.currentTarget));
+$('#btnA11yResult').addEventListener('click', e => openA11y(e.currentTarget));
+$('#a11yClose').addEventListener('click', closeA11y);
+$$('[data-a11y]').forEach(i => i.addEventListener('change', () => { a11y[i.dataset.a11y] = i.checked; applyA11y(); }));
+
+/* ================= PONTE DO HUB ================= */
+function goHub(){
+  if (window.parent && window.parent !== window){
+    try { window.parent.postMessage({type:'nuvem:hub'}, '*'); return; } catch(e){}
+  }
+  window.location.href = '../index.html';
+}
+function hubPause(){
+  if (window.__nuvemGamePaused) return;
+  window.__nuvemGamePaused = true;
+  sfx.hubPauseAudio();
+  if (state.playing && !state.paused && !openOverlay()){
+    hubAutoPaused = true;
+    pauseGame(true);
+  }
+}
+function hubResume(){
+  if (!window.__nuvemGamePaused) return;
+  window.__nuvemGamePaused = false;
+  if (hubAutoPaused){
+    hubAutoPaused = false;
+    if (state.playing && state.paused) resumeGame();
+    else sfx.hubResumeAudio();
+  } else if (!state.paused){
+    sfx.hubResumeAudio();
+  }
+}
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (!d || typeof d !== 'object') return;
+  if (d.type === 'nuvem:pause') hubPause();
+  else if (d.type === 'nuvem:resume') hubResume();
+});
+$('#btnHub').addEventListener('click', goHub);
+$('#btnHubPause').addEventListener('click', goHub);
+$('#btnHubReport').addEventListener('click', goHub);
+$('#btnHubResult').addEventListener('click', goHub);
+
+/* ================= UI E RENDERIZAÇÃO ================= */
+const OVERLAY_IDS = ['startScreen', 'pauseScreen', 'reportScreen', 'resultScreen'];
+const INSPECT_MSG = 'Confira os três documentos e compare com o Livro de Regras.';
+
+function openOverlay(){ return $$('.overlay').find(o => !o.hidden) || null; }
+function showOverlay(id){
+  OVERLAY_IDS.forEach(k => { const el = $('#' + k); if (el) el.hidden = k !== id; });
+  syncInert();
+  if (id){
+    const first = $('#' + id).querySelector('button:not([hidden]):not(:disabled)');
+    if (first) setTimeout(() => { try { first.focus({preventScroll:true}); } catch(e){} }, 40);
+  }
+}
+function syncMuteBtn(muted){
+  const b = $('#btnMute');
+  b.textContent = muted ? '🔇' : '🎵';
+  b.title = muted ? 'Som desligado' : 'Som ligado';
+  b.setAttribute('aria-label', muted ? 'Ligar som' : 'Desligar som');
+}
+function setDeskMsg(text, kind){
+  const el = $('#deskMsg');
+  el.textContent = text;
+  el.className = 'deskMsg' + (kind ? ' ' + kind : '');
+}
+function currentDay(){ return DAYS[state.dayIndex]; }
+function currentApplicant(){
+  const d = currentDay();
+  return d ? d.applicants[Math.min(state.queueIndex, d.applicants.length - 1)] : null;
+}
+
+function renderGuide(){
+  $('#serviceGuide').innerHTML = GUIDE.map(g =>
+    '<div class="guideGroup"><h3>' + esc(g.group) + '</h3><ul>' +
+    g.items.map(it =>
+      '<li><span class="gPurpose">' + esc(it.purpose) + '</span><span class="gArrow" aria-hidden="true">→</span><span class="gService">' + esc(it.service) + '</span></li>'
+    ).join('') +
+    '</ul></div>'
+  ).join('');
+}
+
+function renderHud(){
+  const day = currentDay();
+  const total = day.applicants.length;
+  $('#statDay').textContent = (state.dayIndex + 1) + '/' + DAYS.length;
+  $('#statQueue').textContent = Math.min(state.queueIndex + 1, total) + '/' + total;
+  $('#statScore').textContent = state.correct + '/' + state.total;
+  $('#statMoney').textContent = money(state.money);
+  $('#statBest').textContent = state.best ? state.best.accuracy + '%' : '—';
+}
+
+function renderApplicant(){
+  const day = currentDay(), app = currentApplicant();
+  if (!app) return;
+  $('#dayPill').textContent = 'Dia ' + (state.dayIndex + 1) + ' · ' + fmtDate(day.date);
+  $('#queuePill').textContent = 'Viajante ' + (state.queueIndex + 1) + ' de ' + day.applicants.length;
+  $('#avatar').textContent = app.avatar;
+  $('#speech').textContent = '“' + app.request + '”';
+  $('#applicantName').textContent = app.name;
+  $('#applicantOrg').textContent = app.org + ' · pede entrada no Posto 07';
+}
+
+function renderTabs(){
+  const docs = ['passport', 'form', 'annex'];
+  $$('.docTab').forEach(b => {
+    const on = b.dataset.doc === state.doc;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  $('#docCounter').textContent = (docs.indexOf(state.doc) + 1) + '/3';
+  const labelId = state.doc === 'passport' ? 'tabPassport' : state.doc === 'form' ? 'tabForm' : 'tabAnnex';
+  $('#docView').setAttribute('aria-labelledby', labelId);
+}
+
+function renderDoc(flip){
+  const app = currentApplicant();
+  if (!app) return;
+  const paper = $('#docView');
+  paper.dataset.doc = state.doc;
+  let html = '';
+  if (state.doc === 'passport'){
+    html =
+      '<div class="docHead"><div><span class="docKicker">REPÚBLICA DA NUVEM · DOCUMENTO DE VIAGEM</span><h3>Passaporte de Operação</h3></div><span class="docEmoji" aria-hidden="true">🛂</span></div>' +
+      '<div class="passportBody">' +
+        '<div class="passportPhoto" aria-hidden="true"><span>' + app.avatar + '</span><small>' + esc(app.category) + '</small></div>' +
+        '<dl class="docFields">' +
+          '<div class="span2"><dt>Titular</dt><dd class="big">' + esc(app.name) + '</dd></div>' +
+          '<div><dt>Nº do passaporte</dt><dd class="mono">' + esc(app.idCode) + '</dd></div>' +
+          '<div><dt>Categoria de entrada</dt><dd>' + esc(app.category) + '</dd></div>' +
+          '<div><dt>Válido até</dt><dd class="mono strong">' + fmtDate(app.validUntil) + '</dd></div>' +
+          '<div><dt>Organização</dt><dd>' + esc(app.org) + '</dd></div>' +
+        '</dl>' +
+      '</div>' +
+      '<div class="docFoot"><span>Válido para um único pedido de operação na Nuvem.</span><span class="docSign">Assinatura do titular</span></div>';
+  } else if (state.doc === 'form'){
+    html =
+      '<div class="docHead"><div><span class="docKicker">POSTO 07 · ENTRADA NA NUVEM</span><h3>Formulário de entrada</h3></div><span class="docEmoji" aria-hidden="true">📋</span></div>' +
+      '<dl class="docFields">' +
+        '<div><dt>Responsável</dt><dd class="strong">' + esc(formNameOf(app)) + '</dd></div>' +
+        '<div><dt>ID do responsável</dt><dd class="mono">' + esc(formIdOf(app)) + '</dd></div>' +
+        '<div><dt>Organização</dt><dd>' + esc(app.org) + '</dd></div>' +
+        '<div><dt>Categoria declarada</dt><dd>' + esc(app.category) + '</dd></div>' +
+        '<div><dt>Serviço solicitado</dt><dd class="strong">' + esc(app.service) + '</dd></div>' +
+        '<div><dt>Finalidade declarada</dt><dd>' + esc(app.purpose) + '</dd></div>' +
+        '<div><dt>Região de processamento</dt><dd>' + esc(regionLabel(app.region)) + '</dd></div>' +
+        '<div><dt>Plano de suporte</dt><dd>' + esc(app.support) + '</dd></div>' +
+      '</dl>' +
+      '<div class="docFoot"><span>Declaro que as informações acima são verdadeiras.</span><span class="docSign">Responsável pelo pedido</span></div>';
+  } else {
+    const yn = v => '<b class="yn ' + (v ? 'yes' : 'no') + '">' + (v ? 'Sim' : 'Não') + '</b>';
+    html =
+      '<div class="docHead"><div><span class="docKicker">DOCUMENTO COMPLEMENTAR · EQUIPE TÉCNICA</span><h3>Anexo técnico</h3></div><span class="docEmoji" aria-hidden="true">📎</span></div>' +
+      '<div class="annexChecks">' +
+        '<div class="checkRow"><span>🔐 Criptografia em repouso (KMS)</span>' + yn(!!app.crypto) + '</div>' +
+        '<div class="checkRow"><span>💾 Backup e recuperação de desastre</span>' + yn(!!app.backup) + '</div>' +
+      '</div>' +
+      '<div class="annexNote"><h4>Observações do solicitante</h4><p>' + esc(app.note) + '</p></div>' +
+      '<div class="docFoot"><span>As comprovações acima acompanham o pedido de entrada.</span><span class="docSign">Arquitetura de Soluções</span></div>';
+  }
+  paper.innerHTML = html;
+  if (flip){
+    paper.classList.remove('flip');
+    void paper.offsetWidth;
+    paper.classList.add('flip');
+  }
+}
+
+function renderRules(){
+  const rules = activeRules(state.dayIndex);
+  const dayNumber = state.dayIndex + 1;
+  const newRule = newRuleForDay(dayNumber);
+  $('#ruleCount').textContent = rules.length + (rules.length === 1 ? ' regra' : ' regras');
+  $('#ruleHint').textContent = newRule
+    ? 'Entrou em vigor hoje: ' + newRule.title + '. As regras dos dias anteriores continuam valendo.'
+    : 'Regras base do posto: valem para todos os viajantes de hoje.';
+  $('#ruleList').innerHTML = rules.map((r, i) => {
+    const isNew = r.since === dayNumber;
+    return '<li class="ruleItem' + (isNew ? ' new' : '') + '">' +
+      '<span class="ruleNum" aria-hidden="true">' + (i + 1) + '</span>' +
+      '<div><b>' + r.icon + ' ' + esc(r.title) + (isNew ? ' <span class="newTag">NOVA</span>' : '') + '</b>' +
+      '<p>' + esc(r.text) + '</p></div></li>';
+  }).join('');
+}
+
+function renderReasons(){
+  const panel = $('#reasonPanel');
+  const show = state.stage === 'reason';
+  panel.hidden = !show;
+  if (!show) return;
+  $('#reasonList').innerHTML = REASONS.map(r => {
+    const sel = state.selectedReason === r.key;
+    return '<label class="reasonOpt' + (sel ? ' sel' : '') + '">' +
+      '<input type="radio" name="denyReason" value="' + r.key + '"' + (sel ? ' checked' : '') + '>' +
+      '<span><b>' + r.icon + ' ' + esc(r.label) + '</b><small>' + esc(r.hint) + '</small></span></label>';
+  }).join('');
+  $('#btnConfirmDeny').disabled = !state.selectedReason;
+}
+
+function renderStamp(animate){
+  const el = $('#stampSeal');
+  if (state.stage === 'result' && state.lastResult){
+    const wantText = state.lastResult.approved ? 'LIBERADO' : 'NEGADO';
+    const wantCls = 'stampSeal show ' + (state.lastResult.approved ? 'approved' : 'denied');
+    if (animate || el.textContent !== wantText || el.className !== wantCls){
+      el.textContent = wantText;
+      el.className = 'stampSeal';
+      if (animate) void el.offsetWidth;
+      el.className = wantCls;
+    }
+  } else if (el.className !== 'stampSeal' || el.textContent !== ''){
+    el.className = 'stampSeal';
+    el.textContent = '';
+  }
+}
+
+function renderStageUI(){
+  const result = state.stage === 'result';
+  $('#decisionBar').hidden = result;
+  $('#nextBar').hidden = !result;
+  $('#btnApprove').disabled = state.stage !== 'inspect';
+  $('#btnDeny').disabled = state.stage !== 'inspect';
+  if (result){
+    const total = currentDay().applicants.length;
+    $('#btnNext').textContent = state.queueIndex >= total - 1 ? 'Fechar o turno e ver relatório 📋' : 'Próximo viajante ▶';
+  }
+}
+
+function renderAll(flipDoc){
+  renderHud();
+  renderApplicant();
+  renderTabs();
+  renderDoc(!!flipDoc);
+  renderRules();
+  renderReasons();
+  renderStamp(false);
+  renderStageUI();
+}
+
+/* ================= FLUXO DO PLANTÃO ================= */
+function canAct(){
+  return state.playing && !state.paused && !window.__nuvemGamePaused && !openOverlay();
+}
+function focusSoon(sel, scroll){
+  setTimeout(() => {
+    try {
+      const el = $(sel);
+      if (!el) return;
+      if (scroll) el.focus(); else el.focus({preventScroll:true});
+    } catch(e){}
+  }, 60);
+}
+function focusDesk(){ focusSoon('#tabPassport'); }
+function focusNext(){ focusSoon('#btnNext'); }
+
+function startJourney(){
+  hubAutoPaused = false; hiddenAutoPaused = false;
+  state.playing = true; state.paused = false; state.finished = false;
+  state.dayIndex = 0; state.queueIndex = 0; state.doc = 'passport'; state.stage = 'inspect'; state.selectedReason = null;
+  state.lastResult = null; state.money = START_MONEY; state.correct = 0; state.total = 0;
+  state.dayResults = []; state.results = []; state.dayEarned = 0; state.newBest = false;
+  window.__nuvemGamePaused = false;
+  sfx.unlock();
+  showOverlay(null);
+  renderAll(true);
+  setDeskMsg(INSPECT_MSG);
+  sfx.paper();
+  sfx.startMusic();
+  focusDesk();
+}
+
+function startDay(dayIndex){
+  state.dayIndex = Math.max(0, Math.min(DAYS.length - 1, dayIndex));
+  state.queueIndex = 0;
+  state.dayResults = [];
+  state.dayEarned = 0;
+  state.doc = 'passport';
+  state.stage = 'inspect';
+  state.selectedReason = null;
+  state.lastResult = null;
+  state.playing = true;
+  state.paused = false;
+  showOverlay(null);
+  renderAll(true);
+  setDeskMsg(INSPECT_MSG);
+  sfx.paper();
+  sfx.startMusic();
+  focusDesk();
+}
+
+function selectDoc(key){
+  if (!canAct() || state.stage !== 'inspect') return;
+  if (!['passport', 'form', 'annex'].includes(key) || key === state.doc) return;
+  state.doc = key;
+  renderTabs();
+  renderDoc(true);
+  sfx.tab();
+}
+function cycleDoc(dir){
+  if (!canAct() || state.stage !== 'inspect') return;
+  const docs = ['passport', 'form', 'annex'];
+  const i = docs.indexOf(state.doc);
+  selectDoc(docs[(i + dir + docs.length) % docs.length]);
+}
+
+function openReason(){
+  if (!canAct() || state.stage !== 'inspect') return;
+  state.stage = 'reason';
+  state.selectedReason = null;
+  renderReasons();
+  renderStageUI();
+  setDeskMsg('Escolha o motivo da recusa e confirme o carimbo vermelho.', 'warn');
+  sfx.paper();
+  focusSoon('#reasonList input[name="denyReason"]', true);
+}
+function cancelReason(){
+  if (state.stage !== 'reason') return;
+  state.stage = 'inspect';
+  state.selectedReason = null;
+  renderReasons();
+  renderStageUI();
+  setDeskMsg(INSPECT_MSG);
+  sfx.click();
+  focusSoon('#btnDeny');
+}
+
+function judge(approved, reasonKey){
+  const app = currentApplicant();
+  if (!app) return;
+  const viols = violationsFor(app, state.dayIndex);
+  const correctDecision = approved ? viols.length === 0 : viols.length > 0;
+  const validReason = !approved ? viols.includes(reasonKey) : false;
+  const correct = approved ? correctDecision : (correctDecision && validReason);
+  const pay = correct ? (approved ? PAY_APPROVE : PAY_DENY) : 0;
+  const result = {
+    key: app.key, dayIndex: state.dayIndex, name: app.name, org: app.org, avatar: app.avatar, category: app.category,
+    approved: !!approved, reason: reasonKey || null, correct: !!correct, correctDecision: !!correctDecision,
+    violations: viols.slice(), pay: pay, learn: app.learn, purpose: app.purpose, service: app.service,
+    expectedService: serviceFor(app.purpose)
+  };
+  state.lastResult = result;
+  state.dayResults.push(result);
+  state.results.push(result);
+  state.total++;
+  if (correct){
+    state.correct++;
+    state.money += pay;
+    state.dayEarned += pay;
+  }
+  state.stage = 'result';
+  state.selectedReason = null;
+  renderHud();
+  renderReasons();
+  renderStageUI();
+  renderStamp(true);
+  if (approved) sfx.stampApprove(); else sfx.stampDeny();
+  const last = state.queueIndex >= currentDay().applicants.length - 1;
+  setDeskMsg(last ? 'Carimbo aplicado. Feche o turno para ver o relatório.' : 'Carimbo aplicado. Continue para chamar o próximo viajante.');
+  focusNext();
+}
+function tryApprove(){
+  if (!canAct() || state.stage !== 'inspect') return;
+  judge(true, null);
+}
+function confirmDeny(){
+  if (!canAct() || state.stage !== 'reason' || !state.selectedReason) return;
+  judge(false, state.selectedReason);
+}
+
+function nextApplicant(){
+  if (!canAct() || state.stage !== 'result') return;
+  const total = currentDay().applicants.length;
+  if (state.queueIndex < total - 1){
+    state.queueIndex++;
+    state.doc = 'passport';
+    state.stage = 'inspect';
+    state.selectedReason = null;
+    state.lastResult = null;
+    renderAll(true);
+    setDeskMsg(INSPECT_MSG);
+    sfx.next();
+    sfx.paper();
+    focusDesk();
+  } else {
+    endDay();
+  }
+}
+
+function resultItemHTML(r){
+  const reason = r.reason ? reasonLabel(r.reason) : '';
+  const vlabels = r.violations.map(reasonLabel).join(' · ');
+  let line = '';
+  if (r.correct){
+    line = '<b>Decisão:</b> ' + (r.approved ? 'Liberar' : 'Negar — ' + esc(reason)) + ' · correta.';
+  } else if (r.approved){
+    line = '<b>Sua decisão:</b> Liberar · <b>Correta:</b> Negar' + (vlabels ? ' (' + esc(vlabels) + ')' : '') + '.';
+  } else if (!r.violations.length){
+    line = '<b>Sua decisão:</b> Negar — ' + esc(reason) + ' · <b>Correta:</b> Liberar (não havia irregularidade).';
+  } else {
+    line = '<b>Sua decisão:</b> Negar — ' + esc(reason) + ' · <b>Correta:</b> Negar por ' + esc(vlabels) + '. O motivo escolhido não se aplica a este caso.';
+  }
+  const violLine = r.violations.length ? 'Irregularidades: ' + esc(vlabels) + '.' : 'Nenhuma irregularidade.';
+  return '<div class="resItem ' + (r.correct ? 'ok' : 'bad') + '">' +
+    '<div class="resItemHead"><span class="rEmoji" aria-hidden="true">' + (r.correct ? '✅' : '❌') + '</span>' +
+    '<div class="rWho"><b>' + esc(r.name) + '</b><small>' + esc(r.org) + ' · ' + esc(r.category) + '</small></div>' +
+    '<span class="resPay' + (r.pay ? '' : ' zero') + '">' + (r.pay ? '+' + money(r.pay) : 'sem pagamento') + '</span></div>' +
+    '<p class="resLine">' + line + '</p>' +
+    '<p class="resLine"><b>' + violLine + '</b></p>' +
+    '<p class="resWhy"><b>Por quê:</b> ' + esc(r.learn) + '</p>' +
+  '</div>';
+}
+
+function renderReport(){
+  const day = currentDay();
+  const total = day.applicants.length;
+  const correct = state.dayResults.filter(r => r.correct).length;
+  const wrong = total - correct;
+  const nextDayData = DAYS[state.dayIndex + 1] || null;
+  $('#reportEmoji').textContent = correct === total ? '🌟' : (correct >= Math.ceil(total / 2) ? '📋' : '🧐');
+  $('#reportTag').textContent = 'Dia ' + (state.dayIndex + 1) + ' · ' + fmtDate(day.date);
+  $('#reportLead').textContent = correct === total
+    ? 'Turno impecável: ' + correct + ' de ' + total + ' decisões corretas. Seu caixa recebeu ' + money(state.dayEarned) + ' e pagou ' + money(DAY_COST) + ' de custos do posto.'
+    : correct + ' de ' + total + ' decisões corretas (' + wrong + (wrong === 1 ? ' erro' : ' erros') + '). Leia abaixo o porquê de cada caso: os erros custam caro no caixa e no aprendizado.';
+  $('#reportGrid').innerHTML =
+    '<div class="resCell"><b>' + correct + '/' + total + '</b><span>acertos</span></div>' +
+    '<div class="resCell"><b>+' + money(state.dayEarned) + '</b><span>ganhos</span></div>' +
+    '<div class="resCell"><b>−' + money(DAY_COST) + '</b><span>custo do posto</span></div>' +
+    '<div class="resCell"><b>' + money(state.money) + '</b><span>caixa</span></div>';
+  $('#reportList').innerHTML = state.dayResults.map(r => resultItemHTML(r)).join('');
+  const nextRule = nextDayData ? newRuleForDay(state.dayIndex + 2) : null;
+  const nextEl = $('#reportNextRule');
+  if (nextDayData && nextRule){
+    nextEl.hidden = false;
+    nextEl.innerHTML = '⚠️ <b>Amanhã entra em vigor:</b> ' + nextRule.icon + ' ' + esc(nextRule.title) + ' — ' + esc(nextRule.text);
+  } else if (!nextDayData){
+    nextEl.hidden = false;
+    nextEl.innerHTML = '🏁 <b>Último turno concluído.</b> Continue para ver sua avaliação final e revisar os 20 viajantes.';
+  } else {
+    nextEl.hidden = true;
+    nextEl.textContent = '';
+  }
+  $('#btnNextDay').textContent = nextDayData ? 'Abrir Dia ' + (state.dayIndex + 2) + ' ▶' : 'Ver resultado da jornada 🏁';
+}
+
+function endDay(){
+  if (state.queueIndex < currentDay().applicants.length - 1) return;
+  state.playing = false;
+  state.stage = 'report';
+  state.money -= DAY_COST;
+  sfx.stopMusic();
+  renderHud();
+  renderReport();
+  showOverlay('reportScreen');
+  const dayCorrect = state.dayResults.filter(r => r.correct).length;
+  if (dayCorrect === state.dayResults.length) sfx.day();
+  else if (dayCorrect >= 2) sfx.next();
+  else sfx.low();
+}
+
+function nextDay(){
+  if (state.playing || state.stage !== 'report') return;
+  if (state.dayIndex < DAYS.length - 1) startDay(state.dayIndex + 1);
+  else endJourney();
+}
+
+function renderReview(){
+  const box = $('#resReview');
+  let html = '';
+  for (let d = 0; d < DAYS.length; d++){
+    const items = state.results.filter(r => r.dayIndex === d);
+    if (!items.length) continue;
+    html += '<div class="revDay">Dia ' + (d + 1) + ' · ' + fmtDate(DAYS[d].date) + '</div>';
+    items.forEach(r => {
+      const reason = r.reason ? reasonLabel(r.reason) : '';
+      const vlabels = r.violations.map(reasonLabel).join(' · ');
+      let line = '';
+      if (r.correct){
+        line = (r.approved ? 'Liberou' : 'Negou por ' + reason) + ' · decisão correta · +' + money(r.pay);
+      } else if (r.approved){
+        line = 'Liberou, mas o correto era negar (' + vlabels + ') · sem pagamento';
+      } else if (!r.violations.length){
+        line = 'Negou por ' + reason + ', mas não havia irregularidade · sem pagamento';
+      } else {
+        line = 'Negou por ' + reason + ', mas o motivo correto era: ' + vlabels + ' · sem pagamento';
+      }
+      html += '<div class="revItem ' + (r.correct ? 'ok' : 'bad') + '">' +
+        '<b>' + (r.correct ? '✅' : '❌') + ' ' + esc(r.name) + ' — ' + esc(r.org) + '</b>' +
+        '<p><b>Resultado:</b> ' + esc(line) + '</p>' +
+        '<p><b>Por quê:</b> ' + esc(r.learn) + '</p>' +
+      '</div>';
+    });
+  }
+  box.innerHTML = html || '<div class="revItem">Nenhum viajante atendido nesta jornada.</div>';
+}
+
+function endJourney(){
+  state.playing = false;
+  state.finished = true;
+  state.stage = 'final';
+  sfx.stopMusic();
+  const acc = state.total ? Math.round((state.correct / state.total) * 100) : 0;
+  const grade = gradeFor(acc);
+  const prevBest = state.best;
+  const isBetter = !prevBest || acc > prevBest.accuracy || (acc === prevBest.accuracy && state.money > prevBest.money);
+  if (isBetter){
+    state.best = {accuracy: acc, money: state.money, grade: grade.title, correct: state.correct, total: state.total};
+    state.newBest = true;
+    try { localStorage.setItem('nuvemFronteiraBest', JSON.stringify(state.best)); } catch(e){}
+  } else {
+    state.newBest = false;
+  }
+  renderHud();
+  $('#resEmoji').textContent = grade.emoji;
+  $('#resTitle').textContent = acc === 100 ? 'Fronteira impecável!' : (acc >= 70 ? 'Plantão aprovado!' : 'Jornada concluída');
+  $('#resGrade').textContent = 'CLF-C02 · ' + grade.title;
+  $('#resScore').innerHTML = acc + '% <small>de acertos (' + state.correct + '/' + state.total + ')</small>';
+  let lead = '';
+  if (acc === 100) lead = 'Você não deixou passar nenhuma irregularidade em ' + state.total + ' viajantes. Caixa final: ' + money(state.money) + '.';
+  else if (acc >= 70) lead = 'Você passou da linha de corte do CLF-C02 (70%). Caixa final: ' + money(state.money) + '. Releia abaixo os casos que escaparam e tente chegar aos 100%.';
+  else lead = 'Ainda abaixo dos 70% do CLF-C02. Leia com calma a revisão de cada caso e tente de novo: cada viajante treina um serviço ou conceito de nuvem.';
+  lead += state.newBest ? ' 🏅 Novo recorde pessoal!' : (prevBest ? ' Recorde atual: ' + prevBest.accuracy + '% com ' + money(prevBest.money) + '.' : '');
+  $('#resLead').textContent = lead;
+  $('#resGrid').innerHTML =
+    '<div class="resCell"><b>' + state.correct + '/' + state.total + '</b><span>acertos</span></div>' +
+    '<div class="resCell"><b>' + (state.total - state.correct) + '</b><span>erros</span></div>' +
+    '<div class="resCell"><b>' + money(state.money) + '</b><span>caixa final</span></div>' +
+    '<div class="resCell"><b>' + state.best.accuracy + '%</b><span>recorde</span></div>';
+  renderReview();
+  showOverlay('resultScreen');
+  if (acc >= 70) sfx.win(); else sfx.low();
+}
+
+/* ================= PAUSA ================= */
+function pauseGame(fromHub){
+  if (!state.playing || state.paused || state.stage === 'result' || openOverlay()) return false;
+  state.paused = true;
+  sfx.pauseAudio();
+  setDeskMsg(fromHub ? 'Plantão pausado pelo hub.' : 'Plantão pausado.', 'warn');
+  showOverlay('pauseScreen');
+  return true;
+}
+function resumeGame(){
+  if (!state.paused || window.__nuvemGamePaused) return;
+  state.paused = false;
+  hubAutoPaused = false;
+  showOverlay(null);
+  sfx.resumeAudio();
+  if (state.playing) sfx.startMusic();
+  if (state.stage === 'reason'){
+    setDeskMsg('Escolha o motivo da recusa e confirme o carimbo vermelho.', 'warn');
+    focusSoon('#reasonList input[name="denyReason"]');
+  } else {
+    setDeskMsg(INSPECT_MSG);
+    focusDesk();
+  }
+}
+function togglePause(){
+  if (window.__nuvemGamePaused) return;
+  if (state.paused){ resumeGame(); return; }
+  if (!state.playing || openOverlay() || state.stage === 'result') return;
+  pauseGame(false);
+}
+
+/* ================= EVENTOS ================= */
+$('#btnStart').addEventListener('click', () => { sfx.unlock(); sfx.click(); startJourney(); });
+$('#btnRestart').addEventListener('click', () => { sfx.click(); startJourney(); });
+$('#btnRestartPause').addEventListener('click', () => { sfx.click(); startJourney(); });
+$('#btnResume').addEventListener('click', () => { sfx.click(); resumeGame(); });
+$('#btnNextDay').addEventListener('click', () => { sfx.click(); nextDay(); });
+$('#btnPause').addEventListener('click', togglePause);
+
+$('#btnMute').addEventListener('click', () => {
+  const muted = sfx.toggleMute();
+  syncMuteBtn(muted);
+  if (!muted){
+    sfx.click();
+    if (state.playing && !state.paused && !window.__nuvemGamePaused && !openOverlay()) sfx.startMusic();
+  } else {
+    sfx.stopMusic();
+  }
+});
+
+$$('.docTab').forEach(b => b.addEventListener('click', () => selectDoc(b.dataset.doc)));
+$('#btnApprove').addEventListener('click', tryApprove);
+$('#btnDeny').addEventListener('click', openReason);
+$('#btnNext').addEventListener('click', nextApplicant);
+$('#btnConfirmDeny').addEventListener('click', confirmDeny);
+$('#btnCancelDeny').addEventListener('click', cancelReason);
+
+$('#reasonList').addEventListener('change', e => {
+  const inp = e.target.closest('input[name="denyReason"]');
+  if (!inp) return;
+  state.selectedReason = inp.value;
+  $$('#reasonList .reasonOpt').forEach(l => {
+    const i = l.querySelector('input');
+    l.classList.toggle('sel', !!(i && i.checked));
+  });
+  $('#btnConfirmDeny').disabled = false;
+  sfx.tab();
+});
+
+document.addEventListener('pointerdown', () => sfx.unlock(), {once:true});
+
+document.addEventListener('visibilitychange', () => {
+  if (window.parent !== window) return;
+  if (document.hidden && state.playing && !state.paused && state.stage !== 'result' && !openOverlay()){
+    if (pauseGame(false)) hiddenAutoPaused = true;
+  } else if (!document.hidden && hiddenAutoPaused){
+    hiddenAutoPaused = false;
+    if (state.paused && !window.__nuvemGamePaused) resumeGame();
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if ($('#a11yPanel').classList.contains('open')){
+    if (e.key === 'Escape'){ e.preventDefault(); closeA11y(); }
+    return;
+  }
+  const ov = openOverlay();
+  if (ov){
+    if (ov.id === 'pauseScreen' && (e.key === 'Escape' || e.key === 'p' || e.key === 'P')){
+      e.preventDefault(); resumeGame(); return;
+    }
+    if (ov.id === 'startScreen' && e.key === 'Enter'){
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag !== 'BUTTON'){ e.preventDefault(); startJourney(); }
+      return;
+    }
+    return;
+  }
+  if (!state.playing || state.paused || window.__nuvemGamePaused) return;
+  if (e.key === 'Escape' && state.stage === 'reason'){ e.preventDefault(); cancelReason(); return; }
+  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P'){
+    if (state.stage !== 'result'){ e.preventDefault(); togglePause(); }
+    return;
+  }
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (state.stage === 'inspect'){
+    if (e.key === '1' || e.key === '2' || e.key === '3'){
+      e.preventDefault();
+      selectDoc(['passport', 'form', 'annex'][Number(e.key) - 1]);
+    } else if (e.key === 'ArrowRight' && state.doc !== 'annex'){
+      e.preventDefault(); cycleDoc(1);
+    } else if (e.key === 'ArrowLeft' && state.doc !== 'passport'){
+      e.preventDefault(); cycleDoc(-1);
+    } else if (e.key === 'a' || e.key === 'A'){
+      e.preventDefault(); tryApprove();
+    } else if (e.key === 'n' || e.key === 'N'){
+      e.preventDefault(); openReason();
+    }
+  } else if (state.stage === 'reason'){
+    if (e.key === 'Escape'){ e.preventDefault(); cancelReason(); }
+    else if (e.key === 'Enter' && state.selectedReason && tag !== 'BUTTON'){ e.preventDefault(); confirmDeny(); }
+  } else if (state.stage === 'result'){
+    if (e.key === 'Enter' && tag !== 'BUTTON'){ e.preventDefault(); nextApplicant(); }
+  }
+});
+
+/* armadilha de foco para Tab dentro de diálogos abertos */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const scope = $('#a11yPanel').classList.contains('open')
+    ? $('.a11yBox')
+    : (openOverlay() ? openOverlay().querySelector('.sheet') : null);
+  if (!scope) return;
+  const items = Array.from(scope.querySelectorAll('button:not([hidden]):not(:disabled), input:not(:disabled), summary, [href], [tabindex]:not([tabindex="-1"])'))
+    .filter(el => el.offsetParent !== null);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1];
+  if (e.shiftKey && (document.activeElement === first || !scope.contains(document.activeElement))){ e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && (document.activeElement === last || !scope.contains(document.activeElement))){ e.preventDefault(); first.focus(); }
+});
+
+/* ================= INICIALIZAÇÃO ================= */
+renderGuide();
+applyA11y();
+syncMuteBtn(sfx.isMuted());
+renderAll(false);
+setDeskMsg(INSPECT_MSG);
+showOverlay('startScreen');
+
+try {
+  window.__T = {
+    state, DAYS, RULES, REASONS, GUIDE, RULE_BY_KEY, REASON_BY_KEY, SERVICE_BY_PURPOSE,
+    COSTS:{ START_MONEY, DAY_COST, PAY_APPROVE, PAY_DENY },
+    activeRules, newRuleForDay, violationsFor, serviceFor, gradeFor, reasonLabel, fmtDate, money, formNameOf, formIdOf,
+    startJourney, startDay, selectDoc, cycleDoc, openReason, cancelReason, tryApprove, confirmDeny,
+    nextApplicant, endDay, nextDay, endJourney, resultItemHTML, renderReport, renderReview,
+    pauseGame, resumeGame, togglePause, hubPause, hubResume, goHub, canAct, openOverlay, showOverlay,
+    renderAll, syncInert, sfx
+  };
+} catch(e){}
+})();
+</script>
+</body>
+</html>

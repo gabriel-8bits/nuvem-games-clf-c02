@@ -1442,8 +1442,10 @@ function motivacaoDe(r, simId){
 
 /* ---- som ---- */
 const sfx = (() => {
-  let ctx = null;
+  let ctx = null, paused = false;
+  window.__nuvemGamePaused = false;
   function ac(){
+    if (paused) return null;
     if (!ctx){
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -1464,8 +1466,16 @@ const sfx = (() => {
     o.connect(g); g.connect(c.destination);
     o.start(t0); o.stop(t0 + dur + .03);
   }
+  function hubPause(){ paused = true; window.__nuvemGamePaused = true; try { if (ctx && ctx.state === 'running') ctx.suspend(); } catch(e){} }
+  function hubResume(){ paused = false; window.__nuvemGamePaused = false; try { if (ctx && ctx.state === 'suspended') ctx.resume(); } catch(e){} }
+  window.addEventListener('message', e => {
+    const d = e.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'nuvem:pause') hubPause();
+    else if (d.type === 'nuvem:resume') hubResume();
+  });
   return {
-    unlock(){ ac(); },
+    unlock(){ ac(); }, hubPause, hubResume,
     click(){ tom(520, 0, .06, 'triangle', .05); },
     ok(){ tom(660, 0, .1); tom(880, .1, .14); },
     bad(){ tom(220, 0, .16, 'sawtooth', .05); },
@@ -1622,6 +1632,7 @@ function iniciarTimer(){
   clearInterval(S.timer);
   atualizarTimer();
   S.timer = setInterval(() => {
+    if (window.__nuvemGamePaused) return;
     S.restante--;
     if (S.restante <= 0){
       S.restante = 0;

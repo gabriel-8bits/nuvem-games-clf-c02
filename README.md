@@ -34,9 +34,40 @@ Cada jogo é um HTML autocontido (sem build, sem backend e sem dependências ext
 | ⛏️ Nuvem Miner | `jogos/nuvem-miner.html` | Gancho estilo Gold Miner: puxar os serviços da categoria pedida. |
 | 🧞 Nuvem Gênio | `jogos/nuvem-genio.html` | Adivinhador estilo Akinator para 26 conceitos AWS. |
 | 🎨 Nuvem Sketch | `jogos/nuvem-sketch.html` | Desenhar ícones de serviços ou montar arquiteturas, avaliados por IA local. |
+| 🌻 Nuvem Defesa | `jogos/nuvem-defesa.html` | Tower defense inspirado em Plants vs. Zombies: plantar serviços AWS na grama, coletar créditos e defender cinco faixas por cinco ondas. |
+| 🔫 Nuvem Buckshot | `jogos/nuvem-buckshot.html` | Duelo de tambor inspirado em roleta russa e Buckshot Roulette: contar cargas vivas e vazias, usar cinco itens e responder auditorias CLF-C02 para vencer o Dealer em três andares. |
+| 🏰 Nuvem Masmorra | `jogos/nuvem-masmorra.html` | Roguelike por turnos com exploração procedural em três andares: enfrentar bugs, vazamentos e o Caos, coletar relíquias e responder terminais CLF-C02 para abrir o portal. |
+| 🛂 Nuvem Fronteira | `jogos/nuvem-fronteira.html` | Inspeção de fronteira inspirada em Papers, Please: conferir passaporte, formulário e anexo técnico contra as regras do dia e o guia de serviços, liberando ou negando cada viajante com o motivo certo. |
 | 📝 Nuvem Simulados | `jogos/nuvem-simulados.html` | Central com dez simulados curtos de 10 questões e cinco longos de até 65, com cronômetro, nota em % e comprovante para exportar. |
 
-O hub agrupa os jogos por setor (Simulados & Provas, Arcade & Simulação, Quiz & Lógica, Criação & IA, Ritmo & Música, Idiomas & Comunicação e Carreira & Transferência) a partir do atributo `data-sector` de cada card.
+O hub agrupa os jogos por setor (Simulados & Provas, Arcade & Simulação, Quiz & Lógica, Criação & IA, Ritmo & Música, Idiomas & Comunicação e Carreira & Transferência) a partir do atributo `data-sector` de cada card. Ao trocar de jogo, voltar ao hub ou ocultar a aba do navegador, o jogo anterior é pausado por completo — áudio, timers, cronômetros, animações e voz — e só retoma quando é reaberto, mantendo o progresso.
+
+### 🏰 Nuvem Masmorra
+
+- **Exploração procedural:** três andares — Cripta de Custos, Catacumbas de Segurança e Núcleo de Arquitetura — com salas e corredores gerados a cada run, névoa de guerra e permadeath. Cada passo é um turno: os inimigos se movem depois de você.
+- **Combate por turnos:** ande contra um inimigo para atacar. Bugs 🐛, Vazamentos 💧, Botnets 🤖 e, no terceiro andar, o chefe Caos 😈 (16 de vida) bloqueiam o portal até serem derrotados.
+- **Itens e relíquias:** ☕ Café cura 3, 🗡️ Patch dá +1 de ataque, 🛡️ Firewall dá +1 de defesa, 💾 Backup revive com metade da vida, 🗺️ Scanner revela o andar e 💰 Crédito soma 25 pontos; as relíquias passam para o próximo andar.
+- **Terminais CLF-C02:** três terminais 🔮 por andar com perguntas de Fundamentos/custos, Segurança/identidade e Arquitetura/operações (30 questões). Acertar rende +25 pontos, +1 de vida e o selo que abre o portal 🚪; errar custa 2 de vida, e se os três terminais forem usados sem selo o primeiro reinicia.
+- **Pontuação e revisão:** pontos por inimigos, acertos, itens e andares concluídos, recorde salvo no `localStorage` (`nuvemMasmorraBest`) e revisão de cada pergunta com explicação na tela final.
+- **Teclado e toque:** setas ou WASD movem, Espaço aguarda, P/Esc pausa, 1–4 respondem e Enter continua; no celular, toque numa casa vizinha ou use o D-pad.
+
+### 🛂 Nuvem Fronteira
+
+- **Inspetor de fronteira:** cinco dias e vinte viajantes no Posto 07. Cada viajante traz três documentos em abas — 🛂 passaporte, 📋 formulário de entrada e 📎 anexo técnico — e você carimba **LIBERAR** ou **NEGAR**.
+- **Regras que evoluem:** o Dia 1 começa com três regras base (validade do passaporte, identidade e serviço adequado); a cada dia entra uma regra nova com selo **NOVA** — criptografia para dados sensíveis (Dia 2), backup para missão crítica (Dia 3), residência em `sa-east-1` (Dia 4) e suporte Business/Enterprise (Dia 5).
+- **Motivo obrigatório:** toda recusa pede a escolha de um dos sete motivos (passaporte vencido, dados divergentes, serviço incompatível, falta de criptografia, sem backup/DR, região inadequada ou suporte insuficiente). Decisão certa com motivo errado não paga.
+- **Guia de serviços:** 22 finalidades declaradas no formulário ligadas ao serviço AWS correspondente (S3, RDS, DynamoDB, EC2, Lambda, EKS, CloudFront, SQS, SNS, KMS, GuardDuty, Shield, WAF, Macie, CloudWatch, CloudTrail, IAM, Rekognition, Athena, Budgets e Cost Explorer).
+- **Caixa e economia:** começa com R$ 40, ganha R$ 8 por liberação correta e R$ 12 por recusa correta, e paga R$ 20 de custo do posto por dia. Erros não rendem nada.
+- **Relatório educativo:** ao fim de cada turno, um relatório explica cada caso, o motivo correto e a regra que entra em vigor no dia seguinte; no fim da jornada, a revisão cobre os 20 viajantes. A partir de 70% de acertos você é aprovado, e o recorde fica salvo em `localStorage` (`nuvemFronteiraBest`).
+- **Teclado e toque:** `1–3` ou setas trocam o documento, `A` libera, `N` abre os motivos, `Enter` confirma/avança e `P`/`Esc` pausa (com `Esc` cancelando a recusa).
+
+### 🔫 Nuvem Buckshot
+
+- **Duelo do tambor:** você e o Dealer alternam disparos com cargas vivas e vazias, inspirado em roleta russa e Buckshot Roulette. Vazia em você mantém a vez; viva tira integridade de quem leva o disparo.
+- **Três andares:** Saguão, Sala de servidores e O Cofre, com integridade e repertório de perguntas crescentes (Fundamentos, Segurança e Arquitetura).
+- **Itens:** Lupa 🔍, Café ☕, Inversor 🔄, Sobrecarga ⚡ e Pular ⏭️, ganhos ao acertar auditorias e ao concluir andares.
+- **Auditoria CLF-C02:** quando o tambor esvazia, uma pergunta de 26 libera a recarga; acertar rende +1 item e 40 pontos, e o resultado revisa cada questão com a explicação.
+- **Teclado:** M (em você), D (no Dealer), Q W E R T (itens), P/Esc (pausa), 1–4 (alternativas na auditoria).
 
 ### 📝 Nuvem Simulados
 
@@ -91,6 +122,10 @@ nuvem-games-clf-c02/
 │   ├── nuvem-miner.html
 │   ├── nuvem-genio.html
 │   ├── nuvem-sketch.html
+│   ├── nuvem-defesa.html
+│   ├── nuvem-buckshot.html
+│   ├── nuvem-masmorra.html
+│   ├── nuvem-fronteira.html
 │   └── nuvem-simulados.html
 ├── .nojekyll               ← desativa o processamento Jekyll no GitHub Pages
 ├── CHANGELOG.md

@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuvem Masmorra · CLF-C02</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#0b0912; --panel:#141120; --panel2:#100d1a; --card:#191428;
+    --ink:#eee9ff; --muted:#a79fc4; --line:#312a4a;
+    --accent:#d7b4ff; --accentInk:#1b0d2c; --gold:#ffd166; --danger:#ff6b81;
+    --cyan:#6ee7de; --green:#9be48a; --purple:#b58cf2;
+    --shadow:0 16px 42px rgba(0,0,0,.45);
+  }
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    background:
+      radial-gradient(900px 520px at 8% -10%, rgba(181,140,242,.13) 0, transparent 55%),
+      radial-gradient(760px 500px at 96% 4%, rgba(110,231,222,.08) 0, transparent 52%),
+      radial-gradient(760px 620px at 50% 112%, rgba(255,209,102,.07) 0, transparent 55%),
+      var(--bg);
+    background-attachment:fixed;
+  }
+  [hidden]{display:none !important}
+  button{font-family:inherit}
+  h1,h2,h3,p{margin:0}
+  :focus-visible{outline:3px solid #8fd8ff; outline-offset:2px}
+  .skip{position:fixed; left:12px; top:-64px; z-index:700; background:var(--accent); color:var(--accentInk); padding:9px 16px; border-radius:8px; font-weight:900; text-decoration:none; transition:top .15s}
+  .skip:focus{top:12px}
+
+  /* ---------- HUD ---------- */
+  .hud{
+    position:sticky; top:0; z-index:30; padding:9px 16px 0;
+    background:rgba(11,9,18,.93); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .hudTop{display:flex; align-items:center; gap:10px}
+  .brand{font-weight:900; font-size:20px; letter-spacing:.2px; display:flex; align-items:center; gap:8px; min-width:0; white-space:nowrap}
+  .brand .badge{font-size:9.5px; letter-spacing:.12em; background:var(--accent); color:var(--accentInk); border-radius:99px; padding:3px 7px; white-space:nowrap}
+  .hudBtns{margin-left:auto; display:flex; gap:6px}
+  .iconbtn{
+    width:36px; height:36px; border-radius:10px; border:1px solid var(--line);
+    background:var(--panel); color:var(--ink); font-size:16px; cursor:pointer; display:grid; place-items:center;
+  }
+  .iconbtn:hover{border-color:var(--accent)}
+  .hudStats{display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 0; padding-bottom:9px}
+  .stat{display:flex; align-items:baseline; gap:6px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:4px 9px}
+  .stat span{font-size:9.5px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+  .stat b{font-size:14px}
+  .lblShort{display:none}
+
+  /* ---------- LAYOUT ---------- */
+  main{max-width:1120px; margin:0 auto; padding:14px 16px 22px}
+  .game{display:grid; grid-template-columns:minmax(0,1fr) 286px; gap:14px; align-items:start}
+  .boardCol{min-width:0; display:flex; flex-direction:column; gap:8px}
+  .floorBar{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:space-between}
+  .floorPill{font-size:11px; font-weight:900; letter-spacing:.09em; text-transform:uppercase; color:var(--accent); background:rgba(215,180,255,.10); border:1px solid rgba(215,180,255,.3); border-radius:99px; padding:5px 11px}
+  .sealPill{font-size:11px; font-weight:900; color:var(--gold); background:rgba(255,209,102,.09); border:1px solid rgba(255,209,102,.32); border-radius:99px; padding:5px 11px}
+  .sealPill.on{background:rgba(255,209,102,.22); box-shadow:0 0 14px rgba(255,209,102,.22)}
+
+  .boardWrap{
+    position:relative; overflow:hidden; border:1px solid var(--line); border-radius:20px; padding:10px;
+    background:
+      radial-gradient(500px 260px at 50% 0%, rgba(215,180,255,.10), transparent 72%),
+      linear-gradient(180deg, #171226, #0d0a16 78%);
+    box-shadow:var(--shadow);
+  }
+  .board{
+    display:grid; grid-template-columns:repeat(15, 1fr); grid-template-rows:repeat(11, 1fr);
+    gap:2px; width:100%; max-width:630px; aspect-ratio:15 / 11; margin:0 auto;
+    border-radius:10px; outline:none; touch-action:manipulation;
+  }
+  .tile{
+    position:relative; border-radius:4px; display:grid; place-items:center;
+    font-size:clamp(11px, 2.4vw, 20px); line-height:1; user-select:none; overflow:hidden;
+  }
+  .tile.unseen{background:#07050d; box-shadow:inset 0 0 0 1px #0d0a17}
+  .tile.wall{background:linear-gradient(180deg,#352c52,#241d3a); box-shadow:inset 0 0 0 1px #443a66, inset 0 -3px 6px rgba(0,0,0,.4)}
+  .tile.floor{background:#181329; box-shadow:inset 0 0 0 1px #241d3a}
+  .tile.floor.vis{background:#1e1834; box-shadow:inset 0 0 0 1px #2f2750}
+  .tile.dim{filter:brightness(.62)}
+  .tile.dim::after{content:""; position:absolute; inset:0; background:rgba(5,3,12,.35)}
+  .tile.portal{background:radial-gradient(circle at 50% 50%, #5d4a12, #241d3a 72%); box-shadow:inset 0 0 0 1px #ffd166, 0 0 12px rgba(255,209,102,.4)}
+  .tile.shrine{background:radial-gradient(circle at 50% 50%, #123f3c, #1e1834 74%); box-shadow:inset 0 0 0 1px #6ee7de}
+  .tile.enemy{background:radial-gradient(circle at 50% 50%, #401b2a, #1e1834 76%); box-shadow:inset 0 0 0 1px #ff6b81}
+  .tile.playerTile{box-shadow:inset 0 0 0 2px #d7b4ff, 0 0 16px rgba(215,180,255,.45); z-index:2}
+  .tile .ent{position:relative; z-index:1; filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
+  .tile.playerTile .ent{animation:heroPulse 2.4s ease-in-out infinite}
+  .tile.enemy .ent{animation:foePulse 2.8s ease-in-out infinite}
+  .tile.clickable{cursor:pointer}
+  .tile.clickable:hover{outline:2px solid rgba(215,180,255,.55); outline-offset:-2px}
+
+  .boardHelp{font-size:11px; color:var(--muted); text-align:center; line-height:1.45}
+  .boardHelp .keys{margin:0 1px}
+
+  .msg{
+    min-height:38px; display:flex; align-items:center; justify-content:center; text-align:center;
+    font-size:13px; font-weight:800; line-height:1.35; color:var(--ink);
+    border:1px solid var(--line); background:var(--panel); border-radius:12px; padding:8px 12px;
+  }
+  .msg.ok{color:var(--green); border-color:rgba(155,228,138,.35)}
+  .msg.warn{color:var(--gold); border-color:rgba(255,209,102,.35)}
+  .msg.bad{color:var(--danger); border-color:rgba(255,107,129,.4)}
+
+  /* ---------- CONTROLES ---------- */
+  .controls{display:flex; align-items:center; justify-content:center; gap:18px; flex-wrap:wrap}
+  .dpad{display:grid; grid-template-columns:repeat(3, 54px); grid-template-rows:repeat(3, 54px); gap:6px}
+  .dpad button{
+    border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--ink);
+    font-size:19px; font-weight:900; cursor:pointer; display:grid; place-items:center; touch-action:manipulation;
+  }
+  .dpad button:hover{border-color:var(--accent); background:var(--card)}
+  .dpad button:active{transform:translateY(1px)}
+  .dpad .up{grid-area:1/2} .dpad .left{grid-area:2/1} .dpad .wait{grid-area:2/2; font-size:16px; color:var(--muted)} .dpad .right{grid-area:2/3} .dpad .down{grid-area:3/2}
+  .controlsNote{max-width:250px; font-size:11.5px; color:var(--muted); line-height:1.5}
+  .controlsNote b{color:var(--ink)}
+
+  /* ---------- LATERAL ---------- */
+  .side{display:flex; flex-direction:column; gap:10px; min-width:0}
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:12px 13px}
+  .panel h2{font-size:11px; font-weight:900; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:9px}
+  .relics{display:flex; flex-wrap:wrap; gap:6px}
+  .relic{display:flex; align-items:center; gap:5px; font-size:11.5px; font-weight:900; background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:4px 8px}
+  .relic b{color:var(--accent)}
+  .relicEmpty{font-size:11.5px; color:var(--muted); line-height:1.5}
+  .bestLine{margin-top:9px; font-size:11px; color:var(--muted); font-weight:700}
+  .bestLine b{color:var(--gold)}
+  .log{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; max-height:250px; overflow:auto}
+  .log li{font-size:11px; line-height:1.4; color:#cfc7e6; padding-left:9px; border-left:2px solid var(--line)}
+  .log li:first-child{color:var(--ink); border-left-color:var(--accent)}
+  .logEmpty{font-size:11.5px; color:var(--muted)}
+  .legend{display:grid; grid-template-columns:1fr 1fr; gap:6px 8px; font-size:11px; color:var(--muted)}
+  .legend span{display:flex; align-items:center; gap:5px; white-space:nowrap}
+  .legend b{font-size:13px; font-weight:400}
+
+  /* ---------- BOTÕES ---------- */
+  .btnPrimary, .btnGhost{
+    border-radius:11px; padding:10px 17px; font-weight:900; font-size:13.5px; cursor:pointer; min-height:42px;
+    border:1px solid transparent;
+  }
+  .btnPrimary{background:var(--accent); color:var(--accentInk); border-color:var(--accent)}
+  .btnPrimary:hover{filter:brightness(1.08)}
+  .btnGhost{background:transparent; color:var(--ink); border-color:var(--line)}
+  .btnGhost:hover{border-color:var(--accent); background:var(--panel2)}
+  .btnDanger{background:var(--danger); color:#24060c; border-color:var(--danger)}
+
+  /* ---------- OVERLAYS ---------- */
+  .overlay{position:fixed; inset:0; z-index:400; display:grid; place-items:center; padding:16px; background:rgba(5,3,10,.8); backdrop-filter:blur(4px)}
+  .sheet{
+    width:100%; max-width:660px; max-height:90vh; overflow:auto; background:var(--panel);
+    border:1px solid var(--line); border-radius:20px; padding:22px; box-shadow:var(--shadow);
+  }
+  .sheetTop{display:flex; align-items:center; gap:11px; margin-bottom:9px}
+  .bigEmoji{font-size:34px; line-height:1}
+  .sheet h1{font-size:25px; line-height:1.15}
+  .sheet .lead{font-size:13px; color:var(--muted); line-height:1.55; margin:8px 0 12px}
+  .sheet h2{font-size:13px; margin:13px 0 7px}
+  .rules{margin:0 0 13px; padding-left:19px; display:flex; flex-direction:column; gap:6px; font-size:12.5px; line-height:1.5; color:#d8d1ec}
+  .rules b{color:var(--ink)}
+  .miniLegend{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px}
+  .miniLegend span{font-size:10.5px; font-weight:800; border:1px solid var(--line); background:var(--panel2); border-radius:99px; padding:4px 8px; color:var(--muted)}
+  .sheetActions{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+  .sheetActions .btnPrimary{flex:1 1 190px}
+
+  .quizSheet{max-width:700px}
+  .quizHead{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px}
+  .quizTag{font-size:10.5px; font-weight:900; letter-spacing:.1em; text-transform:uppercase; color:var(--cyan); background:rgba(110,231,222,.09); border:1px solid rgba(110,231,222,.3); border-radius:99px; padding:4px 10px}
+  .quizFloor{font-size:10.5px; font-weight:800; color:var(--muted)}
+  .qText{font-size:15.5px; font-weight:800; line-height:1.5; margin:4px 0 13px}
+  .opts{display:flex; flex-direction:column; gap:7px}
+  .opt{
+    display:flex; align-items:flex-start; gap:9px; text-align:left; width:100%;
+    background:var(--panel2); border:1px solid var(--line); border-radius:11px; padding:10px 11px;
+    color:var(--ink); font-size:12.5px; line-height:1.4; cursor:pointer;
+  }
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt .letter{flex:none; width:21px; height:21px; border-radius:6px; display:grid; place-items:center; font-size:10.5px; font-weight:900; background:var(--card); border:1px solid var(--line); color:var(--muted)}
+  .opt.ok{border-color:var(--green); background:rgba(155,228,138,.10)}
+  .opt.ok .letter{background:var(--green); color:#08210a; border-color:var(--green)}
+  .opt.bad{border-color:var(--danger); background:rgba(255,107,129,.10)}
+  .opt.bad .letter{background:var(--danger); color:#24060c; border-color:var(--danger)}
+  .opt:disabled{cursor:default; opacity:.9}
+  .feedback{margin-top:11px; border-radius:11px; padding:10px 12px; font-size:12px; line-height:1.5; border:1px solid var(--line); background:var(--panel2)}
+  .feedback.ok{border-color:rgba(155,228,138,.4); color:#d8ffd0}
+  .feedback.bad{border-color:rgba(255,107,129,.4); color:#ffd6dd}
+  .feedback b{color:#fff}
+  .quizActions{display:flex; justify-content:flex-end; gap:8px; margin-top:12px; flex-wrap:wrap}
+
+  .resTop{display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center}
+  .resTop .bigEmoji{font-size:46px}
+  .resTop h1{font-size:24px; text-align:center}
+  .resScore{font-size:34px; font-weight:900; color:var(--gold); line-height:1.1; margin:4px 0 2px}
+  .resScore small{font-size:12px; color:var(--muted); font-weight:800}
+  .resGrid{display:grid; grid-template-columns:repeat(2, 1fr); gap:7px; margin:12px 0}
+  .resCell{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:7px 9px; text-align:center}
+  .resCell b{display:block; font-size:16px; color:var(--ink)}
+  .resCell span{font-size:9.5px; font-weight:900; letter-spacing:.07em; text-transform:uppercase; color:var(--muted)}
+  .review{margin-top:10px; border-top:1px solid var(--line); padding-top:10px}
+  .review summary{cursor:pointer; font-size:12px; font-weight:900; color:var(--accent)}
+  .reviewList{list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:8px; max-height:240px; overflow:auto}
+  .reviewList li{font-size:11.5px; line-height:1.45; background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:8px 9px}
+  .reviewList li.ok{border-left:3px solid var(--green)}
+  .reviewList li.bad{border-left:3px solid var(--danger)}
+  .reviewList .rw{color:var(--muted); margin-top:3px}
+
+  .a11yPanel{position:fixed; inset:0; z-index:600; display:none; place-items:center; padding:16px; background:rgba(0,0,0,.72)}
+  .a11yPanel.open{display:grid}
+  .a11yBox{width:100%; max-width:360px; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:20px; box-shadow:var(--shadow)}
+  .a11yBox h2{font-size:19px; margin-bottom:12px}
+  .a11yBox label{display:flex; align-items:center; gap:9px; padding:8px 0; font-size:13.5px; font-weight:700; cursor:pointer; border-bottom:1px solid var(--line)}
+  .a11yBox input{width:18px; height:18px; accent-color:var(--accent)}
+  .a11yNote{font-size:11px; color:var(--muted); margin:11px 0 13px; line-height:1.5}
+  .a11yBox .btnPrimary{width:100%}
+
+  /* ---------- EFEITOS ---------- */
+  .flash{position:fixed; inset:0; z-index:350; pointer-events:none; opacity:0; background:radial-gradient(circle, transparent 35%, rgba(255,107,129,.55) 100%)}
+  .flash.on{animation:flashHit .35s ease-out}
+  .flash.good{background:radial-gradient(circle, transparent 35%, rgba(155,228,138,.45) 100%)}
+  .flash.gold{background:radial-gradient(circle, transparent 35%, rgba(255,209,102,.45) 100%)}
+  @keyframes flashHit{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+  @keyframes heroPulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  @keyframes foePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  @keyframes glow{0%,100%{box-shadow:0 0 8px rgba(255,209,102,.25)}50%{box-shadow:0 0 20px rgba(255,209,102,.55)}}
+  /* ---------- RESPONSIVO ---------- */
+  @media (max-width:880px){
+    .game{grid-template-columns:1fr}
+    .side{display:grid; grid-template-columns:1fr 1fr; align-items:start}
+    .side .panel:nth-child(3){grid-column:1 / -1}
+    .log{max-height:180px}
+  }
+  @media (max-width:560px){
+    .hud{padding:8px 12px 0}
+    .brand{font-size:17px; gap:6px}
+    .brand .badge{display:none}
+    .iconbtn{width:34px; height:34px}
+    .hudStats{gap:4px}
+    .stat{padding:3px 7px; gap:4px}
+    .stat span{font-size:8.5px}
+    .stat b{font-size:12.5px}
+    .lblLong{display:none}
+    .lblShort{display:inline}
+    main{padding:10px 10px 22px}
+    .boardWrap{padding:6px; border-radius:15px}
+    .board{gap:1px}
+    .tile{font-size:15px; border-radius:3px}
+    .boardHelp{font-size:10.5px}
+    .msg{font-size:12px; min-height:34px; padding:7px 10px}
+    .dpad{grid-template-columns:repeat(3, 50px); grid-template-rows:repeat(3, 50px); gap:5px}
+    .controlsNote{display:none}
+    .side{grid-template-columns:1fr}
+    .side .panel:nth-child(3){grid-column:auto}
+    .legend{grid-template-columns:1fr 1fr}
+    .sheet{padding:17px; border-radius:17px}
+    .sheet h1{font-size:22px}
+    .qText{font-size:14px}
+    .resGrid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:380px){
+    .brand{font-size:15.5px}
+    .stat span{font-size:8px}
+    .stat b{font-size:12px}
+    .tile{font-size:13px}
+    .dpad{grid-template-columns:repeat(3, 46px); grid-template-rows:repeat(3, 46px)}
+  }
+
+  /* ---------- ACESSIBILIDADE ---------- */
+  body.a11y-contrast{
+    --bg:#000; --panel:#000; --panel2:#000; --card:#000;
+    --ink:#fff; --muted:#e8e8e8; --line:#fff;
+    --accent:#ffe600; --accentInk:#000; --gold:#ffe600; --danger:#ff7b8f;
+    --cyan:#7ff7ee; --green:#b6ff9e;
+  }
+  body.a11y-contrast .tile.unseen{background:#000; box-shadow:inset 0 0 0 1px #3a3a3a}
+  body.a11y-contrast .tile.wall{background:#3a3a3a; box-shadow:inset 0 0 0 1px #fff}
+  body.a11y-contrast .tile.floor{background:#000; box-shadow:inset 0 0 0 1px #8d8d8d}
+  body.a11y-contrast .tile.floor.vis{background:#000; box-shadow:inset 0 0 0 1px #fff}
+  body.a11y-contrast .tile.portal{background:#000; box-shadow:inset 0 0 0 2px #ffe600}
+  body.a11y-contrast .tile.shrine{background:#000; box-shadow:inset 0 0 0 2px #7ff7ee}
+  body.a11y-contrast .tile.enemy{background:#000; box-shadow:inset 0 0 0 2px #ff7b8f}
+  body.a11y-contrast .tile.playerTile{box-shadow:inset 0 0 0 2px #fff, 0 0 0 2px #000}
+  body.a11y-contrast .btnPrimary{background:#ffe600; color:#000; border-color:#fff}
+  body.a11y-contrast .sheet, body.a11y-contrast .panel, body.a11y-contrast .boardWrap, body.a11y-contrast .a11yBox{border-color:#fff}
+  body.a11y-contrast .hud{background:#000}
+  body.a11y-big{font-size:17px}
+  body.a11y-big .brand{font-size:22px}
+  body.a11y-big .stat b{font-size:16px}
+  body.a11y-big .stat span{font-size:10.5px}
+  body.a11y-big .msg{font-size:15px}
+  body.a11y-big .boardHelp{font-size:13px}
+  body.a11y-big .panel h2{font-size:12.5px}
+  body.a11y-big .log li, body.a11y-big .legend, body.a11y-big .relicEmpty, body.a11y-big .bestLine{font-size:13px}
+  body.a11y-big .rules{font-size:14px}
+  body.a11y-big .opt{font-size:14px}
+  body.a11y-big .qText{font-size:17px}
+  body.a11y-big .tile{font-size:18px}
+  body.a11y-nomotion *, body.a11y-nomotion *::before, body.a11y-nomotion *::after{animation:none !important; transition:none !important; scroll-behavior:auto !important}
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{animation:none !important; transition:none !important; scroll-behavior:auto !important}
+  }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#board">Pular para a masmorra</a>
+
+<header class="hud">
+  <div class="hudTop">
+    <div class="brand">🏰 Nuvem Masmorra <span class="badge">CLF-C02 · ROGUELIKE</span></div>
+    <div class="hudBtns">
+      <button class="iconbtn" id="btnA11y" type="button" aria-label="Acessibilidade" aria-expanded="false" title="Acessibilidade">♿</button>
+      <button class="iconbtn" id="btnMute" type="button" aria-label="Desligar som" title="Som ligado">🎵</button>
+      <button class="iconbtn" id="btnPause" type="button" aria-label="Pausar" title="Pausar">⏸</button>
+      <button class="iconbtn" id="btnHub" type="button" aria-label="Voltar ao hub" title="Voltar ao hub">🏠</button>
+    </div>
+  </div>
+  <div class="hudStats">
+    <div class="stat"><span>Andar</span><b id="statFloor">1/3</b></div>
+    <div class="stat"><span>Vida</span><b id="statHp">14/14</b></div>
+    <div class="stat"><span><span class="lblLong">Ataque/defesa</span><span class="lblShort">ATQ/DEF</span></span><b id="statPower">2/0</b></div>
+    <div class="stat"><span>Selo</span><b id="statSeal">0/1</b></div>
+    <div class="stat"><span>Pontos</span><b id="statScore">0</b></div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="game">
+    <section class="boardCol" aria-label="Tabuleiro da masmorra">
+      <div class="floorBar">
+        <span class="floorPill" id="floorPill">Andar 1/3 · Cripta de Custos</span>
+        <span class="sealPill" id="sealPill">🔑 Selo 0/1</span>
+      </div>
+      <div class="boardWrap">
+        <div class="board" id="board" tabindex="0" role="application" aria-label="Mapa da masmorra" aria-describedby="boardHelp"></div>
+      </div>
+      <p class="boardHelp" id="boardHelp">Setas ou WASD movem · Espaço aguarda · toque numa casa vizinha para andar.</p>
+      <p class="msg" id="msg" role="status" aria-live="polite">Entre na masmorra para começar a explorar.</p>
+      <div class="controls">
+        <div class="dpad" role="group" aria-label="Controles de movimento">
+          <button class="up" type="button" data-move="up" aria-label="Mover para cima">▲</button>
+          <button class="left" type="button" data-move="left" aria-label="Mover para a esquerda">◀</button>
+          <button class="wait" type="button" data-move="wait" aria-label="Aguardar um turno">⏳</button>
+          <button class="right" type="button" data-move="right" aria-label="Mover para a direita">▶</button>
+          <button class="down" type="button" data-move="down" aria-label="Mover para baixo">▼</button>
+        </div>
+        <p class="controlsNote"><b>Dica:</b> ande sobre 🔮 para responder uma pergunta e ganhar o <b>selo</b>. O portal 🚪 só abre com 1 selo. Bata nos inimigos para atacá-los.</p>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="relicsTitle">
+        <h2 id="relicsTitle">🎒 Relíquias</h2>
+        <div class="relics" id="relics"></div>
+        <p class="bestLine">Recorde: <b id="bestLine">0</b> pontos</p>
+      </section>
+      <section class="panel" aria-labelledby="logTitle">
+        <h2 id="logTitle">📜 Diário</h2>
+        <ol class="log" id="log"></ol>
+      </section>
+      <section class="panel" aria-labelledby="legendTitle">
+        <h2 id="legendTitle">🗺️ Legenda</h2>
+        <div class="legend">
+          <span><b>🧑‍💻</b> você</span>
+          <span><b>🚪</b> portal</span>
+          <span><b>🔮</b> terminal</span>
+          <span><b>🐛</b> bug</span>
+          <span><b>💧</b> vazamento</span>
+          <span><b>🤖</b> botnet</span>
+          <span><b>😈</b> Caos</span>
+          <span><b>☕</b> cura</span>
+          <span><b>🗡️</b> ataque</span>
+          <span><b>🛡️</b> defesa</span>
+          <span><b>💾</b> backup</span>
+          <span><b>🗺️</b> scanner</span>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<!-- INÍCIO -->
+<div class="overlay" id="startScreen">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="sheetTop">
+      <span class="bigEmoji" aria-hidden="true">🏰</span>
+      <div>
+        <h1 id="startTitle">Nuvem Masmorra</h1>
+        <span class="quizTag">CLF-C02 · ROGUELIKE</span>
+      </div>
+    </div>
+    <p class="lead">Explore três andares gerados aleatoriamente, enfrente bugs e vazamentos e responda terminais de nuvem para abrir o portal. Cada passo conta: inimigos se movem quando você se move, e a morte é permanente.</p>
+    <h2>Como jogar</h2>
+    <ul class="rules">
+      <li><b>Setas ou WASD</b> movem uma casa por turno; <b>Espaço</b> aguarda. Toque numa casa vizinha no celular.</li>
+      <li>Ande contra um inimigo para <b>atacar</b>. Inimigos adjacentes atacam no turno deles.</li>
+      <li><b>🔮 Terminais CLF-C02:</b> responder certo rende <b>+25 pontos</b>, <b>+1 de vida</b> e o <b>selo</b> do andar. Errar custa 2 de vida.</li>
+      <li><b>🚪 Portal:</b> só desce com <b>1 selo</b>. Cada andar tem 3 terminais — escolha bem o caminho.</li>
+      <li><b>Itens:</b> ☕ cura 3, 🗡️ +1 ataque, 🛡️ +1 defesa, 💾 revive com metade da vida, 🗺️ revela o andar e 💰 dá pontos.</li>
+      <li>No terceiro andar, derrote o <b>Caos 😈</b> para vencer. A vida e as relíquias passam para o próximo andar.</li>
+      <li>Teclado: <span class="keys">P</span> ou <span class="keys">Esc</span> pausa; na pergunta, <span class="keys">1–4</span> respondem e <span class="keys">Enter</span> continua.</li>
+    </ul>
+    <div class="miniLegend" aria-label="Itens do jogo">
+      <span>☕ Café</span><span>🗡️ Patch</span><span>🛡️ Firewall</span><span>💾 Backup</span><span>🗺️ Scanner</span><span>💰 Crédito</span>
+    </div>
+    <div class="sheetActions">
+      <button class="btnPrimary" id="btnStart" type="button">Entrar na masmorra ▶</button>
+      <button class="btnGhost" id="btnA11yStart" type="button">♿ Acessibilidade</button>
+    </div>
+  </div>
+</div>
+
+<!-- PERGUNTA -->
+<div class="overlay" id="quizScreen" hidden>
+  <div class="sheet quizSheet" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+    <div class="quizHead">
+      <span class="quizTag" id="quizTitle">🔮 Terminal CLF-C02</span>
+      <span class="quizFloor" id="quizFloor"></span>
+    </div>
+    <p class="qText" id="quizQ"></p>
+    <div class="opts" id="quizOpts" role="group" aria-label="Alternativas"></div>
+    <div class="feedback" id="quizFeedback" hidden></div>
+    <div class="quizActions">
+      <button class="btnGhost" id="btnA11yQuiz" type="button">♿ Acessibilidade</button>
+      <button class="btnPrimary" id="btnQuizNext" type="button" hidden>Continuar ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSA -->
+<div class="overlay" id="pauseScreen" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <div class="sheetTop">
+      <span class="bigEmoji" aria-hidden="true">⏸</span>
+      <h1 id="pauseTitle">Masmorra pausada</h1>
+    </div>
+    <p class="lead">Os inimigos esperam. Aproveite para revisar as regras e planejar o próximo passo.</p>
+    <ul class="rules">
+      <li>Ande sobre <b>🔮</b> para responder uma pergunta e ganhar o selo do andar.</li>
+      <li>O <b>🚪 portal</b> exige 1 selo. Terminais já usados não dão outro selo.</li>
+      <li>Bata em um inimigo para atacar. Fique de olho na vida e nas relíquias.</li>
+    </ul>
+    <div class="sheetActions">
+      <button class="btnPrimary" id="btnResume" type="button">Continuar ▶</button>
+      <button class="btnGhost" id="btnRestartPause" type="button">Reiniciar 🔁</button>
+      <button class="btnGhost" id="btnA11yPause" type="button">♿ Acessibilidade</button>
+      <button class="btnGhost" id="btnHubPause" type="button">🏠 Voltar ao hub</button>
+    </div>
+  </div>
+</div>
+
+<!-- ANDAR CONCLUÍDO -->
+<div class="overlay" id="floorScreen" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="floorTitle">
+    <div class="sheetTop">
+      <span class="bigEmoji" id="floorEmoji" aria-hidden="true">🗝️</span>
+      <h1 id="floorTitle">Andar concluído!</h1>
+    </div>
+    <p class="lead" id="floorLead" style="text-align:center"></p>
+    <div class="resGrid" id="floorGrid"></div>
+    <div class="sheetActions">
+      <button class="btnPrimary" id="btnNextFloor" type="button">Descer para o próximo andar ▶</button>
+      <button class="btnGhost" id="btnA11yFloor" type="button">♿ Acessibilidade</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTADO -->
+<div class="overlay" id="resultScreen" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+    <div class="resTop">
+      <span class="bigEmoji" id="resEmoji" aria-hidden="true">🏆</span>
+      <h1 id="resTitle">Masmorra conquistada!</h1>
+      <div class="resScore" id="resScore">0 <small>pontos</small></div>
+    </div>
+    <div class="resGrid" id="resGrid"></div>
+    <p class="lead" id="resLead" style="text-align:center"></p>
+    <details class="review" open>
+      <summary>🔎 Revisão das perguntas CLF-C02</summary>
+      <ul class="reviewList" id="resReview"></ul>
+    </details>
+    <details class="review">
+      <summary>🎒 Relíquias e itens da run</summary>
+      <ul class="reviewList" id="resItems"></ul>
+    </details>
+    <div class="sheetActions">
+      <button class="btnPrimary" id="btnRestart" type="button">Jogar novamente 🔁</button>
+      <button class="btnGhost" id="btnHubResult" type="button">🏠 Voltar ao hub</button>
+      <button class="btnGhost" id="btnA11yResult" type="button">♿ Acessibilidade</button>
+    </div>
+  </div>
+</div>
+
+<!-- ACESSIBILIDADE -->
+<div class="a11yPanel" id="a11yPanel" role="dialog" aria-modal="true" aria-labelledby="a11yTitle" inert>
+  <div class="a11yBox">
+    <h2 id="a11yTitle">♿ Acessibilidade</h2>
+    <label><input type="checkbox" data-a11y="contrast"> Alto contraste</label>
+    <label><input type="checkbox" data-a11y="big"> Texto maior</label>
+    <label><input type="checkbox" data-a11y="nomotion"> Reduzir animações</label>
+    <p class="a11yNote">As preferências ficam salvas neste navegador. Use setas ou WASD para jogar e P para pausar.</p>
+    <button class="btnPrimary" id="a11yClose" type="button">Fechar</button>
+  </div>
+</div>
+
+<div class="flash" id="flash" aria-hidden="true"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function mulberry32(seed){
+  let a = seed >>> 0;
+  return function(){
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ================= ANDARES, INIMIGOS E ITENS ================= */
+const W = 15, H = 11;
+const FLOORS = [
+  {name:'Cripta de Custos', short:'Cripta', theme:'fund', label:'Fundamentos e custos',
+   intro:'A Cripta de Custos cheira a faturas antigas. Encontre um terminal e ganhe o selo para descer.'},
+  {name:'Catacumbas de Segurança', short:'Catacumbas', theme:'sec', label:'Segurança e identidade',
+   intro:'As Catacumbas de Segurança são frias e cheias de armadilhas. O portal exige um novo selo.'},
+  {name:'Núcleo de Arquitetura', short:'Núcleo', theme:'arch', label:'Arquitetura e operações',
+   intro:'O Núcleo de Arquitetura pulsa em azul. Derrote o Caos para escapar da masmorra.'}
+];
+const ENEMIES = {
+  bug:  {key:'bug',  name:'Bug',        icon:'🐛', hp:2,  atk:1, score:10},
+  leak: {key:'leak', name:'Vazamento',  icon:'💧', hp:3,  atk:1, score:15},
+  bot:  {key:'bot',  name:'Botnet',     icon:'🤖', hp:4,  atk:2, score:20},
+  boss: {key:'boss', name:'Caos',       icon:'😈', hp:16, atk:3, score:300, boss:true}
+};
+const PICKUPS = {
+  cafe:    {key:'cafe',    name:'Café',     icon:'☕', desc:'Recupera 3 de vida'},
+  patch:   {key:'patch',   name:'Patch',    icon:'🗡️', desc:'+1 de ataque permanente'},
+  firewall:{key:'firewall',name:'Firewall', icon:'🛡️', desc:'+1 de defesa permanente'},
+  backup:  {key:'backup',  name:'Backup',   icon:'💾', desc:'Revive com metade da vida'},
+  scanner: {key:'scanner', name:'Scanner',  icon:'🗺️', desc:'Revela o andar inteiro'},
+  credit:  {key:'credit',  name:'Crédito',  icon:'💰', desc:'+25 pontos'}
+};
+const PICKUP_KEYS = Object.keys(PICKUPS);
+
+/* ================= CONTEÚDO CLF-C02 ================= */
+const THEMES = {
+  fund: {label:'Fundamentos, custos e infraestrutura global', questions:[
+    {q:'Uma empresa quer parar de comprar servidores e pagar apenas pelo que consumir. Qual característica da nuvem descreve essa mudança?',
+     opts:['Investimento fixo em capacidade (CapEx)', 'Custo variável conforme o uso (OpEx)', 'Licenças perpétuas de software', 'Contratação de datacenter próprio'], a:1,
+     why:'Na nuvem o gasto passa de investimento de capital (CapEx) para custo operacional variável (OpEx), pago conforme o consumo.'},
+    {q:'Qual recurso da AWS permite definir um orçamento mensal e receber alertas quando o gasto se aproxima do limite?',
+     opts:['AWS Budgets', 'AWS Shield', 'AWS Artifact', 'Amazon CloudWatch Logs'], a:0,
+     why:'O AWS Budgets cria orçamentos de custo ou uso e dispara alertas quando os valores ultrapassam ou devem ultrapassar o limite.'},
+    {q:'Qual é um benefício do consolidated billing no AWS Organizations?',
+     opts:['Cada conta recebe uma fatura separada e sem descontos', 'O uso agregado pode atingir faixas de desconto por volume', 'Impede o uso de Reserved Instances', 'Elimina a necessidade de tags de alocação'], a:1,
+     why:'O faturamento consolidado soma o uso de várias contas, o que pode gerar descontos por volume e simplifica o pagamento.'},
+    {q:'Qual plano de suporte da AWS inclui um Technical Account Manager (TAM) dedicado?',
+     opts:['Basic', 'Developer', 'Business', 'Enterprise'], a:3,
+     why:'O plano Enterprise inclui um Technical Account Manager e suporte de arquitetura proativo, além de atendimento 24/7.'},
+    {q:'Qual serviço usa pontos de presença (edge locations) para entregar conteúdo com baixa latência?',
+     opts:['Amazon CloudFront', 'Amazon Route 53', 'AWS Direct Connect', 'Amazon VPC'], a:0,
+     why:'O CloudFront é a CDN da AWS e usa edge locations para aproximar o conteúdo dos usuários.'},
+    {q:'Quais fatores devem orientar a escolha de uma Região AWS?',
+     opts:['Apenas a Região mais barata, ignorando leis locais', 'Latência, custo e requisitos de conformidade', 'Somente a Região com mais Zonas de Disponibilidade', 'A Região mais próxima do polo norte'], a:1,
+     why:'A escolha da Região considera latência para os usuários, custo dos serviços e requisitos legais/de conformidade.'},
+    {q:'Qual pilar do AWS Well-Architected Framework busca reduzir o impacto ambiental das cargas?',
+     opts:['Excelência operacional', 'Segurança', 'Sustentabilidade', 'Otimização de custos'], a:2,
+     why:'O pilar de Sustentabilidade orienta a reduzir o consumo de energia e o impacto ambiental das workloads.'},
+    {q:'O que é o AWS Marketplace?',
+     opts:['Um catálogo digital de software de terceiros que roda na AWS', 'Um serviço de backup automático', 'Um fórum de suporte da comunidade', 'Um console de faturamento'], a:0,
+     why:'O AWS Marketplace é um catálogo digital de software, dados e serviços de parceiros para uso na AWS.'},
+    {q:'Qual ferramenta ajuda a comparar o custo de um datacenter próprio com o custo na AWS?',
+     opts:['AWS TCO Calculator', 'AWS Budgets', 'AWS Shield', 'AWS Config'], a:0,
+     why:'O TCO Calculator estima o custo total de propriedade e compara a operação local com a nuvem.'},
+    {q:'Qual opção de compra é mais adequada para cargas tolerantes a interrupções e com prazo flexível?',
+     opts:['On-Demand', 'Reserved Instances', 'Spot Instances', 'Dedicated Hosts'], a:2,
+     why:'As Spot Instances oferecem grandes descontos, mas podem ser interrompidas; servem para cargas tolerantes a falhas.'}
+  ]},
+  sec: {label:'Segurança, identidade e conformidade', questions:[
+    {q:'Um analista só precisa listar objetos de um bucket específico. Qual princípio do IAM aplicar?',
+     opts:['Acesso total de administrador para evitar bloqueios', 'Privilégio mínimo', 'Compartilhar um único usuário IAM', 'Desativar o MFA'], a:1,
+     why:'Privilégio mínimo: conceda apenas as permissões necessárias para a tarefa, nada além disso.'},
+    {q:'Como uma aplicação em uma instância EC2 pode receber credenciais temporárias sem guardar chaves fixas?',
+     opts:['Com access keys gravadas no código', 'Com uma IAM Role anexada à instância', 'Com um usuário root compartilhado', 'Com uma política inline contendo *'], a:1,
+     why:'Uma IAM Role entrega credenciais temporárias e rotativas para a instância, sem chaves de longo prazo no código.'},
+    {q:'Qual prática protege a conta raiz (root) da AWS?',
+     opts:['Usar a raiz para o trabalho diário', 'Ativar MFA e guardar as credenciais com segurança', 'Compartilhar a senha com a equipe', 'Desativar o CloudTrail'], a:1,
+     why:'A conta raiz deve ter MFA, credenciais guardadas e uso apenas para tarefas realmente necessárias.'},
+    {q:'Qual recurso de rede é stateful e permite apenas regras de liberação (allow)?',
+     opts:['Network ACL', 'Security Group', 'Route table', 'Internet Gateway'], a:1,
+     why:'Security Groups são stateful e só têm regras de allow; as Network ACLs são stateless e têm allow e deny.'},
+    {q:'Qual serviço cria e gerencia chaves de criptografia usadas por S3, EBS e outros serviços?',
+     opts:['AWS KMS', 'AWS WAF', 'Amazon Macie', 'AWS Shield'], a:0,
+     why:'O AWS Key Management Service (KMS) gerencia chaves e integra-se a dezenas de serviços da AWS.'},
+    {q:'Qual serviço registra chamadas de API e eventos da conta para auditoria?',
+     opts:['Amazon CloudWatch', 'AWS Config', 'AWS CloudTrail', 'AWS Trusted Advisor'], a:2,
+     why:'O CloudTrail registra quem fez qual chamada de API, quando e de onde — essencial para auditoria.'},
+    {q:'Qual serviço usa machine learning para detectar atividades suspeitas em logs do CloudTrail, fluxo de VPC e DNS?',
+     opts:['Amazon Inspector', 'Amazon GuardDuty', 'AWS Shield', 'Amazon Macie'], a:1,
+     why:'O GuardDuty monitora continuamente fontes de dados e sinaliza ameaças e comportamentos anômalos.'},
+    {q:'No modelo de responsabilidade compartilhada, quem aplica patches no sistema operacional de uma instância EC2?',
+     opts:['A AWS, sempre', 'O cliente', 'A AWS, apenas em instâncias Spot', 'Ninguém: a AWS criptografa tudo'], a:1,
+     why:'A segurança da nuvem é da AWS; a segurança na nuvem é do cliente. No EC2, o sistema operacional convidado é responsabilidade do cliente.'},
+    {q:'Qual serviço fornece relatórios de conformidade e acordos da AWS sob demanda?',
+     opts:['AWS Artifact', 'AWS Config', 'AWS CloudTrail', 'Amazon Inspector'], a:0,
+     why:'O AWS Artifact dá acesso sob demanda a relatórios de conformidade e a acordos de segurança da AWS.'},
+    {q:'Qual serviço usa machine learning para descobrir dados sensíveis armazenados no Amazon S3?',
+     opts:['Amazon GuardDuty', 'Amazon Inspector', 'AWS KMS', 'Amazon Macie'], a:3,
+     why:'O Amazon Macie descobre, classifica e protege dados sensíveis, como informações pessoais, no S3.'}
+  ]},
+  arch: {label:'Arquitetura, operações e serviços AWS', questions:[
+    {q:'Qual serviço executa código sob demanda, orientado a eventos, sem que você gerencie servidores?',
+     opts:['Amazon EC2', 'AWS Lambda', 'Amazon ECS', 'AWS Elastic Beanstalk'], a:1,
+     why:'O AWS Lambda é computação sem servidor: você envia o código e paga apenas pelo tempo de execução.'},
+    {q:'Qual configuração do Amazon RDS mantém uma réplica em outra Zona de Disponibilidade para failover automático?',
+     opts:['Multi-AZ', 'Read Replica na mesma AZ', 'Single-AZ', 'Backup manual'], a:0,
+     why:'A implantação Multi-AZ mantém uma réplica síncrona em outra AZ e faz failover automático em caso de falha.'},
+    {q:'Qual banco NoSQL gerenciado entrega latência de milissegundos de um dígito e escala horizontal?',
+     opts:['Amazon DynamoDB', 'Amazon RDS', 'Amazon Redshift', 'Amazon S3'], a:0,
+     why:'O DynamoDB é um banco NoSQL de chave-valor e documentos, totalmente gerenciado e com baixa latência.'},
+    {q:'Qual serviço entrega conteúdo com baixa latência usando uma rede global de edge locations?',
+     opts:['AWS Direct Connect', 'Amazon Route 53', 'Elastic Load Balancing', 'Amazon CloudFront'], a:3,
+     why:'O Amazon CloudFront é a CDN da AWS e aproxima o conteúdo dos usuários pelos edge locations.'},
+    {q:'Qual serviço registra nomes de domínio e roteia o tráfego DNS dos usuários até seus recursos?',
+     opts:['Amazon Route 53', 'Amazon CloudFront', 'AWS Direct Connect', 'Amazon VPC'], a:0,
+     why:'O Route 53 é o serviço de DNS gerenciado da AWS, com políticas de roteamento e verificação de integridade.'},
+    {q:'Qual serviço distribui automaticamente o tráfego entre instâncias EC2 em várias Zonas de Disponibilidade?',
+     opts:['Amazon Route 53', 'Elastic Load Balancing', 'Amazon CloudFront', 'AWS Shield'], a:1,
+     why:'O Elastic Load Balancing distribui o tráfego entre destinos saudáveis em uma ou mais Zonas de Disponibilidade.'},
+    {q:'Qual serviço coleta métricas, logs e alarmes dos recursos na AWS e na nuvem híbrida?',
+     opts:['AWS CloudTrail', 'AWS Config', 'Amazon CloudWatch', 'AWS Trusted Advisor'], a:2,
+     why:'O CloudWatch monitora métricas e logs, cria alarmes e dispara ações automáticas quando algo sai do esperado.'},
+    {q:'Qual serviço permite provisionar infraestrutura como código usando modelos JSON ou YAML?',
+     opts:['AWS Config', 'AWS CloudFormation', 'AWS CodeCommit', 'Amazon CloudWatch'], a:1,
+     why:'O CloudFormation trata a infraestrutura como código: você descreve os recursos e a AWS os cria de forma repetível.'},
+    {q:'Qual serviço ajusta automaticamente a quantidade de instâncias EC2 conforme a demanda?',
+     opts:['Elastic Load Balancing', 'AWS Lambda', 'AWS Auto Scaling', 'Amazon CloudFront'], a:2,
+     why:'O AWS Auto Scaling adiciona ou remove capacidade automaticamente para manter o desempenho e controlar custos.'},
+    {q:'Qual serviço desacopla componentes de uma aplicação usando filas de mensagens?',
+     opts:['Amazon SQS', 'Amazon Route 53', 'AWS Shield', 'Amazon CloudFront'], a:0,
+     why:'O Amazon SQS é um serviço de filas que desacopla produtores e consumidores, absorvendo picos de demanda.'}
+  ]}
+};
+/* ================= SOM ================= */
+const sfx = (() => {
+  let ctx = null, muted = false, musicTimer = null, step = 0, paused = false, resumeMusic = false;
+  window.__nuvemGamePaused = false;
+  try { muted = localStorage.getItem('nuvemMute') === '1'; } catch(e){}
+  function ac(){
+    if (paused) return null;
+    try {
+      if (!ctx){
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    } catch(e){ return null; }
+  }
+  function tone(freq, dur, type, vol, delay){
+    if (muted) return;
+    const c = ac(); if (!c) return;
+    try {
+      const t0 = c.currentTime + (delay || 0);
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'square';
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.03), t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.max(0.03, dur));
+      o.connect(g); g.connect(c.destination);
+      o.start(t0); o.stop(t0 + dur + 0.04);
+    } catch(e){}
+  }
+  function sweep(f1, f2, dur, vol, type, delay){
+    if (muted) return;
+    const c = ac(); if (!c) return;
+    try {
+      const t0 = c.currentTime + (delay || 0);
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'triangle';
+      o.frequency.setValueAtTime(f1, t0);
+      o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.03), t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t0); o.stop(t0 + dur + 0.04);
+    } catch(e){}
+  }
+  function noise(dur, vol, delay){
+    if (muted) return;
+    const c = ac(); if (!c) return;
+    try {
+      const t0 = c.currentTime + (delay || 0);
+      const len = Math.max(1, Math.floor(c.sampleRate * dur));
+      const buf = c.createBuffer(1, len, c.sampleRate), data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.setValueAtTime(800, t0);
+      g.gain.setValueAtTime(vol || 0.05, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.buffer = buf; src.connect(f); f.connect(g); g.connect(c.destination);
+      src.start(t0); src.stop(t0 + dur + 0.02);
+    } catch(e){}
+  }
+  const notes = [110, 130.81, 146.83, 123.47, 98, 110, 164.81, 146.83];
+  function startMusic(){
+    if (paused){ resumeMusic = true; return; }
+    stopMusic(); step = 0;
+    musicTimer = setInterval(() => {
+      if (muted){ step++; return; }
+      const f = notes[step % notes.length];
+      tone(f, 1.8, 'sine', 0.009);
+      if (step % 4 === 0) tone(f / 2, 2.4, 'triangle', 0.012);
+      if (step % 8 === 6) tone(f * 2, 0.6, 'sine', 0.004);
+      step++;
+    }, 1450);
+  }
+  function stopMusic(){ if (musicTimer){ clearInterval(musicTimer); musicTimer = null; } if (paused) resumeMusic = false; }
+  function hubPause(){
+    if (paused) return;
+    const wasOn = !!musicTimer;
+    stopMusic();
+    paused = true;
+    window.__nuvemGamePaused = true;
+    resumeMusic = wasOn;
+    try { if (ctx && ctx.state === 'running') ctx.suspend(); } catch(e){}
+    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch(e){}
+  }
+  function hubResume(){
+    if (!paused) return;
+    paused = false;
+    window.__nuvemGamePaused = false;
+    try { if (ctx && ctx.state === 'suspended') ctx.resume(); } catch(e){}
+    const wasOn = resumeMusic;
+    resumeMusic = false;
+    if (wasOn && !muted) startMusic();
+  }
+  function toggleMute(){
+    muted = !muted;
+    try { localStorage.setItem('nuvemMute', muted ? '1' : '0'); } catch(e){}
+    return muted;
+  }
+  window.addEventListener('message', e => {
+    const d = e.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'nuvem:pause') hubPause();
+    else if (d.type === 'nuvem:resume') hubResume();
+  });
+  return {
+    unlock: () => { ac(); }, startMusic, stopMusic, toggleMute, isMuted: () => muted, hubPause, hubResume,
+    click: () => tone(520, 0.05, 'sine', 0.018),
+    menu: () => { tone(392, 0.07, 'triangle', 0.022); tone(523.25, 0.1, 'triangle', 0.02, 0.05); },
+    step: () => { tone(150, 0.04, 'sine', 0.012); },
+    attack: () => { noise(0.09, 0.045); sweep(260, 90, 0.16, 0.04, 'sawtooth'); },
+    hurt: () => { sweep(300, 80, 0.3, 0.05, 'sawtooth', 0.02); noise(0.12, 0.035, 0.02); },
+    pickup: () => { tone(660, 0.07, 'triangle', 0.025); tone(880, 0.09, 'triangle', 0.02, 0.05); },
+    heal: () => { [523.25, 659.25, 783.99].forEach((f, i) => tone(f, 0.13, 'sine', 0.026, i * 0.07)); },
+    correct: () => { [659.25, 880, 1046.5].forEach((f, i) => tone(f, 0.16, 'sine', 0.03, i * 0.08)); },
+    wrong: () => { tone(246.94, 0.18, 'triangle', 0.03); tone(185, 0.26, 'triangle', 0.03, 0.14); },
+    portal: () => { sweep(220, 880, 0.45, 0.035, 'sine'); tone(880, 0.2, 'triangle', 0.025, 0.3); },
+    floor: () => { [392, 493.88, 587.33, 783.99].forEach((f, i) => tone(f, 0.2, 'triangle', 0.03, i * 0.1)); },
+    win: () => { [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.25, 'triangle', 0.035, i * 0.12)); },
+    lose: () => { [330, 277.18, 220, 164.81].forEach((f, i) => tone(f, 0.3, 'sawtooth', 0.03, i * 0.16)); },
+    error: () => tone(170, 0.12, 'sawtooth', 0.025)
+  };
+})();
+
+/* ================= ESTADO ================= */
+function freshRelics(){ return {patch:0, firewall:0, backup:0}; }
+const state = {
+  running:false, paused:false, over:false, won:false, ended:false, pendingResult:false,
+  floor:0, score:0, best:0, seed:0, stamps:0, turnCount:0,
+  player:{x:0, y:0, hp:14, maxHp:14, atk:2, def:0},
+  relics:freshRelics(),
+  map:null, quiz:null, answers:[], log:[],
+  stats:{kills:0, questions:0, correct:0, damageTaken:0, floors:0, pickups:{}},
+  qPools:{}, rng:Math.random
+};
+try { state.best = Number(localStorage.getItem('nuvemMasmorraBest') || 0) || 0; } catch(e){}
+
+/* ================= ACESSIBILIDADE ================= */
+const A11Y_KEY = 'nuvemA11y';
+const a11y = {contrast:false, big:false, nomotion:false};
+try { Object.assign(a11y, JSON.parse(localStorage.getItem(A11Y_KEY) || '{}')); } catch(e){}
+let a11yLastFocus = null;
+function applyA11y(){
+  document.body.classList.toggle('a11y-contrast', !!a11y.contrast);
+  document.body.classList.toggle('a11y-big', !!a11y.big);
+  document.body.classList.toggle('a11y-nomotion', !!a11y.nomotion);
+  $$('[data-a11y]').forEach(i => { i.checked = !!a11y[i.dataset.a11y]; });
+  try { localStorage.setItem(A11Y_KEY, JSON.stringify(a11y)); } catch(e){}
+}
+function syncInert(){
+  const a11yOpen = $('#a11yPanel').classList.contains('open');
+  const openOverlay = $$('.overlay').find(o => !o.hidden) || null;
+  const hud = document.querySelector('.hud'), main = $('#main');
+  if (a11yOpen){
+    hud.inert = true; main.inert = true;
+    $$('.overlay').forEach(o => { o.inert = true; });
+    $('#a11yPanel').inert = false;
+  } else {
+    $('#a11yPanel').inert = true;
+    hud.inert = !!openOverlay; main.inert = !!openOverlay;
+    $$('.overlay').forEach(o => { o.inert = o !== openOverlay; });
+  }
+}
+function openA11y(trigger){
+  a11yLastFocus = trigger || document.activeElement;
+  $('#a11yPanel').classList.add('open');
+  $('#btnA11y').setAttribute('aria-expanded', 'true');
+  syncInert();
+  $('#a11yClose').focus();
+}
+function closeA11y(){
+  $('#a11yPanel').classList.remove('open');
+  $('#btnA11y').setAttribute('aria-expanded', 'false');
+  syncInert();
+  if (a11yLastFocus && a11yLastFocus.focus && document.contains(a11yLastFocus)) a11yLastFocus.focus({preventScroll:true});
+  else $('#btnA11y').focus({preventScroll:true});
+}
+$('#btnA11y').addEventListener('click', e => openA11y(e.currentTarget));
+$('#btnA11yStart').addEventListener('click', e => openA11y(e.currentTarget));
+$('#btnA11yPause').addEventListener('click', e => openA11y(e.currentTarget));
+$('#btnA11yQuiz').addEventListener('click', e => openA11y(e.currentTarget));
+$('#btnA11yFloor').addEventListener('click', e => openA11y(e.currentTarget));
+$('#btnA11yResult').addEventListener('click', e => openA11y(e.currentTarget));
+$('#a11yClose').addEventListener('click', closeA11y);
+$$('[data-a11y]').forEach(i => i.addEventListener('change', () => { a11y[i.dataset.a11y] = i.checked; applyA11y(); }));
+
+/* ================= HUB ================= */
+function goHub(){
+  if (window.parent && window.parent !== window){
+    try { window.parent.postMessage({type:'nuvem:hub'}, '*'); return; } catch(e){}
+  }
+  window.location.href = '../index.html';
+}
+$('#btnHub').addEventListener('click', goHub);
+$('#btnHubPause').addEventListener('click', goHub);
+$('#btnHubResult').addEventListener('click', goHub);
+
+/* ================= UI BÁSICA ================= */
+const msgEl = $('#msg'), flashEl = $('#flash');
+function setMsg(text, kind){
+  msgEl.textContent = text;
+  msgEl.className = 'msg' + (kind ? ' ' + kind : '');
+}
+function flash(kind){
+  flashEl.className = 'flash';
+  void flashEl.offsetWidth;
+  flashEl.className = 'flash on' + (kind ? ' ' + kind : '');
+  setTimeout(() => { flashEl.className = 'flash'; }, 380);
+}
+function addLog(text){
+  state.log.unshift(text);
+  state.log = state.log.slice(0, 14);
+  renderLog();
+}
+function renderLog(){
+  const el = $('#log');
+  if (!el) return;
+  if (!state.log.length){ el.innerHTML = '<li class="logEmpty" style="border:0;padding:0">Nada registrado ainda.</li>'; return; }
+  el.innerHTML = state.log.map(t => '<li>' + esc(t) + '</li>').join('');
+}
+function renderRelics(){
+  const el = $('#relics');
+  const bits = [];
+  if (state.relics.patch) bits.push('<span class="relic">🗡️ Patch <b>+' + state.relics.patch + '</b></span>');
+  if (state.relics.firewall) bits.push('<span class="relic">🛡️ Firewall <b>+' + state.relics.firewall + '</b></span>');
+  if (state.relics.backup) bits.push('<span class="relic">💾 Backup <b>x' + state.relics.backup + '</b></span>');
+  el.innerHTML = bits.length ? bits.join('') : '<span class="relicEmpty">Nenhuma relíquia ainda. Pegue 🗡️, 🛡️ e 💾 pelo caminho.</span>';
+  $('#bestLine').textContent = state.best;
+}
+function updateHud(){
+  $('#statFloor').textContent = Math.min(state.floor + 1, FLOORS.length) + '/' + FLOORS.length;
+  $('#statHp').textContent = Math.max(0, state.player.hp) + '/' + state.player.maxHp;
+  $('#statPower').textContent = state.player.atk + '/' + state.player.def;
+  $('#statSeal').textContent = state.stamps + '/1';
+  $('#statScore').textContent = state.score;
+  $('#floorPill').textContent = 'Andar ' + (state.floor + 1) + '/' + FLOORS.length + ' · ' + FLOORS[state.floor].name;
+  const seal = $('#sealPill');
+  seal.textContent = '🔑 Selo ' + state.stamps + '/1';
+  seal.classList.toggle('on', state.stamps > 0);
+}
+function focusBoard(){
+  try { $('#board').focus({preventScroll:true}); } catch(e){}
+}
+function showOverlay(id){
+  ['startScreen', 'quizScreen', 'pauseScreen', 'floorScreen', 'resultScreen'].forEach(k => {
+    $('#' + k).hidden = k !== id;
+  });
+  syncInert();
+  if (id){
+    const first = $('#' + id).querySelector('button:not([hidden])');
+    if (first) setTimeout(() => { try { first.focus({preventScroll:true}); } catch(e){} }, 40);
+  }
+}
+function openOverlay(){ return $$('.overlay').find(o => !o.hidden) || null; }
+function canAct(){
+  return state.running && !state.paused && !state.over && !state.quiz && !openOverlay();
+}
+/* ================= MAPA ================= */
+function keyOf(x, y){ return y * W + x; }
+function inBounds(x, y){ return x >= 0 && y >= 0 && x < W && y < H; }
+function tileAt(x, y){ return state.map && inBounds(x, y) ? state.map.tiles[y][x] : '#'; }
+function manh(a, b){ return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); }
+function cheb(a, b){ return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)); }
+function shuffleRng(arr, rng){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(rng() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function carveH(tiles, x1, x2, y){ for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) tiles[y][x] = '.'; }
+function carveV(tiles, y1, y2, x){ for (let y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) tiles[y][x] = '.'; }
+function connectRooms(tiles, a, b, rng){
+  if (rng() < 0.5){ carveH(tiles, a.x, b.x, a.y); carveV(tiles, a.y, b.y, b.x); }
+  else { carveV(tiles, a.y, b.y, a.x); carveH(tiles, a.x, b.x, b.y); }
+}
+function reachable(tiles, from, to){
+  const q = [from], seen = new Set([keyOf(from.x, from.y)]);
+  while (q.length){
+    const c = q.shift();
+    if (c.x === to.x && c.y === to.y) return true;
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx = c.x + dx, ny = c.y + dy, k = keyOf(nx, ny);
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H || seen.has(k) || tiles[ny][nx] === '#') continue;
+      seen.add(k); q.push({x:nx, y:ny});
+    }
+  }
+  return false;
+}
+function pickPickup(rng){
+  const table = [['cafe',26],['credit',22],['patch',14],['firewall',14],['backup',10],['scanner',10]];
+  let n = rng() * table.reduce((s, x) => s + x[1], 0);
+  for (const [k, w] of table){ if (n < w) return k; n -= w; }
+  return 'cafe';
+}
+function genFloor(idx, seed){
+  let built = null;
+  for (let attempt = 0; attempt < 12 && !built; attempt++){
+    const rng = mulberry32((seed >>> 0) + attempt * 7919);
+    const rand = (a, b) => a + Math.floor(rng() * (b - a + 1));
+    const tiles = Array.from({length:H}, () => Array(W).fill('#'));
+    const rooms = [];
+    for (let tries = 0; tries < 160 && rooms.length < 6; tries++){
+      const w = rand(3, 5), h = rand(3, 4);
+      const x = rand(1, W - w - 1), y = rand(1, H - h - 1);
+      if (rooms.some(o => x < o.x + o.w + 1 && x + w + 1 > o.x && y < o.y + o.h + 1 && y + h + 1 > o.y)) continue;
+      const r = {x, y, w, h};
+      rooms.push(r);
+      for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) tiles[yy][xx] = '.';
+    }
+    if (rooms.length < 4) continue;
+    const centers = rooms.map(r => ({x:r.x + Math.floor(r.w / 2), y:r.y + Math.floor(r.h / 2)}));
+    for (let i = 1; i < centers.length; i++) connectRooms(tiles, centers[i - 1], centers[i], rng);
+    if (rng() < 0.35) connectRooms(tiles, centers[0], centers[centers.length - 1], rng);
+    const player = centers[0], portal = centers[centers.length - 1];
+    if (!reachable(tiles, player, portal)) continue;
+
+    const floorCells = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (tiles[y][x] === '.') floorCells.push({x, y});
+    const occupied = new Set([keyOf(player.x, player.y), keyOf(portal.x, portal.y)]);
+    const cells = shuffleRng(floorCells, rng);
+    const takeCell = (pred, avoidPlayer) => {
+      for (const c of cells){
+        const k = keyOf(c.x, c.y);
+        if (occupied.has(k)) continue;
+        if (avoidPlayer && cheb(c, player) < 3) continue;
+        if (pred && !pred(c)) continue;
+        occupied.add(k); return c;
+      }
+      return null;
+    };
+    const roomCells = (r) => {
+      const out = [];
+      for (let yy = r.y; yy < r.y + r.h; yy++) for (let xx = r.x; xx < r.x + r.w; xx++) if (tiles[yy][xx] === '.') out.push({x:xx, y:yy});
+      return out;
+    };
+
+    const shrines = [];
+    const shrineRooms = shuffleRng(rooms.slice(1, Math.max(2, rooms.length - 1)), rng);
+    for (const r of shrineRooms){
+      if (shrines.length >= 3) break;
+      const opts = shuffleRng(roomCells(r), rng);
+      const c = opts.find(o => !occupied.has(keyOf(o.x, o.y)));
+      if (!c) continue;
+      occupied.add(keyOf(c.x, c.y));
+      shrines.push({x:c.x, y:c.y, used:false});
+    }
+    while (shrines.length < 3){
+      const c = takeCell(null, true);
+      if (!c) break;
+      shrines.push({x:c.x, y:c.y, used:false});
+    }
+
+    const items = [];
+    const itemCount = idx === 0 ? 5 : 6;
+    for (let i = 0; i < itemCount; i++){
+      const c = takeCell(null, true);
+      if (!c) break;
+      items.push({x:c.x, y:c.y, type:pickPickup(rng)});
+    }
+
+    const enemies = [];
+    const regular = [3, 5, 4][idx];
+    const types = idx === 0 ? ['bug','bug','bug','leak'] : idx === 1 ? ['bug','leak','leak','bot','bot'] : ['leak','bot','bot','bot'];
+    for (let i = 0; i < regular; i++){
+      const c = takeCell(null, true);
+      if (!c) break;
+      const type = types[Math.floor(rng() * types.length)];
+      const def = ENEMIES[type];
+      enemies.push({id:'e' + i, type, x:c.x, y:c.y, hp:def.hp, maxHp:def.hp, atk:def.atk, score:def.score, boss:false});
+    }
+    if (idx === 2){
+      const last = rooms[rooms.length - 1];
+      const bossCells = shuffleRng(roomCells(last), rng).filter(c => !occupied.has(keyOf(c.x, c.y)) && cheb(c, portal) >= 1);
+      const c = bossCells[0] || takeCell(null, false);
+      if (c){
+        occupied.add(keyOf(c.x, c.y));
+        const def = ENEMIES.boss;
+        enemies.push({id:'boss', type:'boss', x:c.x, y:c.y, hp:def.hp, maxHp:def.hp, atk:def.atk, score:def.score, boss:true});
+      }
+    }
+
+    built = {
+      tiles, rooms, player, portal, shrines, items, enemies,
+      seen:new Set(), vis:new Set(), index:idx, seed:seed >>> 0
+    };
+  }
+  if (!built){
+    // fallback determinístico: quatro salas conectadas em cruz
+    const tiles = Array.from({length:H}, () => Array(W).fill('#'));
+    const rooms = [{x:1,y:1,w:4,h:3},{x:10,y:1,w:4,h:3},{x:1,y:7,w:4,h:3},{x:10,y:7,w:4,h:3}];
+    rooms.forEach(r => { for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) tiles[y][x] = '.'; });
+    const c = rooms.map(r => ({x:r.x + 1, y:r.y + 1}));
+    const rng = mulberry32(seed >>> 0);
+    for (let i = 1; i < c.length; i++) connectRooms(tiles, c[i - 1], c[i], rng);
+    const player = c[0], portal = c[c.length - 1];
+    const shrines = [{x:c[1].x, y:c[1].y, used:false}];
+    built = {tiles, rooms, player, portal, shrines, items:[], enemies:[], seen:new Set(), vis:new Set(), index:idx, seed:seed >>> 0};
+  }
+  return built;
+}
+
+/* ================= VISÃO ================= */
+function hasLOS(x0, y0, x1, y1){
+  if (!state.map || !inBounds(x0, y0) || !inBounds(x1, y1)) return false;
+  let dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+  const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx - dy, x = x0, y = y0;
+  for (let guard = 0; guard < 80; guard++){
+    if (x === x1 && y === y1) return true;
+    if (!(x === x0 && y === y0) && state.map.tiles[y][x] === '#') return false;
+    const e2 = 2 * err;
+    if (e2 > -dy){ err -= dy; x += sx; }
+    if (e2 < dx){ err += dx; y += sy; }
+  }
+  return false;
+}
+function computeFOV(){
+  const m = state.map; if (!m) return;
+  m.vis.clear();
+  const p = state.player, R = 4.6, R2 = R * R;
+  m.seen.add(keyOf(p.x, p.y)); m.vis.add(keyOf(p.x, p.y));
+  for (let dy = -5; dy <= 5; dy++){
+    for (let dx = -5; dx <= 5; dx++){
+      if (dx * dx + dy * dy > R2) continue;
+      const x = p.x + dx, y = p.y + dy;
+      if (!inBounds(x, y)) continue;
+      if (hasLOS(p.x, p.y, x, y)){ m.vis.add(keyOf(x, y)); m.seen.add(keyOf(x, y)); }
+    }
+  }
+}
+function enemyAt(x, y){
+  if (!state.map) return null;
+  return state.map.enemies.find(e => e.hp > 0 && e.x === x && e.y === y) || null;
+}
+function shrineAt(x, y){
+  if (!state.map) return null;
+  return state.map.shrines.find(s => s.x === x && s.y === y) || null;
+}
+function itemAt(x, y){
+  if (!state.map) return null;
+  return state.map.items.find(i => i.x === x && i.y === y) || null;
+}
+function bossAlive(){ return !!(state.map && state.map.enemies.some(e => e.boss && e.hp > 0)); }
+function floorEnemies(){ return state.map ? state.map.enemies.filter(e => e.hp > 0) : []; }
+
+/* ================= RESUMO ACESSÍVEL ================= */
+function dirLabel(dx, dy){
+  const ns = dy < 0 ? 'norte' : dy > 0 ? 'sul' : '';
+  const ew = dx < 0 ? 'oeste' : dx > 0 ? 'leste' : '';
+  return [ns, ew].filter(Boolean).join('-') || 'aqui';
+}
+function nearestVisible(list){
+  const m = state.map, p = state.player;
+  const vis = list.filter(o => m.vis.has(keyOf(o.x, o.y)));
+  if (!vis.length) return null;
+  vis.sort((a, b) => cheb(a, p) - cheb(b, p));
+  return vis[0];
+}
+function boardSummary(){
+  if (!state.map) return 'A masmorra ainda não começou. Entre para gerar o primeiro andar.';
+  const p = state.player, m = state.map;
+  let s = 'Andar ' + (state.floor + 1) + ', ' + FLOORS[state.floor].name + '. ';
+  s += 'Você na linha ' + (p.y + 1) + ', coluna ' + (p.x + 1) + '. Vida ' + p.hp + ' de ' + p.maxHp + '. ';
+  const foes = floorEnemies().filter(e => m.vis.has(keyOf(e.x, e.y)));
+  if (foes.length){
+    const f = foes.sort((a, b) => cheb(a, p) - cheb(b, p))[0];
+    s += foes.length + (foes.length === 1 ? ' inimigo visível: ' : ' inimigos visíveis. O mais próximo é ') + (foes.length === 1 ? f.name + ' a ' + cheb(f, p) + ' casas ao ' + dirLabel(f.x - p.x, f.y - p.y) + '. ' : f.name + ' a ' + cheb(f, p) + ' casas ao ' + dirLabel(f.x - p.x, f.y - p.y) + '. ');
+  } else s += 'Nenhum inimigo visível. ';
+  const portalVis = m.vis.has(keyOf(m.portal.x, m.portal.y));
+  if (portalVis) s += 'Portal a ' + cheb(m.portal, p) + ' casas ao ' + dirLabel(m.portal.x - p.x, m.portal.y - p.y) + '. ';
+  else if (m.seen.has(keyOf(m.portal.x, m.portal.y))) s += 'Portal já explorado, fora do alcance da visão. ';
+  const sh = nearestVisible(m.shrines.filter(x => !x.used));
+  if (sh) s += 'Terminal a ' + cheb(sh, p) + ' casas ao ' + dirLabel(sh.x - p.x, sh.y - p.y) + '. ';
+  else s += 'Nenhum terminal disponível visível. ';
+  s += state.stamps > 0 ? 'Você tem o selo do andar.' : 'Você ainda não tem o selo do andar.';
+  return s;
+}
+
+/* ================= RENDERIZAÇÃO ================= */
+function renderBoard(){
+  const board = $('#board'), m = state.map;
+  if (!board) return;
+  if (!m){
+    board.innerHTML = '';
+    board.setAttribute('aria-label', 'Mapa da masmorra vazio. Entre na masmorra para começar.');
+    return;
+  }
+  const p = state.player;
+  const canNow = canAct();
+  let html = '';
+  for (let y = 0; y < H; y++){
+    for (let x = 0; x < W; x++){
+      const k = keyOf(x, y), seen = m.seen.has(k), vis = m.vis.has(k);
+      const wall = m.tiles[y][x] === '#';
+      const isPlayer = p.x === x && p.y === y;
+      const e = enemyAt(x, y);
+      const sh = shrineAt(x, y);
+      const it = itemAt(x, y);
+      const isPortal = m.portal.x === x && m.portal.y === y;
+      let cls = 'tile';
+      if (!seen) cls += ' unseen';
+      else { cls += wall ? ' wall' : ' floor'; if (vis) cls += ' vis'; else cls += ' dim'; }
+      if (isPlayer) cls += ' playerTile';
+      else if (vis && e) cls += ' enemy';
+      else if (vis && isPortal) cls += ' portal';
+      else if (vis && sh) cls += ' shrine';
+      if (canNow && manh({x, y}, p) === 1 && !wall) cls += ' clickable';
+      let content = '', title = '';
+      if (vis){
+        if (isPlayer){ content = '🧑‍💻'; title = 'Você'; }
+        else if (e){ content = ENEMIES[e.type].icon; title = e.name + ' — vida ' + e.hp + '/' + e.maxHp; }
+        else if (isPortal){ content = '🚪'; title = state.stamps > 0 ? 'Portal aberto: entre para descer' : 'Portal selado: exige 1 selo'; }
+        else if (sh){ content = sh.used ? '🔹' : '🔮'; title = sh.used ? 'Terminal já consultado' : 'Terminal CLF-C02: responda para ganhar o selo'; }
+        else if (it){ content = PICKUPS[it.type].icon; title = PICKUPS[it.type].name + ' — ' + PICKUPS[it.type].desc; }
+        else if (wall) title = 'Parede';
+        else title = 'Chão';
+      } else if (seen){
+        if (isPortal){ content = '🚪'; title = 'Portal já explorado'; }
+        else if (sh){ content = sh.used ? '🔹' : '🔮'; title = 'Terminal já explorado'; }
+        else title = wall ? 'Parede já explorada' : 'Chão já explorado';
+      } else title = 'Não explorado';
+      const inner = content ? '<span class="ent" aria-hidden="true">' + content + '</span>' : '';
+      html += '<div class="' + cls + '" data-x="' + x + '" data-y="' + y + '" title="' + esc(title) + '" aria-hidden="true">' + inner + '</div>';
+    }
+  }
+  board.innerHTML = html;
+  board.setAttribute('aria-label', boardSummary());
+}
+function renderAll(){
+  if (!state.map){
+    updateHud();
+    renderRelics();
+    renderLog();
+    return;
+  }
+  updateHud();
+  renderRelics();
+  renderLog();
+  renderBoard();
+}
+/* ================= RUN ================= */
+function setupFloor(){
+  const map = genFloor(state.floor, state.seed + state.floor * 104729);
+  state.map = map;
+  state.player.x = map.player.x;
+  state.player.y = map.player.y;
+  state.stamps = 0;
+  computeFOV();
+  addLog('🗺️ Andar ' + (state.floor + 1) + ' · ' + FLOORS[state.floor].name + '.');
+}
+function startRun(seed){
+  state.running = true; state.paused = false; state.over = false; state.won = false;
+  state.ended = false; state.pendingResult = false;
+  state.floor = 0; state.score = 0; state.stamps = 0; state.turnCount = 0;
+  state.player = {x:0, y:0, hp:14, maxHp:14, atk:2, def:0};
+  state.relics = freshRelics();
+  state.answers = []; state.quiz = null; state.log = [];
+  state.stats = {kills:0, questions:0, correct:0, damageTaken:0, floors:0, pickups:{}};
+  state.qPools = {};
+  for (const k of Object.keys(THEMES)) state.qPools[k] = shuffle(THEMES[k].questions.slice());
+  state.seed = Number(seed) || ((Date.now() % 2147483646) + 1);
+  state.rng = mulberry32(state.seed);
+  state.map = null;
+  setupFloor();
+  showOverlay(null);
+  setMsg('Andar 1: ' + FLOORS[0].name + '. Explore, responda um terminal 🔮 e ache o portal 🚪.', 'ok');
+  sfx.unlock(); sfx.startMusic(); sfx.menu();
+  renderAll();
+  focusBoard();
+}
+
+/* ================= MOVIMENTO E COMBATE ================= */
+function pickItem(it){
+  const def = PICKUPS[it.type];
+  state.stats.pickups[it.type] = (state.stats.pickups[it.type] || 0) + 1;
+  state.score += 5;
+  if (it.type === 'cafe'){
+    const before = state.player.hp;
+    state.player.hp = Math.min(state.player.maxHp, state.player.hp + 3);
+    setMsg('☕ Café: você recuperou ' + (state.player.hp - before) + ' de vida.', 'ok');
+    sfx.heal();
+  } else if (it.type === 'patch'){
+    state.player.atk += 1;
+    state.relics.patch = (state.relics.patch || 0) + 1;
+    setMsg('🗡️ Patch aplicado: ataque agora é ' + state.player.atk + '.', 'ok');
+    sfx.pickup();
+  } else if (it.type === 'firewall'){
+    state.player.def = Math.min(3, state.player.def + 1);
+    state.relics.firewall = (state.relics.firewall || 0) + 1;
+    setMsg('🛡️ Firewall instalado: defesa agora é ' + state.player.def + '.', 'ok');
+    sfx.pickup();
+  } else if (it.type === 'backup'){
+    state.relics.backup = Math.min(2, state.relics.backup + 1);
+    setMsg('💾 Backup guardado: você revive com metade da vida.', 'ok');
+    sfx.pickup();
+  } else if (it.type === 'scanner'){
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) state.map.seen.add(keyOf(x, y));
+    setMsg('🗺️ Scanner: o andar inteiro foi revelado no mapa.', 'ok');
+    sfx.portal();
+  } else if (it.type === 'credit'){
+    state.score += 25;
+    setMsg('💰 Crédito coletado: +25 pontos.', 'ok');
+    sfx.pickup();
+  }
+  addLog('🎁 ' + def.icon + ' ' + def.name + ' coletado (+5).');
+  state.map.items = state.map.items.filter(i => i !== it);
+  flash('good');
+}
+function damagePlayer(n, defer){
+  if (state.over) return false;
+  const dmg = Math.max(1, n - state.player.def);
+  state.player.hp = Math.max(0, state.player.hp - dmg);
+  state.stats.damageTaken += dmg;
+  sfx.hurt(); flash('bad');
+  setMsg('💥 Você levou ' + dmg + ' de dano. Vida: ' + state.player.hp + '/' + state.player.maxHp + '.', 'bad');
+  addLog('💥 Você levou ' + dmg + ' de dano.');
+  if (state.player.hp <= 0){
+    if (state.relics.backup > 0){
+      state.relics.backup -= 1;
+      state.player.hp = Math.ceil(state.player.maxHp / 2);
+      setMsg('💾 Backup consumido: você revive com ' + state.player.hp + ' de vida!', 'ok');
+      addLog('💾 Backup consumido: vida restaurada para ' + state.player.hp + '.');
+      sfx.heal(); flash('good'); renderAll();
+      return true;
+    }
+    state.player.hp = 0;
+    state.over = true; state.won = false;
+    addLog('☠️ Sua integridade chegou a zero.');
+    if (defer) state.pendingResult = true;
+    else endRun(false);
+    return false;
+  }
+  renderAll();
+  return true;
+}
+function stepToward(e){
+  const p = state.player;
+  const dx = Math.sign(p.x - e.x), dy = Math.sign(p.y - e.y);
+  const opts = Math.abs(p.x - e.x) >= Math.abs(p.y - e.y)
+    ? [[dx, 0], [0, dy], [0, -dy], [-dx, 0]]
+    : [[0, dy], [dx, 0], [-dx, 0], [0, -dy]];
+  for (const [ax, ay] of opts){
+    if (!ax && !ay) continue;
+    const nx = e.x + ax, ny = e.y + ay;
+    if (!inBounds(nx, ny) || tileAt(nx, ny) === '#') continue;
+    if (nx === p.x && ny === p.y) continue;
+    if (enemyAt(nx, ny)) continue;
+    e.x = nx; e.y = ny;
+    return true;
+  }
+  return false;
+}
+function wander(e){
+  const dirs = shuffle([[1,0],[-1,0],[0,1],[0,-1]]);
+  for (const [dx, dy] of dirs){
+    const nx = e.x + dx, ny = e.y + dy;
+    if (!inBounds(nx, ny) || tileAt(nx, ny) === '#') continue;
+    if (nx === state.player.x && ny === state.player.y) continue;
+    if (enemyAt(nx, ny)) continue;
+    e.x = nx; e.y = ny;
+    return true;
+  }
+  return false;
+}
+function enemyTurn(){
+  if (!state.running || state.over || state.paused || state.quiz) return;
+  const foes = floorEnemies();
+  for (const e of foes){
+    if (state.over) break;
+    const d = cheb(e, state.player);
+    if (d <= 1){
+      const alive = damagePlayer(e.atk);
+      addLog('👹 ' + ENEMIES[e.type].name + ' atacou você.');
+      if (!alive){
+        if (state.pendingResult){ state.pendingResult = false; endRun(false); }
+        return;
+      }
+    } else if (d <= 7 && hasLOS(e.x, e.y, state.player.x, state.player.y)){
+      stepToward(e);
+    } else if (state.rng() < 0.35){
+      wander(e);
+    }
+  }
+  computeFOV();
+  renderAll();
+}
+function killEnemy(e){
+  const def = ENEMIES[e.type];
+  state.stats.kills += 1;
+  state.score += e.score;
+  addLog('💀 ' + def.name + ' derrotado (+' + e.score + ' pontos).');
+  state.map.enemies = state.map.enemies.filter(x => x !== e);
+  if (e.boss){
+    setMsg('😈 O Caos caiu. A masmorra é sua!', 'ok');
+    flash('gold'); sfx.win();
+    renderAll();
+    endRun(true);
+    return;
+  }
+  sfx.attack();
+  if (state.rng() < 0.22 && !itemAt(e.x, e.y) && !shrineAt(e.x, e.y) && !(state.map.portal.x === e.x && state.map.portal.y === e.y)){
+    const type = pickPickup(state.rng);
+    state.map.items.push({x:e.x, y:e.y, type});
+    addLog('🎁 ' + PICKUPS[type].icon + ' ' + PICKUPS[type].name + ' caiu no chão.');
+  }
+  renderAll();
+  enemyTurn();
+}
+function attackEnemy(e){
+  if (!canAct()) return;
+  const dmg = Math.max(1, state.player.atk);
+  e.hp -= dmg;
+  state.turnCount += 1;
+  sfx.attack(); flash('bad');
+  setMsg('🗡️ Você atingiu ' + ENEMIES[e.type].name + ' com ' + dmg + ' de dano.', 'ok');
+  addLog('🗡️ Você atacou ' + ENEMIES[e.type].name + ' (-' + dmg + ').');
+  if (e.hp <= 0){ killEnemy(e); return; }
+  renderAll();
+  enemyTurn();
+}
+function tryMove(dx, dy){
+  if (!canAct()) return false;
+  const nx = state.player.x + dx, ny = state.player.y + dy;
+  if (!inBounds(nx, ny) || tileAt(nx, ny) === '#'){
+    sfx.error(); setMsg('🧱 Parede. Escolha outra direção.', 'warn');
+    return false;
+  }
+  const foe = enemyAt(nx, ny);
+  if (foe){ attackEnemy(foe); return true; }
+  state.player.x = nx; state.player.y = ny;
+  state.turnCount += 1;
+  computeFOV(); sfx.step();
+  let quiet = true;
+  const it = itemAt(nx, ny);
+  if (it){ pickItem(it); quiet = false; }
+  const sh = shrineAt(nx, ny);
+  if (sh && !sh.used){
+    renderAll();
+    openQuiz(sh);
+    return true;
+  }
+  if (sh && sh.used){ setMsg('🔹 Este terminal já foi consultado. Siga em frente.', 'warn'); quiet = false; }
+  const isPortal = state.map.portal.x === nx && state.map.portal.y === ny;
+  if (isPortal){
+    const went = tryPortal();
+    if (went) return true;
+    quiet = false;
+  }
+  if (quiet) setMsg('Você avança. Os inimigos se movem…');
+  renderAll();
+  enemyTurn();
+  return true;
+}
+function waitTurn(){
+  if (!canAct()) return;
+  state.turnCount += 1;
+  sfx.click();
+  setMsg('⏳ Você aguarda e observa o movimento dos inimigos.');
+  addLog('⏳ Você aguardou um turno.');
+  enemyTurn();
+}
+
+/* ================= PORTAL E ANDARES ================= */
+function tryPortal(){
+  if (state.floor === 2 && bossAlive()){
+    sfx.error(); setMsg('😈 O Caos bloqueia o portal. Derrote-o primeiro!', 'warn');
+    return false;
+  }
+  if (state.stamps <= 0){
+    sfx.error(); setMsg('🔒 Portal selado. Responda um terminal 🔮 para ganhar o selo.', 'warn');
+    return false;
+  }
+  if (state.floor >= FLOORS.length - 1){ endRun(true); return true; }
+  floorClear();
+  return true;
+}
+function floorClear(){
+  state.stats.floors += 1;
+  state.score += 100;
+  addLog('🚪 Andar concluído (+100 pontos).');
+  sfx.portal(); sfx.floor();
+  $('#floorEmoji').textContent = '🗝️';
+  $('#floorTitle').textContent = 'Andar ' + (state.floor + 1) + ' concluído!';
+  $('#floorLead').textContent = 'Você usou o selo no portal e encontrou a passagem. Ao descer, recupera 4 de vida — as relíquias continuam com você.';
+  $('#floorGrid').innerHTML =
+    '<div class="resCell"><b>' + state.score + '</b><span>pontos</span></div>' +
+    '<div class="resCell"><b>' + state.player.hp + '/' + state.player.maxHp + '</b><span>vida</span></div>' +
+    '<div class="resCell"><b>' + state.stats.kills + '</b><span>inimigos</span></div>' +
+    '<div class="resCell"><b>' + state.stats.correct + '/' + state.stats.questions + '</b><span>acertos</span></div>';
+  $('#btnNextFloor').textContent = 'Descer para o andar ' + (state.floor + 2) + ' ▶';
+  renderAll();
+  showOverlay('floorScreen');
+}
+function nextFloor(){
+  if (state.floor >= FLOORS.length - 1) return;
+  state.floor += 1;
+  state.player.hp = Math.min(state.player.maxHp, state.player.hp + 4);
+  setupFloor();
+  showOverlay(null);
+  setMsg('Andar ' + (state.floor + 1) + ': ' + FLOORS[state.floor].name + '. Você recuperou 4 de vida.', 'ok');
+  sfx.startMusic(); sfx.menu();
+  renderAll();
+  focusBoard();
+}
+
+/* ================= TERMINAIS CLF-C02 ================= */
+function drawQuestion(theme){
+  if (!state.qPools[theme] || !state.qPools[theme].length){
+    state.qPools[theme] = shuffle(THEMES[theme].questions.slice());
+  }
+  return state.qPools[theme].shift();
+}
+function renderQuiz(){
+  const Q = state.quiz; if (!Q) return;
+  $('#quizTitle').textContent = '🔮 Terminal CLF-C02';
+  $('#quizFloor').textContent = 'Andar ' + (state.floor + 1) + ' · ' + FLOORS[state.floor].name;
+  $('#quizQ').textContent = Q.q.q;
+  $('#quizOpts').innerHTML = Q.q.opts.map((o, i) =>
+    '<button class="opt" type="button" data-i="' + i + '"><span class="letter" aria-hidden="true">' + 'ABCD'[i] + '</span><span>' + esc(o) + '</span></button>'
+  ).join('');
+  const fb = $('#quizFeedback');
+  fb.hidden = true; fb.className = 'feedback'; fb.textContent = '';
+  $('#btnQuizNext').hidden = true;
+  $('#btnQuizNext').textContent = 'Continuar ▶';
+}
+function openQuiz(sh){
+  if (!sh || sh.used) return;
+  sh.used = true;
+  const q = drawQuestion(FLOORS[state.floor].theme);
+  state.quiz = {shrine:sh, q, answered:false, chosen:null, correct:null};
+  renderQuiz();
+  showOverlay('quizScreen');
+  sfx.menu();
+}
+function answerQuiz(i){
+  const Q = state.quiz;
+  if (!Q || Q.answered) return;
+  if (i < 0 || i >= Q.q.opts.length) return;
+  Q.answered = true; Q.chosen = i;
+  const ok = i === Q.q.a;
+  Q.correct = ok;
+  let reopened = false;
+  state.stats.questions += 1;
+  if (ok){
+    state.stats.correct += 1;
+    state.score += 25;
+    state.stamps = Math.min(1, state.stamps + 1);
+    const healed = state.player.hp < state.player.maxHp;
+    if (healed) state.player.hp += 1;
+    sfx.correct(); flash('good');
+    addLog('✅ Acertou a pergunta do andar (+25 pontos e selo).' + (healed ? ' +1 vida.' : ''));
+  } else {
+    sfx.wrong(); flash('bad');
+    addLog('❌ Errou a pergunta do andar. -2 de vida.');
+    damagePlayer(2, true);
+    if (!state.over && state.stamps === 0 && state.map && !state.map.shrines.some(s => !s.used)){
+      Q.shrine.used = false;
+      reopened = true;
+      addLog('🔁 Todos os terminais foram usados: o terminal reiniciou para uma nova tentativa.');
+    }
+  }
+  state.answers.push({
+    floor:state.floor + 1, theme:FLOORS[state.floor].theme, q:Q.q.q,
+    chosen:i, answer:Q.q.a, correct:ok,
+    chosenText:Q.q.opts[i], correctText:Q.q.opts[Q.q.a], why:Q.q.why
+  });
+  $$('#quizOpts .opt').forEach(b => {
+    const bi = Number(b.dataset.i);
+    b.disabled = true;
+    if (bi === Q.q.a) b.classList.add('ok');
+    if (bi === i && !ok) b.classList.add('bad');
+  });
+  const fb = $('#quizFeedback');
+  fb.hidden = false;
+  fb.className = 'feedback ' + (ok ? 'ok' : 'bad');
+  fb.innerHTML = '<b>' + (ok
+    ? '✅ Resposta certa! +25 pontos, +1 de vida e o selo do andar.'
+    : '❌ Resposta errada. A correta era ' + 'ABCD'[Q.q.a] + ' — ' + esc(Q.q.opts[Q.q.a]) + '.') +
+    '</b><br>' + esc(Q.q.why) +
+    (reopened ? '<br><b>O terminal reiniciou: saia e volte para tentar outra pergunta.</b>' : '') +
+    (state.over ? '<br><b>Sua vida chegou a zero.</b>' : '');
+  const next = $('#btnQuizNext');
+  next.hidden = false;
+  next.textContent = state.over ? 'Ver resultado ▶' : 'Continuar ▶';
+  renderAll();
+  setTimeout(() => { try { next.focus({preventScroll:true}); } catch(e){} }, 30);
+}
+function continueQuiz(){
+  const Q = state.quiz;
+  if (!Q || !Q.answered) return;
+  state.quiz = null;
+  showOverlay(null);
+  if (state.over){
+    if (state.pendingResult || !state.ended){ state.pendingResult = false; endRun(false); }
+    return;
+  }
+  computeFOV();
+  renderAll();
+  enemyTurn();
+  if (!state.over) focusBoard();
+}
+
+/* ================= FIM DA RUN ================= */
+function endRun(won){
+  if (state.ended) return;
+  state.ended = true;
+  state.over = true; state.won = !!won; state.running = false; state.paused = false;
+  state.quiz = null; state.pendingResult = false;
+  if (won){
+    state.stats.floors = 3;
+    state.score += Math.max(0, state.player.hp) * 5;
+  }
+  const prevBest = state.best;
+  state.best = Math.max(state.best, state.score);
+  try { localStorage.setItem('nuvemMasmorraBest', String(state.best)); } catch(e){}
+  sfx.stopMusic();
+  if (won) sfx.win(); else sfx.lose();
+  $('#resEmoji').textContent = won ? '🏆' : '☠️';
+  $('#resTitle').textContent = won ? 'Masmorra conquistada!' : 'A masmorra venceu';
+  $('#resScore').innerHTML = state.score + ' <small>pontos</small>';
+  $('#resGrid').innerHTML =
+    '<div class="resCell"><b>' + Math.min(state.floor + 1, FLOORS.length) + '/' + FLOORS.length + '</b><span>andar</span></div>' +
+    '<div class="resCell"><b>' + state.stats.kills + '</b><span>inimigos</span></div>' +
+    '<div class="resCell"><b>' + state.stats.correct + '/' + state.stats.questions + '</b><span>acertos</span></div>' +
+    '<div class="resCell"><b>' + state.player.hp + '/' + state.player.maxHp + '</b><span>vida final</span></div>';
+  $('#resLead').textContent = won
+    ? 'Você derrotou o Caos e escapou com ' + state.player.hp + ' de vida. Recorde: ' + state.best + ' pontos.' + (state.score >= state.best && state.score > prevBest ? ' Novo recorde!' : '')
+    : 'Sua run terminou no andar ' + (state.floor + 1) + '. Tente outro caminho, priorize terminais e guarde o Backup para o Caos.';
+  const rev = $('#resReview');
+  if (!state.answers.length){
+    rev.innerHTML = '<li>Nenhuma pergunta respondida nesta run.</li>';
+  } else {
+    rev.innerHTML = state.answers.map(a =>
+      '<li class="' + (a.correct ? 'ok' : 'bad') + '">' +
+        '<b>' + (a.correct ? '✅' : '❌') + ' Andar ' + a.floor + ' · ' + esc(a.q) + '</b>' +
+        '<p class="rw">Sua resposta: ' + 'ABCD'[a.chosen] + ' — ' + esc(a.chosenText) + '</p>' +
+        (a.correct ? '' : '<p class="rw">Correta: ' + 'ABCD'[a.answer] + ' — ' + esc(a.correctText) + '</p>') +
+        '<p class="rw"><b>Por quê:</b> ' + esc(a.why) + '</p>' +
+      '</li>'
+    ).join('');
+  }
+  const bag = [];
+  if (state.relics.patch) bag.push('🗡️ Patch +' + state.relics.patch);
+  if (state.relics.firewall) bag.push('🛡️ Firewall +' + state.relics.firewall);
+  if (state.relics.backup) bag.push('💾 Backup x' + state.relics.backup);
+  Object.keys(state.stats.pickups).forEach(k => {
+    if (state.stats.pickups[k]) bag.push(PICKUPS[k].icon + ' ' + PICKUPS[k].name + ' x' + state.stats.pickups[k]);
+  });
+  $('#resItems').innerHTML = bag.length
+    ? bag.map(t => '<li>' + esc(t) + '</li>').join('')
+    : '<li>Nenhum item coletado nesta run.</li>';
+  renderRelics();
+  showOverlay('resultScreen');
+}
+
+/* ================= PAUSA ================= */
+function pauseGame(){
+  if (!state.running || state.over || state.paused || state.quiz || openOverlay()) return;
+  state.paused = true;
+  sfx.stopMusic();
+  setMsg('Masmorra pausada.', 'warn');
+  renderAll();
+  showOverlay('pauseScreen');
+}
+function resumeGame(){
+  if (!state.paused) return;
+  state.paused = false;
+  showOverlay(null);
+  sfx.startMusic();
+  setMsg('De volta à masmorra!', 'ok');
+  renderAll();
+  focusBoard();
+}
+function togglePause(){
+  if (state.quiz) return;
+  if (state.paused) resumeGame();
+  else pauseGame();
+}
+/* ================= EVENTOS ================= */
+$('#btnStart').addEventListener('click', () => startRun());
+$('#btnRestart').addEventListener('click', () => startRun());
+$('#btnRestartPause').addEventListener('click', () => startRun());
+$('#btnResume').addEventListener('click', resumeGame);
+$('#btnNextFloor').addEventListener('click', nextFloor);
+$('#btnPause').addEventListener('click', togglePause);
+$('#btnQuizNext').addEventListener('click', continueQuiz);
+$('#quizOpts').addEventListener('click', e => {
+  const b = e.target.closest('.opt');
+  if (b && !b.disabled) answerQuiz(Number(b.dataset.i));
+});
+$('#btnMute').addEventListener('click', () => {
+  const muted = sfx.toggleMute();
+  syncMuteBtn(muted);
+  if (!muted){
+    sfx.click();
+    if (state.running && !state.paused && !state.over) sfx.startMusic();
+  } else sfx.stopMusic();
+});
+function syncMuteBtn(muted){
+  const b = $('#btnMute');
+  b.textContent = muted ? '🔇' : '🎵';
+  b.title = muted ? 'Som desligado' : 'Som ligado';
+  b.setAttribute('aria-label', muted ? 'Ligar som' : 'Desligar som');
+}
+
+$('#board').addEventListener('click', e => {
+  const t = e.target.closest('.tile');
+  if (!t || !state.map || !canAct()) return;
+  const x = Number(t.dataset.x), y = Number(t.dataset.y);
+  const dx = x - state.player.x, dy = y - state.player.y;
+  if (Math.abs(dx) + Math.abs(dy) === 1) tryMove(dx, dy);
+  else if (dx === 0 && dy === 0) waitTurn();
+  else { sfx.error(); setMsg('Toque em uma casa vizinha para andar. Use o D-pad para mais controle.', 'warn'); }
+});
+$$('[data-move]').forEach(b => b.addEventListener('click', () => {
+  const m = b.dataset.move;
+  if (m === 'wait'){ waitTurn(); return; }
+  const dirs = {up:[0,-1], down:[0,1], left:[-1,0], right:[1,0]};
+  const d = dirs[m];
+  if (d) tryMove(d[0], d[1]);
+}));
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && state.running && !state.paused && !state.over && !state.quiz && !openOverlay()) pauseGame();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if ($('#a11yPanel').classList.contains('open')){
+    if (e.key === 'Escape'){ e.preventDefault(); closeA11y(); }
+    return;
+  }
+  const ov = openOverlay();
+  if (ov){
+    if (ov.id === 'pauseScreen' && (e.key === 'Escape' || e.key === 'p' || e.key === 'P')){
+      e.preventDefault(); resumeGame(); return;
+    }
+    if (ov.id === 'quizScreen'){
+      const Q = state.quiz;
+      if (Q && !Q.answered && /^[1-4]$/.test(e.key)){ e.preventDefault(); answerQuiz(Number(e.key) - 1); return; }
+      if (Q && Q.answered && e.key === 'Enter'){ e.preventDefault(); continueQuiz(); return; }
+    }
+    if (ov.id === 'startScreen' && e.key === 'Enter'){ e.preventDefault(); startRun(); return; }
+    return;
+  }
+  if (!state.running || state.over || state.paused) return;
+  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P'){ e.preventDefault(); togglePause(); return; }
+  const tag = document.activeElement && document.activeElement.tagName;
+  if ((e.key === ' ' || e.key === 'Enter') && tag === 'BUTTON') return;
+  const dirs = {
+    ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0],
+    w:[0,-1], s:[0,1], a:[-1,0], d:[1,0], W:[0,-1], S:[0,1], A:[-1,0], D:[1,0]
+  };
+  if (dirs[e.key]){ e.preventDefault(); tryMove(dirs[e.key][0], dirs[e.key][1]); return; }
+  if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); waitTurn(); }
+});
+
+/* armadilha de foco para Tab dentro de diálogos abertos */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const scope = $('#a11yPanel').classList.contains('open')
+    ? $('.a11yBox')
+    : (openOverlay() ? openOverlay().querySelector('.sheet') : null);
+  if (!scope) return;
+  const items = Array.from(scope.querySelectorAll('button:not([hidden]):not(:disabled), input:not(:disabled), [href], [tabindex]:not([tabindex="-1"])'))
+    .filter(el => el.offsetParent !== null);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1];
+  if (e.shiftKey && (document.activeElement === first || !scope.contains(document.activeElement))){ e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && (document.activeElement === last || !scope.contains(document.activeElement))){ e.preventDefault(); first.focus(); }
+});
+
+/* ================= CAMINHO (testes e IA) ================= */
+function findPath(sx, sy, tx, ty){
+  if (!state.map) return null;
+  const start = keyOf(sx, sy), goal = keyOf(tx, ty);
+  if (!inBounds(sx, sy) || !inBounds(tx, ty)) return null;
+  if (state.map.tiles[sy][sx] === '#' || state.map.tiles[ty][tx] === '#') return null;
+  const prev = new Map([[start, null]]);
+  const q = [{x:sx, y:sy}];
+  while (q.length){
+    const c = q.shift();
+    if (c.x === tx && c.y === ty){
+      const path = [];
+      let k = keyOf(c.x, c.y);
+      while (k !== null && k !== undefined){ path.push({x:k % W, y:Math.floor(k / W)}); k = prev.get(k); }
+      return path.reverse();
+    }
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx = c.x + dx, ny = c.y + dy, k = keyOf(nx, ny);
+      if (!inBounds(nx, ny) || prev.has(k) || state.map.tiles[ny][nx] === '#') continue;
+      prev.set(k, keyOf(c.x, c.y));
+      q.push({x:nx, y:ny});
+    }
+  }
+  return null;
+}
+
+/* ================= INICIALIZAÇÃO ================= */
+applyA11y();
+syncMuteBtn(sfx.isMuted());
+renderLog();
+renderRelics();
+updateHud();
+renderBoard();
+syncInert();
+setMsg('Entre na masmorra para começar. Boa sorte!');
+setTimeout(() => { try { $('#btnStart').focus({preventScroll:true}); } catch(e){} }, 60);
+
+try {
+  window.__T = {
+    state, FLOORS, THEMES, ENEMIES, PICKUPS, PICKUP_KEYS, W, H,
+    startRun, setupFloor, genFloor, computeFOV, hasLOS, boardSummary,
+    tryMove, waitTurn, attackEnemy, enemyTurn, damagePlayer, killEnemy,
+    pickItem, openQuiz, answerQuiz, continueQuiz, drawQuestion, renderQuiz,
+    tryPortal, floorClear, nextFloor, endRun, pauseGame, resumeGame, togglePause,
+    renderAll, renderBoard, renderRelics, canAct, bossAlive, floorEnemies,
+    enemyAt, shrineAt, itemAt, keyOf, manh, cheb, findPath, openOverlay
+  };
+} catch(e){}
+})();
+</script>
+
+</body>
+</html>

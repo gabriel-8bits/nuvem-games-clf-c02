@@ -350,6 +350,12 @@
 </div>
 
 <script>
+function laterWhenActive(fn, ms){
+  setTimeout(function check(){
+    if (window.__nuvemGamePaused){ setTimeout(check, 100); return; }
+    fn();
+  }, ms);
+}
 (() => {
 'use strict';
 
@@ -469,9 +475,11 @@ function shuffle(arr){
 
 /* ================= SOM ================= */
 const sfx = (() => {
-  let ctx = null, muted = false, musicTimer = null, step = 0;
+  let ctx = null, muted = false, musicTimer = null, step = 0, paused = false, resumeMusic = false;
+  window.__nuvemGamePaused = false;
   try { muted = localStorage.getItem('nuvemMute') === '1'; } catch (e) {}
   function ac(){
+    if (paused) return null;
     try {
       if (!ctx){
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -500,6 +508,7 @@ const sfx = (() => {
   const melody = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 392.0];
   const bass = [130.81, 130.81, 146.83, 146.83, 174.61, 174.61, 130.81, 130.81];
   function startMusic(){
+    if (paused){ resumeMusic = true; return; }
     stopMusic(); step = 0;
     musicTimer = setInterval(() => {
       if (muted){ step++; return; }
@@ -508,16 +517,41 @@ const sfx = (() => {
       step++;
     }, 300);
   }
-  function stopMusic(){ if (musicTimer){ clearInterval(musicTimer); musicTimer = null; } }
+  function stopMusic(){ if (musicTimer){ clearInterval(musicTimer); musicTimer = null; } if (paused) resumeMusic = false; }
+  function hubPause(){
+    if (paused) return;
+    const wasOn = !!musicTimer;
+    stopMusic();
+    paused = true;
+    window.__nuvemGamePaused = true;
+    resumeMusic = wasOn;
+    try { if (ctx && ctx.state === 'running') ctx.suspend(); } catch(e){}
+    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch(e){}
+  }
+  function hubResume(){
+    if (!paused) return;
+    paused = false;
+    window.__nuvemGamePaused = false;
+    try { if (ctx && ctx.state === 'suspended') ctx.resume(); } catch(e){}
+    const wasOn = resumeMusic;
+    resumeMusic = false;
+    if (wasOn && !muted) startMusic();
+  }
   function toggleMute(){
     muted = !muted;
     try { localStorage.setItem('nuvemMute', muted ? '1' : '0'); } catch (e) {}
     return muted;
   }
+  window.addEventListener('message', e => {
+    const d = e.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'nuvem:pause') hubPause();
+    else if (d.type === 'nuvem:resume') hubResume();
+  });
   return {
     unlock: () => { ac(); },
     startMusic, stopMusic, toggleMute,
-    isMuted: () => muted,
+    isMuted: () => muted, hubPause, hubResume,
     click: () => tone(620, 0.05, 'square', 0.025),
     correct: () => [523.25, 659.25, 783.99].forEach((f, i) => tone(f, 0.12, 'square', 0.035, i * 0.08)),
     wrong: () => { tone(196, 0.16, 'sawtooth', 0.04); tone(146.83, 0.22, 'sawtooth', 0.04, 0.12); },
@@ -679,7 +713,7 @@ function clearZone(zone){
   setTimeout(() => els[zone].card.classList.remove('good'), 500);
   delete state.zones[zone];
   renderZone(zone);
-  setTimeout(() => spawn(), 550);
+  laterWhenActive(() => spawn(), 550);
 }
 
 /* ================= AÇÕES ================= */
@@ -811,7 +845,7 @@ function togglePause(){
 }
 
 function tick(){
-  if (!state.running || state.paused) return;
+  if (!state.running || state.paused || window.__nuvemGamePaused) return;
   const rate = DIFFS[state.diff].loss * (1 + state.resolved * 0.03) / 10;
   ZONE_IDS.forEach(zone => {
     const slot = state.zones[zone];
