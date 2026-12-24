@@ -39,6 +39,7 @@ Cada jogo é um HTML autocontido (sem build, sem backend e sem dependências ext
 | 🏰 Nuvem Masmorra | `jogos/nuvem-masmorra.html` | Roguelike por turnos com exploração procedural em três andares: enfrentar bugs, vazamentos e o Caos, coletar relíquias e responder terminais CLF-C02 para abrir o portal. |
 | 🛂 Nuvem Fronteira | `jogos/nuvem-fronteira.html` | Inspeção de fronteira inspirada em Papers, Please: conferir passaporte, formulário e anexo técnico contra as regras do dia e o guia de serviços, liberando ou negando cada viajante com o motivo certo. |
 | 📝 Nuvem Simulados | `jogos/nuvem-simulados.html` | Central com dez simulados curtos de 10 questões e cinco longos de até 65, com cronômetro, nota em % e comprovante para exportar. |
+| ☁️ Nuvem do Dia | `jogos/nuvem-do-dia.html` | Desafio diário de adivinhar o serviço AWS do dia em 6 tentativas, com pistas progressivas, feedback por categoria, escopo, domínio e ano e menu de sugestões que filtra 80 serviços conforme você digita. |
 
 O hub agrupa os jogos por setor (Simulados & Provas, Arcade & Simulação, Quiz & Lógica, Criação & IA, Ritmo & Música, Idiomas & Comunicação e Carreira & Transferência) a partir do atributo `data-sector` de cada card. Ao trocar de jogo, voltar ao hub ou ocultar a aba do navegador, o jogo anterior é pausado por completo — áudio, timers, cronômetros, animações e voz — e só retoma quando é reaberto, mantendo o progresso.
 
@@ -77,6 +78,17 @@ O hub agrupa os jogos por setor (Simulados & Provas, Arcade & Simulação, Quiz 
 - **Resultado:** nota em %, aprovado a partir de 70%, tempo usado, desempenho por domínio e exportação em `.txt`, cópia ou impressão/PDF.
 - **Abaixo da nota de corte:** a tela final mostra quantos acertos faltaram, uma mensagem motivacional e o domínio que mais rende pontos.
 - **Testes:** o botão 🧪 roda 546 testes unitários do motor e do conteúdo, sem internet.
+
+### ☁️ Nuvem do Dia
+
+- **Desafio diário:** um serviço ou conceito AWS por dia, igual para todos, escolhido por um ciclo determinístico de 80 dias a partir da data local (epoch 23/12/2026 = desafio #001, Amazon S3). São 80 serviços e conceitos do CLF-C02, cada um com categoria, escopo, domínio do exame e ano aproximado.
+- **Catálogo para estudo continuado:** 80 serviços em 11 categorias — Computação, Armazenamento, Banco de dados, Análise de dados, Rede, Gerenciamento, Integração, Segurança, Conceitos, Migração e IA e ML —, cada um com nome curto, nome completo, apelidos de busca, descrição, dica “cai na prova” e três pistas.
+- **Menu de sugestões em cascata:** o campo de palpite é um combobox que filtra o catálogo conforme você digita, por nome, sigla, nome completo ou apelido, sem diferenciar acentos nem maiúsculas. Cada sugestão mostra ícone, nome destacado, categoria e escopo; o rodapé informa quantos serviços correspondem ao texto e há uma mensagem clara quando nada é encontrado.
+- **Tentativas e feedback:** 6 palpites por dia; cada linha mostra tiles de Categoria, Escopo e Domínio (iguais em verde, diferentes em cinza) e o Ano com setas ▲/▼ indicando se a resposta é mais recente ou mais antiga.
+- **Pistas progressivas:** a pista 1 aparece de graça, a pista 2 após 2 tentativas e a pista 3 após 4. Ao final, o cartão da resposta traz descrição, dica “cai na prova” e o ano do serviço.
+- **Modo treino aleatório:** sorteia um serviço para praticar sem mexer na sequência nem nas estatísticas.
+- **Estatísticas e compartilhamento:** jogos, vitórias, aproveitamento, sequência atual e recorde, distribuição por tentativas e uma grade de emojis para copiar e compartilhar; tudo fica em `localStorage` (`nuvemDoDia.v1`). As preferências de acessibilidade usam a chave compartilhada `nuvemA11y`.
+- **Teclado e toque:** digite o nome ou sigla (ex.: `S3`, `Lambda`, `EC2`) para filtrar o menu; use `↑`/`↓` (ou `Home`/`End`) para navegar, `Enter` para escolher e `Enter` novamente para enviar o palpite — ou clique na sugestão e em **Chutar**. Digitar um nome ou apelido exato e pressionar `Enter` envia direto, e `Esc` fecha o menu e os diálogos.
 
 ---
 
@@ -126,7 +138,8 @@ nuvem-games-clf-c02/
 │   ├── nuvem-buckshot.html
 │   ├── nuvem-masmorra.html
 │   ├── nuvem-fronteira.html
-│   └── nuvem-simulados.html
+│   ├── nuvem-simulados.html
+│   └── nuvem-do-dia.html
 ├── .nojekyll               ← desativa o processamento Jekyll no GitHub Pages
 ├── CHANGELOG.md
 └── README.md

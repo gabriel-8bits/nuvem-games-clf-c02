@@ -2,6 +2,34 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [3.8.0] - 2026-12-24
+
+### Adicionado
+
+- **Catálogo ampliado do Nuvem do Dia:** o jogo passou de 34 para **80 serviços e conceitos do CLF-C02**, todos com nome curto, nome completo, ícone, categoria, escopo, domínio, ano aproximado, apelidos de busca, descrição, dica “cai na prova” e três pistas. Entraram 46 novos itens, incluindo EKS, ECR, Lightsail, Batch, Outposts, WorkSpaces, FSx, Storage Gateway, Snowball, DataSync, DMS, Transfer Family, Aurora, ElastiCache, Neptune, DocumentDB, QuickSight, EMR, Glue, Lake Formation, OpenSearch, Rekognition, Comprehend, Polly, Transcribe, Translate, Bedrock, Direct Connect, Transit Gateway, Site-to-Site VPN, Global Accelerator, EventBridge, Step Functions, Amazon MQ, Systems Manager, Trusted Advisor, Cost Explorer, Budgets, Pricing Calculator, GuardDuty, Inspector, Macie, Security Hub, Artifact, ACM e Responsabilidade Compartilhada, além das novas categorias **Migração** e **IA e ML**.
+- **Menu de sugestões em cascata:** o campo de palpite deixou a lista nativa do navegador e ganhou um combobox próprio com lista suspensa que filtra o catálogo conforme você digita, por nome, sigla, nome completo ou apelido, sem diferenciar acentos nem maiúsculas. Cada opção mostra ícone, nome com o trecho digitado destacado, categoria e escopo (e o apelido quando a busca casar por ele); o topo da lista prioriza nomes e apelidos comuns sobre o prefixo “Amazon/AWS”, e o rodapé mostra “X de 80 serviços”.
+- **Navegação e estados do menu:** `↑`/`↓` com laço, `Home`/`End`, `Enter` para escolher (ou enviar direto quando o texto digitado já corresponde a um serviço), `Esc` para fechar, `Tab` e clique fora fecham, clique/toque seleciona a opção, e há mensagem de estado vazio quando nenhum serviço é encontrado. Acessível por `role="combobox"`, `role="listbox"`, `role="option"`, `aria-expanded`, `aria-controls` e `aria-activedescendant`, com rolagem automática do item ativo, suporte a alto contraste, texto maior e `forced-colors`.
+
+### Alterado
+
+- **Ciclo diário:** com 80 serviços, o ciclo determinístico continua com passo 7 (primo entre si com 80) e 80 dias sem repetição; o desafio #001 segue sendo o Amazon S3 e os cinco primeiros dias permanecem iguais (S3, Kinesis, CloudWatch, IAM, Well-Architected Tool).
+- **Textos e hubs:** cards e abas do Nuvem do Dia no hub publicado e no hub raiz, além do README, agora anunciam 80 serviços e o menu de sugestões; a ajuda, a dica abaixo do campo e o cartão “Como jogar” do jogo foram atualizados.
+
+## [3.7.0] - 2026-12-23
+
+### Adicionado
+
+- **Nuvem do Dia** (`jogos/nuvem-do-dia.html`): desafio diário de adivinhar o serviço AWS do dia, inspirado em jogos de “descubra a palavra do dia” (Wordle e afins). São 34 serviços e conceitos do CLF-C02, cada um com categoria, escopo (Regional, Zonal, Global ou Conceitual), domínio do exame e ano aproximado.
+- **Mecânica diária:** o serviço do dia é escolhido por um ciclo determinístico de 34 dias a partir da data local (epoch 23/12/2026 = desafio #001, Amazon S3), igual para todos e renovado à meia-noite. São 6 tentativas, e cada palpite revela tiles de categoria, escopo, domínio (igual/diferente) e ano com setas ▲/▼ indicando se a resposta é mais recente ou mais antiga.
+- **Pistas progressivas:** a primeira pista aparece de graça, a segunda após 2 tentativas e a terceira após 4; cada serviço traz ainda descrição, dica e “cai na prova”.
+- **Modo treino aleatório:** sorteia um serviço sem afetar a sequência nem as estatísticas, com botão de jogar novamente ao final.
+- **Estatísticas e compartilhamento:** jogos, vitórias, aproveitamento, sequência atual e recorde, distribuição por número de tentativas e grade de emojis para copiar e compartilhar, tudo salvo em `localStorage` (`nuvemDoDia.v1`).
+- **Acessibilidade e integração:** painel ♿ (alto contraste, texto maior, reduzir animações) compartilhado via `nuvemA11y`, skip link, foco preso e `inert` nos diálogos, `aria-live`, anúncio dos tiles por `aria-label`, respeito a `prefers-reduced-motion` e `forced-colors`, e botão 🏠 que volta ao hub.
+
+### Alterado
+
+- Hub com 23 atividades: **Nuvem do Dia** ganhou aba e card em Quiz & Lógica; a contagem passou para vinte e três atividades (vinte e dois jogos + central de simulados).
+
 ## [3.6.0] - 2026-12-18
 
 ### Adicionado

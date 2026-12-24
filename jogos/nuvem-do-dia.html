@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuvem do Dia · CLF-C02</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --aws:#ff9900; --gold:#ffd166;
+    --bg0:#061018; --bg1:#0b1a24;
+    --panel:#0f202b; --panel2:#152c3a;
+    --line:#24404f; --ink:#eaf4f8; --muted:#8fa8b8;
+    --good:#1f9d5a; --good2:#35d07f; --bad:#ff5d73;
+    --ui:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    --emoji:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; min-height:100vh; color:var(--ink); font-family:var(--ui);
+    background:
+      radial-gradient(1100px 620px at 12% -12%, rgba(255,153,0,.13), transparent 60%),
+      radial-gradient(800px 520px at 92% 0%, rgba(53,208,127,.10), transparent 60%),
+      linear-gradient(180deg,var(--bg1),var(--bg0));
+    background-attachment:fixed;
+  }
+  button,input{font-family:inherit}
+  button{cursor:pointer}
+  [hidden]{display:none !important}
+  .sr-only{position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+
+  /* ---------- topo ---------- */
+  .topbar{
+    max-width:1180px; margin:0 auto; padding:16px 16px 0;
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .brand{font-weight:900; font-size:22px; letter-spacing:.2px; display:flex; align-items:center; gap:6px; white-space:nowrap}
+  .brand .bEmoji{font-family:var(--emoji)}
+  .brand small{
+    font-size:10px; font-weight:900; letter-spacing:.14em; color:#1b1200;
+    background:var(--aws); border-radius:99px; padding:3px 8px; margin-left:2px;
+  }
+  .dateChip{
+    font-size:12.5px; font-weight:800; color:var(--gold);
+    background:rgba(255,209,102,.08); border:1px solid rgba(255,209,102,.32);
+    border-radius:99px; padding:6px 12px; white-space:nowrap; font-variant-numeric:tabular-nums;
+  }
+  .topStats{margin-left:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .stat{
+    display:flex; align-items:center; gap:6px; font-size:13.5px; font-weight:800;
+    background:var(--panel); border:1px solid var(--line); border-radius:99px; padding:6px 12px;
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .stat b{color:var(--gold); font-size:15px}
+  .statLbl{color:var(--muted); font-weight:700; font-size:11.5px}
+  .iconbtn{
+    width:36px; height:36px; border-radius:11px; border:1px solid var(--line);
+    background:var(--panel); color:var(--ink); font-size:16px; display:grid; place-items:center;
+    transition:.15s; flex:none; padding:0; line-height:1;
+  }
+  .iconbtn:hover{border-color:var(--aws); transform:translateY(-1px)}
+
+  /* ---------- layout ---------- */
+  main{
+    max-width:1180px; margin:0 auto; padding:14px 16px 8px;
+    display:grid; grid-template-columns:minmax(0,1fr) 310px; gap:14px; align-items:start;
+  }
+  .panel{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line); border-radius:18px; padding:16px 18px;
+    box-shadow:0 18px 44px rgba(0,0,0,.28);
+  }
+  .board{display:flex; flex-direction:column; gap:12px; min-width:0}
+  .boardTop{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .modeBadge{
+    display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:900;
+    letter-spacing:.04em; color:#1b1200; background:linear-gradient(180deg,#ffb347,#ff9900);
+    border-radius:99px; padding:5px 11px; white-space:nowrap;
+  }
+  .modeBadge.practice{background:linear-gradient(180deg,#7ee3a9,#35d07f)}
+  .boardSub{font-size:12.5px; color:var(--muted); font-weight:700}
+  #btnMode{margin-left:auto}
+
+  /* ---------- pistas ---------- */
+  .clues{display:flex; flex-direction:column; gap:7px}
+  .clue{
+    display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border-radius:12px;
+    background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.07);
+    border-left:4px solid var(--aws); font-size:14px; line-height:1.42;
+    animation:clueIn .28s ease;
+  }
+  .clue.locked{
+    border-left:4px dashed var(--line); background:rgba(255,255,255,.02);
+    color:var(--muted); font-size:12.5px; font-weight:700; align-items:center; padding:8px 12px;
+    animation:none;
+  }
+  .clueNum{
+    flex:none; width:24px; height:24px; border-radius:50%; display:grid; place-items:center;
+    background:rgba(255,153,0,.16); color:var(--gold); font-size:11.5px; font-weight:900;
+    border:1px solid rgba(255,153,0,.35); margin-top:1px;
+  }
+  .clue.locked .clueNum{background:transparent; border-color:var(--line); color:var(--muted)}
+  .clue p{margin:0}
+  .clue b{color:var(--gold)}
+  @keyframes clueIn{from{opacity:0; transform:translateY(-4px)} to{opacity:1; transform:none}}
+  .clue.new{box-shadow:0 0 0 2px rgba(255,153,0,.25)}
+
+  /* ---------- palpite ---------- */
+  .guessArea{position:relative; display:flex; gap:8px; align-items:stretch; flex-wrap:wrap}
+  .combo{position:relative; flex:1 1 220px; min-width:0; display:flex}
+  #guessInput{
+    flex:1; width:100%; min-width:0; background:#08151e; color:var(--ink);
+    border:2px solid var(--line); border-radius:12px; padding:12px 14px;
+    font-size:15px; font-weight:700; outline:none; transition:.15s;
+  }
+  #guessInput::placeholder{color:#6f8899; font-weight:600}
+  #guessInput:focus{border-color:var(--aws); box-shadow:0 0 0 3px rgba(255,153,0,.18)}
+  #guessInput:disabled{opacity:.55; cursor:not-allowed}
+  .comboPanel{
+    position:absolute; z-index:40; top:calc(100% + 6px); left:0; right:0;
+    background:#0b1b26; border:1px solid #35576b; border-radius:14px; overflow:hidden;
+    box-shadow:0 20px 48px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.35);
+  }
+  .comboList{
+    position:relative; list-style:none; margin:0; padding:6px; max-height:292px; overflow-y:auto;
+    overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#3d6075 transparent;
+  }
+  .comboList::-webkit-scrollbar{width:9px}
+  .comboList::-webkit-scrollbar-thumb{background:#3d6075; border-radius:9px; border:2px solid #0b1b26}
+  .comboOpt{
+    display:flex; align-items:center; gap:9px; padding:7px 9px; border-radius:10px;
+    cursor:pointer; border:1px solid transparent; min-width:0;
+  }
+  .comboOpt:hover{background:rgba(255,255,255,.055)}
+  .comboOpt[aria-selected="true"]{background:rgba(255,153,0,.15); border-color:rgba(255,153,0,.5)}
+  .coIcon{font-family:var(--emoji); font-size:18px; line-height:1; width:24px; text-align:center; flex:none}
+  .coText{min-width:0; flex:1; display:flex; flex-direction:column; gap:1px; line-height:1.22}
+  .coName{font-size:13.5px; font-weight:800; color:var(--ink); overflow-wrap:anywhere}
+  .coName mark{background:rgba(255,153,0,.3); color:var(--gold); border-radius:4px; padding:0 2px}
+  .coMeta{font-size:11px; font-weight:700; color:var(--muted); overflow-wrap:anywhere}
+  .coMeta mark{background:transparent; color:var(--gold)}
+  .comboFoot{
+    padding:6px 12px; border-top:1px solid rgba(255,255,255,.08); background:rgba(0,0,0,.22);
+    font-size:10.5px; font-weight:800; color:var(--muted); display:flex; justify-content:space-between; gap:4px 8px; flex-wrap:wrap;
+  }
+  .comboFoot span:last-child{color:var(--gold)}
+  .comboEmpty{padding:13px 13px; font-size:13px; line-height:1.45; color:var(--muted); font-weight:700}
+  .comboEmpty b{color:var(--ink)}
+  .btn{
+    background:linear-gradient(180deg,#ffb347,#ff9900); color:#1b1200; border:0; border-radius:12px;
+    padding:11px 20px; font-weight:900; font-size:14px; box-shadow:0 4px 0 #b36b00;
+    transition:.1s; white-space:nowrap; line-height:1.2;
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn:active{transform:translateY(2px); box-shadow:0 2px 0 #b36b00}
+  .btn:disabled{opacity:.4; cursor:not-allowed; transform:none; filter:none}
+  .btn.ghost{
+    background:transparent; color:var(--ink); border:1px solid var(--line); box-shadow:none;
+    font-weight:800;
+  }
+  .btn.ghost:hover{border-color:var(--aws); color:var(--gold)}
+  .btn.ghost:active{transform:none}
+  .btn.small{padding:7px 12px; font-size:12.5px; border-radius:10px}
+  .inputHint{margin:0; font-size:12px; color:var(--muted); line-height:1.35}
+
+  /* ---------- legenda ---------- */
+  .legend{display:flex; gap:12px; flex-wrap:wrap; font-size:11.5px; color:var(--muted); font-weight:700; align-items:center}
+  .legend span{display:inline-flex; align-items:center; gap:4px; white-space:nowrap}
+  .lg{
+    font-style:normal; font-family:var(--ui); font-size:9.5px; font-weight:900; font-style:normal;
+    width:17px; height:17px; border-radius:5px; display:inline-grid; place-items:center; flex:none;
+  }
+  .lg.ok{background:var(--good); color:#fff}
+  .lg.dir{background:#9a5a08; color:#ffe3b8}
+  .lg.no{background:#22394a; color:#b7cbd8}
+
+  /* ---------- linhas de palpite ---------- */
+  .rows{display:flex; flex-direction:column; gap:8px}
+  .guessRow{
+    display:grid; grid-template-columns:150px minmax(0,1fr); gap:8px; align-items:stretch;
+    animation:rowIn .3s ease;
+  }
+  @keyframes rowIn{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  .who{
+    display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:12px;
+    background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.08); min-width:0;
+  }
+  .who .wIcon{font-family:var(--emoji); font-size:22px; line-height:1; flex:none}
+  .who .wName{font-size:13.5px; font-weight:900; line-height:1.2; overflow-wrap:anywhere}
+  .tiles{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px}
+  .tile{
+    border-radius:11px; padding:6px 8px; min-width:0; min-height:52px;
+    display:flex; flex-direction:column; justify-content:center; gap:2px;
+    background:#1a2d3a; border:1px solid #2a4152;
+  }
+  .tile .tl{font-size:8.5px; font-weight:900; letter-spacing:.09em; text-transform:uppercase; color:#9fb6c5; display:flex; align-items:center; gap:4px; white-space:nowrap}
+  .tile .tl .ic{font-style:normal; font-family:var(--ui); font-size:10px; line-height:1; letter-spacing:0}
+  .tile .tv{font-size:12.5px; font-weight:800; line-height:1.22; overflow-wrap:anywhere; hyphens:auto}
+  .tile.ok{background:linear-gradient(180deg,#228b53,#166039); border-color:rgba(53,208,127,.6)}
+  .tile.ok .tl{color:#d6f7e4}
+  .tile.dir{background:linear-gradient(180deg,#9a5a08,#6d3f05); border-color:rgba(255,153,0,.55)}
+  .tile.dir .tl{color:#ffe3b8}
+  .tile.no{background:#192b37; border-color:#293f4e}
+  .tile.no .tv{color:#c6d8e3}
+
+  /* ---------- mensagem ---------- */
+  .msg{
+    margin:0; font-size:13px; line-height:1.4; padding:9px 12px; border-radius:10px;
+    background:rgba(255,255,255,.04); border:1px solid var(--line); color:var(--ink); font-weight:600;
+  }
+  .msg.good{border-color:rgba(53,208,127,.55); background:rgba(53,208,127,.09)}
+  .msg.bad{border-color:rgba(255,93,115,.55); background:rgba(255,93,115,.08)}
+  .msg.warn{border-color:rgba(255,209,102,.5); background:rgba(255,209,102,.07)}
+  .msg b{color:var(--gold)}
+
+  /* ---------- lateral ---------- */
+  .side{display:flex; flex-direction:column; gap:14px; min-width:0}
+  .cardKicker{margin:0 0 10px; font-size:11px; font-weight:900; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+  .howList{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:8px; font-size:13px; line-height:1.4; color:#c9dbe4}
+  .howList li{position:relative; padding-left:20px}
+  .howList li::before{content:'☁'; position:absolute; left:0; top:0; color:var(--aws); font-size:12px; line-height:1.55}
+  .howList b{color:var(--ink)}
+  .sideNote{margin:12px 0 0; font-size:11.5px; line-height:1.45; color:var(--muted)}
+  .answerCard{border-color:rgba(255,153,0,.45); background:linear-gradient(180deg,#1a2f3a,#0e1d27)}
+  .ansHead{display:flex; align-items:center; gap:12px; margin-bottom:10px}
+  .ansHead.big{gap:14px}
+  .ansIcon{font-family:var(--emoji); font-size:44px; line-height:1; flex:none}
+  .ansHead.big .ansIcon{font-size:54px}
+  .ansHead h2{margin:0; font-size:24px; line-height:1.1; overflow-wrap:anywhere}
+  .ansHead.big h2{font-size:28px}
+  .ansMeta{margin:4px 0 0; font-size:12px; color:var(--gold); font-weight:800}
+  .ansDesc{margin:0 0 12px; font-size:13.5px; line-height:1.45; color:#d6e5ed}
+  .tipBox{
+    font-size:13px; line-height:1.45; color:#e7f1f6; background:rgba(255,153,0,.08);
+    border-left:4px solid var(--aws); border-radius:10px; padding:10px 12px; margin:0 0 12px;
+  }
+  .tipBox b{color:var(--gold)}
+  .ansActions{display:flex; gap:8px; flex-wrap:wrap}
+
+  /* ---------- rodapé ---------- */
+  .foot{max-width:1180px; margin:0 auto; padding:6px 16px 26px; font-size:11.5px; color:var(--muted); text-align:center; line-height:1.5}
+
+  /* ---------- modais ---------- */
+  .overlay{
+    position:fixed; inset:0; z-index:80; display:none; place-items:center; padding:16px;
+    background:rgba(3,8,14,.8); backdrop-filter:blur(4px); overflow:auto;
+  }
+  .overlay.open{display:grid}
+  .sheet{
+    width:100%; max-width:580px; background:linear-gradient(180deg,#132733,#0c1a24);
+    border:1px solid var(--line); border-radius:20px; padding:22px 24px;
+    box-shadow:0 30px 80px rgba(0,0,0,.6); animation:pop .2s ease; max-height:94vh; overflow:auto;
+  }
+  @keyframes pop{from{opacity:0; transform:translateY(10px) scale(.98)} to{opacity:1; transform:none}}
+  .sheetHead{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:8px}
+  .sheetHead h2{margin:0; font-size:23px; line-height:1.2}
+  .closeX{width:32px; height:32px; border-radius:9px; font-size:14px}
+  .lead{margin:0 0 12px; font-size:14px; line-height:1.5; color:#cfdfe8}
+  .helpSteps{margin:0 0 10px; padding-left:20px; font-size:13.5px; line-height:1.55; color:#cfdfe8}
+  .helpSteps li{margin-bottom:4px}
+  .helpGrid{display:grid; gap:7px; background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:12px; padding:11px 12px; margin:0 0 12px; font-size:12.5px; line-height:1.4}
+  .helpGrid span{display:flex; align-items:center; gap:8px}
+  .noteSmall{margin:0 0 12px; font-size:12px; line-height:1.45; color:var(--muted)}
+  .rules{margin:0 0 16px; padding:0; list-style:none; display:flex; flex-direction:column; gap:7px; font-size:13px; line-height:1.45; color:#cfdfe8}
+  .rules li{padding-left:2px}
+  .rules b{color:var(--ink)}
+  .sheetActions{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+
+  .statGrid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:6px 0 4px}
+  .statBox{background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:12px; padding:9px 6px; text-align:center; display:flex; flex-direction:column; gap:2px}
+  .statBox b{font-size:22px; color:var(--gold); font-variant-numeric:tabular-nums; line-height:1.1}
+  .statBox span{font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:800; line-height:1.25}
+  .dist{display:flex; flex-direction:column; gap:6px; margin-bottom:12px}
+  .distRow{display:grid; grid-template-columns:18px minmax(0,1fr) 26px; gap:8px; align-items:center; font-size:12.5px; font-weight:800}
+  .distRow .dn{color:var(--muted); text-align:right; font-variant-numeric:tabular-nums}
+  .distRow .dc{color:var(--muted); font-variant-numeric:tabular-nums}
+  .track{height:20px; border-radius:6px; background:rgba(255,255,255,.05); overflow:hidden}
+  .fill{height:100%; min-width:3px; border-radius:6px; background:linear-gradient(180deg,#ffb347,#ff9900); transition:width .4s ease; display:flex; align-items:center; justify-content:flex-end; padding-right:5px; font-size:10.5px; color:#1b1200; font-weight:900}
+
+  .resKicker{margin:2px 0 0; font-size:13px; font-weight:900; letter-spacing:.05em; text-transform:uppercase; color:var(--gold)}
+  .sharePreview{
+    margin:0 0 6px; padding:11px 13px; background:#07131b; border:1px dashed #33536a; border-radius:12px;
+    font-family:var(--ui); font-size:15px; line-height:1.55; color:var(--ink); white-space:pre-wrap;
+    letter-spacing:1px; overflow-wrap:anywhere;
+  }
+  .copyNote{margin:0; min-height:18px; font-size:12px; font-weight:800; color:var(--good2)}
+
+  :focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+  .skip{position:fixed; left:12px; top:-64px; z-index:500; background:var(--gold); color:#1b1200; padding:9px 16px; border-radius:8px; font-weight:900; text-decoration:none; transition:top .15s}
+  .skip:focus{top:12px}
+  main:focus{outline:none}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001s !important; transition-duration:.001s !important}}
+  @media (prefers-contrast: more){:root{--muted:#e8f1f6; --line:#7d9caf}}
+
+  /* ---------- acessibilidade ---------- */
+  .a11yPanel{position:fixed; inset:0; z-index:400; display:none; place-items:center; padding:16px; background:rgba(0,0,0,.72)}
+  .a11yPanel.open{display:grid}
+  .a11yBox{width:100%; max-width:390px; background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:16px; padding:20px 22px; box-shadow:0 24px 70px rgba(0,0,0,.5)}
+  .a11yBox h2{margin:0 0 10px; font-size:19px}
+  .a11yBox label{display:flex; align-items:center; gap:10px; padding:9px 2px; font-size:14px; cursor:pointer; border-bottom:1px solid rgba(255,255,255,.07)}
+  .a11yBox label:last-of-type{border-bottom:0}
+  .a11yBox input{width:19px; height:19px; accent-color:var(--aws); flex:none}
+  .a11yNote{font-size:11.5px; color:var(--muted); margin:8px 0 0}
+  .a11yBox .btn{width:100%; margin-top:14px}
+
+  body.a11y-contrast{
+    --bg0:#000; --bg1:#000; --panel:#0d0d0d; --panel2:#161616; --ink:#fff; --muted:#e8e8e8; --line:#9a9a9a;
+    --aws:#ffb000; --gold:#ffe08a; --good:#0b7a45; --good2:#8ff5c8; --bad:#ff9b9b;
+    background:#000 !important;
+  }
+  .a11y-contrast .panel,.a11y-contrast .clue,.a11y-contrast .stat,.a11y-contrast .iconbtn,.a11y-contrast .dateChip,
+  .a11y-contrast .who,.a11y-contrast .msg,.a11y-contrast .btn.ghost,.a11y-contrast .modeBadge.practice{background:#111; border-color:#9a9a9a}
+  .a11y-contrast .clue{border-left-color:var(--aws)}
+  .a11y-contrast .clue.locked{border-left-color:#9a9a9a}
+  .a11y-contrast #guessInput{background:#000; border-color:#9a9a9a; color:#fff}
+  .a11y-contrast .comboPanel{background:#000; border-color:#9a9a9a}
+  .a11y-contrast .comboOpt[aria-selected="true"]{background:#3b2a00; border-color:#ffe08a}
+  .a11y-contrast .coName mark{background:#5a4200; color:#fff}
+  .a11y-contrast .comboFoot{background:#000; border-top-color:#9a9a9a; color:#e8e8e8}
+  .a11y-contrast .tile{background:#151515; border-color:#8a8a8a}
+  .a11y-contrast .tile.ok{background:#0b6b3e; border-color:#8ff5c8}
+  .a11y-contrast .tile.dir{background:#7a4300; border-color:#ffe08a}
+  .a11y-contrast .tile.no{background:#111; border-color:#777}
+  .a11y-contrast .stat b,.a11y-contrast .dateChip{color:var(--gold)}
+  .a11y-contrast .sharePreview{background:#000; border-color:#9a9a9a}
+  .a11y-big .clue{font-size:16px}
+  .a11y-big .clue.locked{font-size:13.5px}
+  .a11y-big #guessInput{font-size:17px}
+  .a11y-big .inputHint,.a11y-big .legend{font-size:13px}
+  .a11y-big .coName{font-size:15px}
+  .a11y-big .coMeta{font-size:12.5px}
+  .a11y-big .comboFoot{font-size:12px}
+  .a11y-big .comboEmpty{font-size:15px}
+  .a11y-big .tile .tl{font-size:9.5px}
+  .a11y-big .tile .tv{font-size:14px}
+  .a11y-big .who .wName{font-size:15px}
+  .a11y-big .howList{font-size:15px}
+  .a11y-big .msg{font-size:15px}
+  .a11y-big .ansDesc,.a11y-big .tipBox{font-size:15px}
+  .a11y-big .lead,.a11y-big .rules,.a11y-big .helpSteps{font-size:15px}
+  .a11y-big .helpGrid,.a11y-big .noteSmall,.a11y-big .sideNote{font-size:13px}
+  .a11y-big .boardSub{display:none}
+  .a11y-nomotion *, .a11y-nomotion *::before, .a11y-nomotion *::after{animation:none !important; transition:none !important}
+
+  /* ---------- responsivo ---------- */
+  @media (max-width:920px){
+    main{grid-template-columns:1fr}
+    .side{order:2}
+    .board{order:1}
+  }
+  @media (max-width:620px){
+    .topbar{padding:12px 10px 0; gap:8px}
+    .brand{font-size:18px}
+    .brand small{font-size:9px; padding:2px 6px}
+    .dateChip{font-size:11px; padding:5px 9px; order:3; flex-basis:100%; width:fit-content}
+    .topStats{margin-left:auto; gap:6px}
+    .stat{padding:5px 9px; font-size:12px; gap:4px}
+    .stat b{font-size:13px}
+    .statLbl{display:none}
+    .iconbtn{width:32px; height:32px; font-size:14px; border-radius:9px}
+    main{padding:10px 10px 6px; gap:10px}
+    .panel{padding:13px 12px; border-radius:15px}
+    .boardSub{display:none}
+    #btnMode{font-size:11.5px; padding:6px 9px}
+    .clue{font-size:13px; padding:9px 10px; gap:8px}
+    .clue.locked{font-size:11.5px}
+    #guessInput{padding:11px 12px; font-size:14px}
+    .combo{position:static}
+    .comboPanel{top:calc(100% + 4px)}
+    .comboList{max-height:min(292px, 46vh)}
+    .comboOpt{padding:8px 8px}
+    .btn{padding:11px 15px}
+    .legend{gap:8px; font-size:10.5px}
+    .guessRow{grid-template-columns:1fr; gap:5px}
+    .who{padding:6px 9px}
+    .who .wIcon{font-size:19px}
+    .who .wName{font-size:13px}
+    .tiles{gap:4px}
+    .tile{padding:5px 6px; min-height:48px; border-radius:9px}
+    .tile .tl{font-size:7.5px; letter-spacing:.06em}
+    .tile .tv{font-size:11px; gap:3px}
+    .statGrid{grid-template-columns:repeat(2,1fr)}
+    .sheet{padding:18px 16px; border-radius:16px}
+    .sheetActions .btn{flex:1; text-align:center; padding-left:10px; padding-right:10px}
+    .ansHead.big h2{font-size:24px}
+    .foot{padding:4px 12px 20px; font-size:10.5px}
+  }
+  @media (max-width:460px){
+    .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (forced-colors: active){
+    .btn,.iconbtn,.tile,.clue,.stat,.modeBadge,.comboPanel{border:1px solid ButtonText}
+    .comboOpt[aria-selected="true"]{outline:2px solid Highlight; outline-offset:-2px}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o jogo</a>
+
+<header class="topbar">
+  <div class="brand"><span class="bEmoji" aria-hidden="true">☁️</span> Nuvem do Dia <small>CLF-C02</small></div>
+  <div class="dateChip" id="dateChip">📅 —</div>
+  <div class="topStats">
+    <span class="stat" title="Sequência atual de acertos no desafio diário">🔥 <b id="statStreak">0</b><span class="statLbl">sequência</span></span>
+    <span class="stat" title="Tentativas restantes">🎯 <b id="statLeft">6</b><span class="statLbl">restantes</span></span>
+    <button class="iconbtn" id="btnHub" type="button" aria-label="Voltar ao hub de jogos" title="Voltar ao hub de jogos">🏠</button>
+    <button class="iconbtn" id="btnStats" type="button" aria-label="Ver estatísticas" title="Estatísticas">📊</button>
+    <button class="iconbtn" id="btnA11y" type="button" aria-label="Acessibilidade" title="Acessibilidade" aria-haspopup="dialog" aria-expanded="false">♿</button>
+    <button class="iconbtn" id="btnHelp" type="button" aria-label="Como jogar" title="Como jogar">❓</button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="panel board" aria-label="Jogo Nuvem do Dia">
+    <div class="boardTop">
+      <span class="modeBadge" id="modeBadge">📅 Desafio do dia</span>
+      <span class="boardSub" id="boardSub">Um serviço AWS por dia · 6 tentativas</span>
+      <button class="btn ghost small" id="btnMode" type="button">🎲 Treinar aleatório</button>
+    </div>
+
+    <div class="clues" id="clues"></div>
+
+    <div class="guessArea" id="guessArea">
+      <div class="combo" id="combo">
+        <label class="sr-only" for="guessInput">Nome do serviço AWS</label>
+        <input id="guessInput" type="text" placeholder="Digite o serviço AWS… ex.: Lambda, S3, Route 53" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="serviceMenu" aria-haspopup="listbox">
+        <div class="comboPanel" id="comboPanel" hidden>
+          <ul class="comboList" id="serviceMenu" role="listbox" aria-label="Serviços AWS"></ul>
+          <div class="comboEmpty" id="comboEmpty" role="status" aria-live="polite" hidden></div>
+          <div class="comboFoot" id="comboFoot" aria-hidden="true"></div>
+        </div>
+      </div>
+      <button class="btn" id="btnGuess" type="button">Chutar</button>
+    </div>
+    <p class="inputHint" id="inputHint">Digite o nome ou a sigla; use ↑ ↓ para navegar nas sugestões e Enter para escolher. Você tem 6 tentativas.</p>
+
+    <div class="legend" aria-label="Legenda das dicas">
+      <span><i class="lg ok" aria-hidden="true">✓</i> igual à resposta</span>
+      <span><i class="lg dir" aria-hidden="true">▲</i> resposta mais recente</span>
+      <span><i class="lg dir" aria-hidden="true">▼</i> resposta mais antiga</span>
+      <span><i class="lg no" aria-hidden="true">✗</i> diferente</span>
+    </div>
+
+    <div class="rows" id="guessRows" aria-live="polite"></div>
+
+    <p class="msg" id="msg" role="status" aria-live="polite">Escolha um serviço e faça seu primeiro palpite. Boa sorte! ☁️</p>
+  </section>
+
+  <aside class="side">
+    <section class="panel answerCard" id="answerCard" hidden aria-label="Resposta do dia">
+      <p class="cardKicker" id="answerKicker">Resposta do dia</p>
+      <div class="ansHead">
+        <span class="ansIcon" id="ansIcon" aria-hidden="true">📦</span>
+        <div>
+          <h2 id="ansName">—</h2>
+          <p class="ansMeta" id="ansMeta"></p>
+        </div>
+      </div>
+      <p class="ansDesc" id="ansDesc"></p>
+      <div class="tipBox"><b>💡 Cai na prova:</b> <span id="ansTip"></span></div>
+      <div class="ansActions">
+        <button class="btn small" id="btnShareSide" type="button">📤 Compartilhar</button>
+      </div>
+    </section>
+
+    <section class="panel howCard">
+      <p class="cardKicker">Como jogar</p>
+      <ul class="howList">
+        <li><b>6 tentativas</b> para descobrir o serviço AWS do dia.</li>
+        <li><b>80 serviços</b> no catálogo: digite para filtrar o menu de sugestões e navegue com ↑ ↓ + Enter (ou clique).</li>
+        <li>Cada palpite mostra <b>categoria, escopo, domínio e ano</b>.</li>
+        <li><b>Pistas extras</b> aparecem após 2 e 4 tentativas.</li>
+        <li><b>Treino aleatório</b> não entra nas estatísticas.</li>
+      </ul>
+      <p class="sideNote">O desafio é o mesmo para todo mundo e muda à meia-noite do seu relógio. Seu progresso fica salvo apenas neste navegador.</p>
+    </section>
+  </aside>
+</main>
+
+<footer class="foot">Inspirado nos jogos de “descubra o dia” · Feito para revisar CLF-C02 · Funciona offline no navegador</footer>
+
+<!-- ============ PAINEL: ACESSIBILIDADE ============ -->
+<div class="a11yPanel" id="a11yPanel" role="dialog" aria-modal="true" aria-labelledby="a11yTitle">
+  <div class="a11yBox">
+    <h2 id="a11yTitle">♿ Acessibilidade</h2>
+    <label><input type="checkbox" data-a11y="contrast"> Alto contraste</label>
+    <label><input type="checkbox" data-a11y="big"> Texto maior</label>
+    <label><input type="checkbox" data-a11y="nomotion"> Reduzir animações</label>
+    <p class="a11yNote">As preferências ficam salvas neste navegador.</p>
+    <button class="btn" id="a11yClose" type="button">Fechar</button>
+  </div>
+</div>
+
+<!-- ============ MODAL: COMO JOGAR ============ -->
+<div class="overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheetHead">
+      <h2 id="helpTitle">☁️ Como jogar</h2>
+      <button class="iconbtn closeX" data-close="helpModal" type="button" aria-label="Fechar">✕</button>
+    </div>
+    <p class="lead">Um serviço AWS secreto por dia. Use as pistas e até 6 palpites para descobrir qual é.</p>
+    <ol class="helpSteps">
+      <li>Digite o nome ou a sigla de um serviço: o menu filtra conforme você digita. Use <b>↑</b> <b>↓</b> e <b>Enter</b> (ou clique) para escolher e confirme em <b>Chutar</b>.</li>
+      <li>Cada palpite revela quatro atributos comparados com a resposta:</li>
+    </ol>
+    <div class="helpGrid">
+      <span><i class="lg ok" aria-hidden="true">✓</i> <b>Verde:</b> o atributo é igual ao da resposta.</span>
+      <span><i class="lg dir" aria-hidden="true">▲</i> <b>Laranja:</b> a resposta é mais <b>recente</b> que o seu palpite.</span>
+      <span><i class="lg dir" aria-hidden="true">▼</i> <b>Laranja:</b> a resposta é mais <b>antiga</b> que o seu palpite.</span>
+      <span><i class="lg no" aria-hidden="true">✗</i> <b>Cinza:</b> o atributo é diferente.</span>
+    </div>
+    <p class="noteSmall">Os atributos são: <b>Categoria</b>, <b>Escopo</b> (Regional, Global, Zonal ou Conceitual), <b>Domínio CLF-C02</b> e <b>Ano de lançamento aproximado</b>.</p>
+    <ul class="rules">
+      <li>🔒 A <b>pista 2</b> aparece após 2 tentativas e a <b>pista 3</b> após 4.</li>
+      <li>📅 O desafio do dia é o mesmo para todo mundo e muda à meia-noite no seu fuso horário.</li>
+      <li>🎲 O <b>treino aleatório</b> serve para praticar sem alterar sequência e estatísticas.</li>
+      <li>📋 Ao terminar, compartilhe a grade de emojis — ela não revela a resposta.</li>
+    </ul>
+    <div class="sheetActions">
+      <button class="btn" data-close="helpModal" type="button">Entendi, vamos jogar ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: ESTATÍSTICAS ============ -->
+<div class="overlay" id="statsModal" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+  <div class="sheet">
+    <div class="sheetHead">
+      <h2 id="statsTitle">📊 Suas estatísticas</h2>
+      <button class="iconbtn closeX" data-close="statsModal" type="button" aria-label="Fechar">✕</button>
+    </div>
+    <div class="statGrid">
+      <div class="statBox"><b id="stPlayed">0</b><span>Partidas</span></div>
+      <div class="statBox"><b id="stPct">0%</b><span>Vitórias</span></div>
+      <div class="statBox"><b id="stStreak">0</b><span>Sequência</span></div>
+      <div class="statBox"><b id="stMax">0</b><span>Máxima</span></div>
+    </div>
+    <p class="cardKicker" style="margin:18px 0 8px">Distribuição de tentativas</p>
+    <div class="dist" id="dist"></div>
+    <p class="noteSmall">Valem só para o desafio diário — o modo treino não conta. Os dados ficam salvos apenas neste navegador.</p>
+    <div class="sheetActions">
+      <button class="btn" data-close="statsModal" type="button">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: RESULTADO ============ -->
+<div class="overlay" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resName">
+  <div class="sheet">
+    <div class="sheetHead">
+      <p class="resKicker" id="resKicker">🎉 Acertou!</p>
+      <button class="iconbtn closeX" data-close="resultModal" type="button" aria-label="Fechar">✕</button>
+    </div>
+    <div class="ansHead big">
+      <span class="ansIcon" id="resIcon" aria-hidden="true">📦</span>
+      <div>
+        <h2 id="resName">—</h2>
+        <p class="ansMeta" id="resMeta"></p>
+      </div>
+    </div>
+    <p class="ansDesc" id="resDesc"></p>
+    <div class="tipBox"><b>💡 Cai na prova:</b> <span id="resTip"></span></div>
+    <pre class="sharePreview" id="sharePreview"></pre>
+    <p class="copyNote" id="copyNote" role="status" aria-live="polite"></p>
+    <div class="sheetActions">
+      <button class="btn" id="btnShare" type="button">📤 Compartilhar</button>
+      <button class="btn ghost" id="btnResPractice" type="button">🎲 Treinar aleatório</button>
+      <button class="btn ghost" data-close="resultModal" type="button">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   BANCO DE SERVIÇOS — CLF-C02
+   cat:     Computação | Armazenamento | Banco de dados | Análise de dados |
+            Rede | Segurança | Integração | Gerenciamento | Conceitos
+   scope:   Regional | Global | Zonal | Conceitual
+   domain:  Tecnologia | Segurança | Conceitos de nuvem
+   year:    ano de lançamento aproximado (primeira divulgação/versão disponível)
+   ============================================================ */
+const SERVICES = [
+  {id:'ec2', name:'EC2', full:'Amazon EC2', icon:'🖥️', cat:'Computação', scope:'Regional', domain:'Tecnologia', year:2006,
+    aliases:['ec2','amazon ec2','aws ec2','elastic compute cloud'],
+    desc:'Servidor virtual na nuvem com controle total do sistema operacional.',
+    tip:'Instância = máquina virtual. Você escolhe AMI, tipo de instância e Security Group, e paga por uso.',
+    clues:[
+      'É a “máquina virtual” clássica da AWS: você escolhe o sistema operacional e administra o que roda dentro dela.',
+      'Vem em modelos de compra como On-Demand, Reserved, Spot e Savings Plans.',
+      'Costuma receber um Security Group e pode usar discos EBS.'
+    ]},
+  {id:'lambda', name:'Lambda', full:'AWS Lambda', icon:'⚡', cat:'Computação', scope:'Regional', domain:'Tecnologia', year:2014,
+    aliases:['lambda','aws lambda','amazon lambda'],
+    desc:'Serviço serverless que executa funções sob demanda, disparadas por eventos.',
+    tip:'Sem servidor = Lambda. Executa por evento, escala automaticamente e cobra por execução.',
+    clues:[
+      'Executa código sem que você provisione ou administre servidores.',
+      'É acionado por eventos — como um upload no S3 ou uma mensagem numa fila.',
+      'Você paga apenas pelo tempo de execução e pelas invocações.'
+    ]},
+  {id:'s3', name:'S3', full:'Amazon S3', icon:'📦', cat:'Armazenamento', scope:'Regional', domain:'Tecnologia', year:2006,
+    aliases:['s3','amazon s3','aws s3','simple storage service'],
+    desc:'Armazenamento de objetos em buckets, com alta durabilidade e escalabilidade.',
+    tip:'Objetos em buckets; classes como Standard, Intelligent-Tiering e Glacier; durabilidade de 11 noves.',
+    clues:[
+      'Guarda dados como objetos dentro de “buckets”, não em discos ou pastas tradicionais.',
+      'É a base de data lakes, backups e sites estáticos.',
+      'Tem classes de armazenamento como Standard, Intelligent-Tiering e Glacier.'
+    ]},
+  {id:'ebs', name:'EBS', full:'Amazon Elastic Block Store', icon:'💾', cat:'Armazenamento', scope:'Zonal', domain:'Tecnologia', year:2008,
+    aliases:['ebs','amazon ebs','elastic block store'],
+    desc:'Volumes de disco em bloco anexados a instâncias EC2.',
+    tip:'Bloco = EBS. Fica preso a uma Zona de Disponibilidade e costuma guardar o disco da instância.',
+    clues:[
+      'É um disco de bloco que você anexa a uma máquina virtual.',
+      'Fica preso à Zona de Disponibilidade onde foi criado e pode ser copiado por meio de snapshots.',
+      'Normalmente guarda o sistema operacional de uma instância EC2.'
+    ]},
+  {id:'efs', name:'EFS', full:'Amazon Elastic File System', icon:'🗂️', cat:'Armazenamento', scope:'Regional', domain:'Tecnologia', year:2016,
+    aliases:['efs','amazon efs','elastic file system'],
+    desc:'Sistema de arquivos compartilhado, elástico e gerenciado para Linux.',
+    tip:'Arquivo compartilhado entre várias instâncias = EFS. Escala automaticamente conforme o uso.',
+    clues:[
+      'É um sistema de arquivos compartilhado por várias instâncias ao mesmo tempo.',
+      'Cresce e diminui automaticamente conforme você coloca ou apaga arquivos.',
+      'Funciona com cargas Linux e usa o protocolo NFS.'
+    ]},
+  {id:'rds', name:'RDS', full:'Amazon RDS', icon:'🗄️', cat:'Banco de dados', scope:'Regional', domain:'Tecnologia', year:2009,
+    aliases:['rds','amazon rds','relational database service'],
+    desc:'Banco de dados relacional gerenciado, compatível com SQL.',
+    tip:'SQL/transações = RDS. A AWS cuida de backups, patches e failover; suporta Multi-AZ.',
+    clues:[
+      'É um banco de dados relacional gerenciado: a AWS cuida de backups, patches e failover.',
+      'Você escolhe entre mecanismos como MySQL, PostgreSQL, SQL Server e Aurora.',
+      'Suporta réplicas de leitura e Multi-AZ, mas não é NoSQL.'
+    ]},
+  {id:'dynamodb', name:'DynamoDB', full:'Amazon DynamoDB', icon:'🗃️', cat:'Banco de dados', scope:'Regional', domain:'Tecnologia', year:2012,
+    aliases:['dynamodb','dynamo db','amazon dynamodb','aws dynamodb'],
+    desc:'Banco NoSQL de chave-valor e documento com latência de milissegundos.',
+    tip:'NoSQL + latência de milissegundos + escala automática = DynamoDB.',
+    clues:[
+      'É um banco NoSQL totalmente gerenciado, com resposta em milissegundos.',
+      'Escala automaticamente e é indicado para aplicações móveis, jogos e carrinhos de compra.',
+      'Trabalha com tabelas, itens e chaves de partição — não com JOINs.'
+    ]},
+  {id:'redshift', name:'Redshift', full:'Amazon Redshift', icon:'🏭', cat:'Banco de dados', scope:'Regional', domain:'Tecnologia', year:2012,
+    aliases:['redshift','amazon redshift','aws redshift'],
+    desc:'Data warehouse analítico em escala de petabytes.',
+    tip:'Data warehouse analítico = Redshift. É otimizado para leitura e agregação, não para transações.',
+    clues:[
+      'É um data warehouse para consultas analíticas em grandes volumes de dados.',
+      'Usa processamento paralelo e armazenamento em colunas para acelerar análises.',
+      'É otimizado para leitura e agregação, não para transações do dia a dia.'
+    ]},
+  {id:'athena', name:'Athena', full:'Amazon Athena', icon:'🔎', cat:'Análise de dados', scope:'Regional', domain:'Tecnologia', year:2016,
+    aliases:['athena','amazon athena','aws athena'],
+    desc:'Serviço serverless para consultar dados no S3 usando SQL padrão.',
+    tip:'SQL direto sobre dados no S3, sem servidor = Athena. Você paga por dados escaneados.',
+    clues:[
+      'Permite consultar dados diretamente no S3 usando SQL.',
+      'É serverless: não há servidor nem cluster para administrar.',
+      'Você paga por quantidade de dados escaneados em cada consulta.'
+    ]},
+  {id:'kinesis', name:'Kinesis', full:'Amazon Kinesis', icon:'🌊', cat:'Análise de dados', scope:'Regional', domain:'Tecnologia', year:2013,
+    aliases:['kinesis','amazon kinesis','aws kinesis'],
+    desc:'Ingestão e processamento de fluxos de dados em tempo real.',
+    tip:'Fluxo contínuo de dados em tempo real = Kinesis.',
+    clues:[
+      'Captura e processa um fluxo contínuo de dados em tempo real.',
+      'É usado para telemetria, cliques, logs e eventos de IoT.',
+      'Foi feito para streams de dados, não para desacoplar tarefas como uma fila comum.'
+    ]},
+  {id:'cloudfront', name:'CloudFront', full:'Amazon CloudFront', icon:'🌐', cat:'Rede', scope:'Global', domain:'Tecnologia', year:2008,
+    aliases:['cloudfront','amazon cloudfront','aws cloudfront'],
+    desc:'Rede de entrega de conteúdo (CDN) com pontos de presença globais.',
+    tip:'Cache na borda / menor latência = CloudFront. Fica na frente de S3 ou de um Load Balancer.',
+    clues:[
+      'Leva o conteúdo para pontos de presença perto do usuário, reduzindo a latência.',
+      'Faz cache de páginas, vídeos e imagens na “borda” da rede global da AWS.',
+      'Costuma ficar na frente de um S3 ou de um Load Balancer.'
+    ]},
+  {id:'route53', name:'Route 53', full:'Amazon Route 53', icon:'🧭', cat:'Rede', scope:'Global', domain:'Tecnologia', year:2010,
+    aliases:['route 53','route53','amazon route 53','aws route 53'],
+    desc:'Serviço de DNS gerenciado e altamente disponível.',
+    tip:'DNS gerenciado + roteamento por latência, geolocalização e failover = Route 53.',
+    clues:[
+      'Traduz nomes de domínio em endereços IP.',
+      'Tem políticas de roteamento por latência, geolocalização e failover.',
+      'O nome lembra a porta 53, usada por serviços de resolução de nomes.'
+    ]},
+  {id:'vpc', name:'VPC', full:'Amazon VPC', icon:'🕸️', cat:'Rede', scope:'Regional', domain:'Tecnologia', year:2009,
+    aliases:['vpc','amazon vpc','aws vpc','virtual private cloud'],
+    desc:'Rede virtual isolada com sub-redes, rotas, gateways e regras de segurança.',
+    tip:'Sua rede isolada na AWS: sub-redes públicas/privadas, tabelas de rotas, Security Groups e NACLs.',
+    clues:[
+      'É uma rede virtual isolada dentro da sua conta na AWS.',
+      'Você a divide em sub-redes públicas e privadas e define tabelas de rotas.',
+      'Abriga gateways, grupos de segurança e Network ACLs.'
+    ]},
+  {id:'elb', name:'ELB', full:'Elastic Load Balancing', icon:'⚖️', cat:'Rede', scope:'Regional', domain:'Tecnologia', year:2009,
+    aliases:['elb','elastic load balancing','load balancer','elastic load balancer','aws elb'],
+    desc:'Distribui o tráfego de entrada entre vários destinos.',
+    tip:'Distribui tráfego: ALB (camada 7) para HTTP/HTTPS e NLB (camada 4) para TCP/UDP.',
+    clues:[
+      'Distribui o tráfego de entrada entre várias instâncias ou alvos.',
+      'Tem versões para aplicação (camada 7) e rede (camada 4).',
+      'Costuma ficar na frente de um Auto Scaling e de várias instâncias EC2.'
+    ]},
+  {id:'apigw', name:'API Gateway', full:'Amazon API Gateway', icon:'🚪', cat:'Rede', scope:'Regional', domain:'Tecnologia', year:2015,
+    aliases:['api gateway','apigateway','amazon api gateway','aws api gateway'],
+    desc:'Porta de entrada gerenciada para criar, publicar e gerenciar APIs.',
+    tip:'Criar, publicar e gerenciar APIs REST, HTTP e WebSocket = API Gateway.',
+    clues:[
+      'É a porta de entrada gerenciada para APIs.',
+      'Suporta APIs REST, HTTP e WebSocket, com autenticação e limites de uso.',
+      'Pode receber requisições de sites e apps e encaminhar para funções Lambda.'
+    ]},
+  {id:'autoscaling', name:'Auto Scaling', full:'Amazon EC2 Auto Scaling', icon:'📈', cat:'Gerenciamento', scope:'Regional', domain:'Tecnologia', year:2006,
+    aliases:['auto scaling','autoscaling','aws auto scaling','ec2 auto scaling','amazon ec2 auto scaling'],
+    desc:'Ajusta automaticamente a capacidade de recursos conforme a demanda.',
+    tip:'Ajusta a capacidade à demanda e ajuda a manter alta disponibilidade e reduzir custos.',
+    clues:[
+      'Adiciona ou remove máquinas automaticamente conforme a carga.',
+      'Usa métricas do CloudWatch e políticas para disparar os ajustes.',
+      'Trabalha junto com um balanceador para manter a aplicação disponível.'
+    ]},
+  {id:'cloudwatch', name:'CloudWatch', full:'Amazon CloudWatch', icon:'📊', cat:'Gerenciamento', scope:'Regional', domain:'Tecnologia', year:2009,
+    aliases:['cloudwatch','amazon cloudwatch','aws cloudwatch'],
+    desc:'Monitora métricas, logs e alarmes de recursos e aplicações.',
+    tip:'Métricas, logs e alarmes = CloudWatch.',
+    clues:[
+      'Coleta métricas e logs dos seus recursos e aplicações.',
+      'Dispara alarmes quando um limite é ultrapassado.',
+      'Tem dashboards e métricas como uso de CPU das instâncias.'
+    ]},
+  {id:'cloudtrail', name:'CloudTrail', full:'AWS CloudTrail', icon:'🧾', cat:'Gerenciamento', scope:'Regional', domain:'Segurança', year:2013,
+    aliases:['cloudtrail','cloud trail','aws cloudtrail'],
+    desc:'Registra chamadas de API e ações na conta para auditoria.',
+    tip:'Quem fez o quê, quando e de onde = CloudTrail. É auditoria, não monitoramento de métricas.',
+    clues:[
+      'Registra chamadas de API e ações feitas na sua conta.',
+      'É essencial para auditoria: mostra quem fez o quê, quando e de onde.',
+      'Pode guardar esses registros em um bucket do S3.'
+    ]},
+  {id:'config', name:'Config', full:'AWS Config', icon:'📋', cat:'Gerenciamento', scope:'Regional', domain:'Segurança', year:2014,
+    aliases:['config','aws config','amazon config'],
+    desc:'Registra e avalia a configuração dos recursos para conformidade.',
+    tip:'Histórico de configuração e conformidade = Config. Auditoria de ações = CloudTrail.',
+    clues:[
+      'Registra o histórico de configuração dos seus recursos ao longo do tempo.',
+      'Avalia se os recursos estão em conformidade com regras que você define.',
+      'Responde “como este recurso estava configurado?”, enquanto o CloudTrail responde “quem fez a ação?”.'
+    ]},
+  {id:'cloudformation', name:'CloudFormation', full:'AWS CloudFormation', icon:'📜', cat:'Gerenciamento', scope:'Regional', domain:'Tecnologia', year:2010,
+    aliases:['cloudformation','aws cloudformation','cloud formation'],
+    desc:'Infraestrutura como código usando templates em YAML ou JSON.',
+    tip:'Template YAML/JSON que provisiona recursos = CloudFormation (pilhas/stacks).',
+    clues:[
+      'Permite criar e gerenciar recursos AWS usando modelos de infraestrutura como código.',
+      'Os arquivos usados são templates em YAML ou JSON, organizados em pilhas (stacks).',
+      'Se um recurso falhar, a pilha pode reverter a alteração automaticamente.'
+    ]},
+  {id:'organizations', name:'Organizations', full:'AWS Organizations', icon:'🏢', cat:'Gerenciamento', scope:'Global', domain:'Segurança', year:2016,
+    aliases:['organizations','aws organizations','amazon organizations'],
+    desc:'Gerencia várias contas AWS com faturamento consolidado e políticas.',
+    tip:'Várias contas + faturamento consolidado + SCPs = Organizations.',
+    clues:[
+      'Agrupa várias contas AWS em uma única estrutura.',
+      'Permite faturamento consolidado e políticas de controle de serviço (SCPs).',
+      'É a base para criar unidades organizacionais e aplicar limites a contas filhas.'
+    ]},
+  {id:'sqs', name:'SQS', full:'Amazon SQS', icon:'📬', cat:'Integração', scope:'Regional', domain:'Tecnologia', year:2004,
+    aliases:['sqs','amazon sqs','aws sqs','simple queue service'],
+    desc:'Fila de mensagens totalmente gerenciada para desacoplar componentes.',
+    tip:'Fila = desacoplar produtor e consumidor. As mensagens aguardam até serem processadas.',
+    clues:[
+      'É uma fila de mensagens que desacopla quem envia de quem processa.',
+      'As mensagens ficam armazenadas até um consumidor retirá-las.',
+      'Ajuda a suavizar picos e evitar que uma falha derrube o resto do sistema.'
+    ]},
+  {id:'sns', name:'SNS', full:'Amazon SNS', icon:'📣', cat:'Integração', scope:'Regional', domain:'Tecnologia', year:2010,
+    aliases:['sns','amazon sns','aws sns','simple notification service'],
+    desc:'Serviço de pub/sub para envio de notificações e mensagens.',
+    tip:'Fan-out / notificação para vários assinantes = SNS.',
+    clues:[
+      'É um serviço de publicação e assinatura: uma mensagem pode ir para vários destinos.',
+      'Pode enviar e-mails, SMS, notificações push e mensagens para filas.',
+      'É muito usado no padrão fan-out junto com uma fila.'
+    ]},
+  {id:'iam', name:'IAM', full:'AWS IAM', icon:'🔐', cat:'Segurança', scope:'Global', domain:'Segurança', year:2010,
+    aliases:['iam','aws iam','identity and access management'],
+    desc:'Gerencia usuários, grupos, papéis e permissões de acesso à AWS.',
+    tip:'Quem pode fazer o quê: usuários, grupos, roles e políticas. Serviço global; menor privilégio.',
+    clues:[
+      'Controla quem pode acessar o quê na sua conta AWS.',
+      'Usa usuários, grupos, papéis e políticas para conceder permissões.',
+      'É um serviço global e segue o princípio do menor privilégio.'
+    ]},
+  {id:'kms', name:'KMS', full:'AWS KMS', icon:'🔑', cat:'Segurança', scope:'Regional', domain:'Segurança', year:2014,
+    aliases:['kms','aws kms','key management service','amazon kms'],
+    desc:'Cria e gerencia chaves de criptografia para proteger dados.',
+    tip:'Chaves de criptografia gerenciadas = KMS. Integra com S3, EBS, RDS e outros serviços.',
+    clues:[
+      'Cria e gerencia chaves usadas para criptografar dados.',
+      'Integra-se a serviços como S3, EBS e RDS para criptografia em repouso.',
+      'É um cofre de chaves, não um cofre de senhas de aplicação.'
+    ]},
+  {id:'secretsmanager', name:'Secrets Manager', full:'AWS Secrets Manager', icon:'🗝️', cat:'Segurança', scope:'Regional', domain:'Segurança', year:2018,
+    aliases:['secrets manager','aws secrets manager','secretsmanager','amazon secrets manager'],
+    desc:'Armazena e rotaciona segredos como senhas, tokens e chaves de API.',
+    tip:'Segredos + rotação automática = Secrets Manager. Não é o serviço de permissões (IAM).',
+    clues:[
+      'Guarda senhas, tokens e chaves de API de forma criptografada.',
+      'Rotaciona segredos automaticamente, sem precisar alterar o código da aplicação.',
+      'É parecido com um cofre de segredos; não serve para gerenciar usuários e permissões.'
+    ]},
+  {id:'waf', name:'WAF', full:'AWS WAF', icon:'🛡️', cat:'Segurança', scope:'Regional', domain:'Segurança', year:2015,
+    aliases:['waf','aws waf','web application firewall'],
+    desc:'Firewall de aplicação que filtra tráfego HTTP/HTTPS malicioso.',
+    tip:'Filtra requisições web (SQLi, XSS) = WAF. Proteção contra DDoS é o Shield.',
+    clues:[
+      'Filtra requisições HTTP e HTTPS antes de chegarem à sua aplicação.',
+      'Ajuda a bloquear ataques como injeção de SQL e cross-site scripting.',
+      'Trabalha com regras e pode ser associado a um CloudFront ou a um Load Balancer.'
+    ]},
+  {id:'shield', name:'Shield', full:'AWS Shield', icon:'🚧', cat:'Segurança', scope:'Global', domain:'Segurança', year:2016,
+    aliases:['shield','aws shield','amazon shield'],
+    desc:'Proteção gerenciada contra ataques de negação de serviço (DDoS).',
+    tip:'DDoS = Shield. Standard é automático e gratuito; Advanced é pago e tem resposta a incidentes.',
+    clues:[
+      'Protege a sua aplicação contra ataques de negação de serviço distribuídos.',
+      'A versão Standard é automática e gratuita para todos os clientes AWS.',
+      'A versão Advanced oferece proteção aprimorada e resposta a incidentes.'
+    ]},
+  {id:'cognito', name:'Cognito', full:'Amazon Cognito', icon:'🪪', cat:'Segurança', scope:'Regional', domain:'Segurança', year:2014,
+    aliases:['cognito','amazon cognito','aws cognito'],
+    desc:'Gerencia autenticação e identidade de usuários em aplicações.',
+    tip:'Login de usuários finais em apps = Cognito. Acesso à conta AWS = IAM.',
+    clues:[
+      'Gerencia cadastro, login e identidade de usuários em aplicativos.',
+      'Pode integrar login social, como Google e Facebook, e autenticação multifator.',
+      'Ajuda a emitir credenciais temporárias para usuários acessarem recursos da AWS.'
+    ]},
+  {id:'caf', name:'CAF', full:'AWS Cloud Adoption Framework', icon:'🧭', cat:'Conceitos', scope:'Conceitual', domain:'Conceitos de nuvem', year:2014,
+    aliases:['caf','aws caf','cloud adoption framework','aws cloud adoption framework'],
+    desc:'Framework de adoção da nuvem organizado em seis perspectivas.',
+    tip:'CAF = pessoas, processo, tecnologia e governança. Seis perspectivas para a jornada de adoção.',
+    clues:[
+      'É um framework, não um serviço: ajuda a planejar a adoção da nuvem.',
+      'Organiza capacidades em seis perspectivas, como Negócio, Pessoas, Governança e Segurança.',
+      'Fala de jornada de transformação digital, não de instâncias ou buckets.'
+    ]},
+  {id:'wellarch', name:'Well-Architected', full:'AWS Well-Architected Framework', icon:'🏛️', cat:'Conceitos', scope:'Conceitual', domain:'Conceitos de nuvem', year:2015,
+    aliases:['well-architected','well architected','wellarchitected','aws well-architected','well-architected framework','aws well-architected framework'],
+    desc:'Guia de boas práticas em seis pilares para projetar cargas na nuvem.',
+    tip:'6 pilares: excelência operacional, segurança, confiabilidade, eficiência de performance, otimização de custos e sustentabilidade.',
+    clues:[
+      'É um guia de boas práticas para projetar e revisar cargas na nuvem.',
+      'Organiza a avaliação em seis pilares, incluindo segurança, custo e sustentabilidade.',
+      'Tem uma ferramenta de revisão que gera um relatório de riscos do seu workload.'
+    ]},
+  {id:'beanstalk', name:'Elastic Beanstalk', full:'AWS Elastic Beanstalk', icon:'🌱', cat:'Computação', scope:'Regional', domain:'Tecnologia', year:2011,
+    aliases:['elastic beanstalk','beanstalk','aws elastic beanstalk'],
+    desc:'Plataforma para implantar aplicações sem gerenciar a infraestrutura.',
+    tip:'Você envia o código e o Elastic Beanstalk provisiona EC2, ELB e Auto Scaling por baixo.',
+    clues:[
+      'Você envia o código da aplicação e ele provisiona a infraestrutura necessária.',
+      'Por baixo, costuma criar instâncias, balanceador e escalonamento automático.',
+      'É uma plataforma de implantação, não um banco de dados nem uma função serverless.'
+    ]},
+  {id:'fargate', name:'Fargate', full:'AWS Fargate', icon:'🐳', cat:'Computação', scope:'Regional', domain:'Tecnologia', year:2017,
+    aliases:['fargate','aws fargate','amazon fargate'],
+    desc:'Computação serverless para containers, sem administrar servidores.',
+    tip:'Containers sem gerenciar servidor = Fargate, usado com ECS ou EKS.',
+    clues:[
+      'Executa containers sem que você gerencie servidores ou clusters de máquinas.',
+      'Você define CPU e memória para a tarefa e paga por esse uso.',
+      'Funciona junto com serviços de orquestração de containers, como ECS e EKS.'
+    ]},
+  {id:'ecs', name:'ECS', full:'Amazon ECS', icon:'🧩', cat:'Computação', scope:'Regional', domain:'Tecnologia', year:2014,
+    aliases:['ecs','amazon ecs','aws ecs','elastic container service'],
+    desc:'Serviço de orquestração gerenciada de containers Docker.',
+    tip:'Orquestração de containers = ECS. Pode rodar em instâncias EC2 ou no Fargate (sem servidor).',
+    clues:[
+      'Orquestra containers Docker na AWS.',
+      'Você define tarefas e serviços, e pode executá-los em instâncias EC2 ou sem servidor.',
+      'O nome significa Elastic Container Service.'
+    ]},
+  {id:'eks', name:'EKS', full:'Amazon EKS', icon:'☸️', cat:'Computação', scope:'Regional', domain:'Tecnologia', year:2018,
+    aliases:['eks','amazon eks','aws eks','elastic kubernetes service','kubernetes'],
+    desc:'Serviço gerenciado de Kubernetes para orquestrar containers na AWS.',
+    tip:'Kubernetes gerenciado = EKS. Você cuida das aplicações; a AWS administra o plano de controle.',
+    clues:[
+      'Orquestra containers usando Kubernetes, com o plano de controle gerenciado pela AWS.',
+      'Pode executar cargas em instâncias EC2 ou em servidores sem servidor com Fargate.',
+      'O nome significa Elastic Kubernetes Service e é a alternativa ao ECS para quem já usa Kubernetes.'
+    ]},
+  {id:'ecr', name:'ECR', full:'Amazon ECR', icon:'📥', cat:'Computação', scope:'Regional', domain:'Tecnologia', year:2015,
+    aliases:['ecr','amazon ecr','aws ecr','elastic container registry'],
+    desc:'Registro gerenciado de imagens de containers para uso com ECS, EKS e Fargate.',
+    tip:'Guarda imagens Docker = ECR. É o registro de onde ECS e EKS baixam as imagens.',
+    clues:[
+      'Armazena e gerencia imagens de containers Docker de forma privada ou pública.',
+      'Integra-se ao ECS, ao EKS e ao Fargate para fornecer as imagens na hora de executar.',
+      'O nome significa Elastic Container Registry: é um registro de imagens, não um orquestrador.'
+    ]},
+  {id:'lightsail', name:'Lightsail', full:'Amazon Lightsail', icon:'⛵', cat:'Computação', scope:'Regional', domain:'Tecnologia', year:2016,
+    aliases:['lightsail','amazon lightsail','aws lightsail'],
+    desc:'Servidores virtuais e pilhas prontas com preço mensal simples para projetos menores.',
+    tip:'Para começar rápido e barato: Lightsail oferece instância, armazenamento e rede por um preço mensal previsível.',
+    clues:[
+      'Oferece servidores virtuais com preço mensal simples e previsível, voltado a projetos menores.',
+      'Já vem com opções prontas de sistema operacional e aplicações, como WordPress e LAMP.',
+      'É uma alternativa simplificada ao EC2, com pacote de computação, armazenamento e rede.'
+    ]},
+  {id:'batch', name:'Batch', full:'AWS Batch', icon:'🧮', cat:'Computação', scope:'Regional', domain:'Tecnologia', year:2016,
+    aliases:['batch','aws batch','amazon batch'],
+    desc:'Executa cargas de computação em lote, agendando e escalando os recursos necessários.',
+    tip:'Jobs em lote = AWS Batch. Ele enfileira as tarefas e escolhe instâncias EC2 ou Fargate para executá-las.',
+    clues:[
+      'Executa tarefas de computação em lote, sem que você precise provisionar servidores.',
+      'Enfileira os trabalhos e dimensiona automaticamente a capacidade conforme a fila cresce.',
+      'É indicado para renderização, simulações e processamento de grandes volumes de dados, não para um servidor web.'
+    ]},
+  {id:'outposts', name:'Outposts', full:'AWS Outposts', icon:'🔌', cat:'Computação', scope:'Regional', domain:'Tecnologia', year:2018,
+    aliases:['outposts','aws outposts','amazon outposts'],
+    desc:'Leva hardware e serviços da AWS para o seu data center ou ambiente local.',
+    tip:'Nuvem híbrida com a mesma experiência da AWS dentro de casa = Outposts.',
+    clues:[
+      'Instala um rack de hardware da AWS dentro do seu data center para atender cargas locais.',
+      'Usa a mesma interface e os mesmos serviços da região da AWS, mas perto dos seus dados.',
+      'É uma solução de nuvem híbrida para requisitos de baixa latência ou residência de dados.'
+    ]},
+  {id:'workspaces', name:'WorkSpaces', full:'Amazon WorkSpaces', icon:'💻', cat:'Computação', scope:'Regional', domain:'Tecnologia', year:2014,
+    aliases:['workspaces','amazon workspaces','aws workspaces','work spaces','amazon work spaces'],
+    desc:'Desktops virtuais na nuvem acessados de qualquer dispositivo.',
+    tip:'Área de trabalho na nuvem (VDI) = WorkSpaces. Você paga mensalmente por usuário.',
+    clues:[
+      'Oferece desktops virtuais persistentes acessados pela internet, em vez de máquinas físicas.',
+      'É muito usado para home office e força de trabalho remota, com Windows ou Linux.',
+      'O nome significa “espaços de trabalho” e é um serviço de desktop como serviço.'
+    ]},
+  {id:'fsx', name:'FSx', full:'Amazon FSx', icon:'📁', cat:'Armazenamento', scope:'Regional', domain:'Tecnologia', year:2018,
+    aliases:['fsx','amazon fsx','aws fsx'],
+    desc:'Sistema de arquivos gerenciado para Windows, Lustre, NetApp e OpenZFS.',
+    tip:'FSx for Windows File Server = compartilhamento SMB nativo para Windows; FSx for Lustre = cargas de alta performance.',
+    clues:[
+      'Fornece sistemas de arquivos prontos para Windows, Lustre e NetApp, sem administrar servidores de arquivos.',
+      'A versão para Windows usa o protocolo SMB e se integra ao Active Directory.',
+      'A versão Lustre é indicada para cargas de alta performance, como machine learning e HPC.'
+    ]},
+  {id:'storagegateway', name:'Storage Gateway', full:'AWS Storage Gateway', icon:'🌉', cat:'Armazenamento', scope:'Regional', domain:'Tecnologia', year:2011,
+    aliases:['storage gateway','aws storage gateway','amazon storage gateway','storagegateway'],
+    desc:'Conecta o armazenamento local ao armazenamento em nuvem da AWS.',
+    tip:'Ponte entre on-premises e S3 = Storage Gateway (File, Volume ou Tape Gateway).',
+    clues:[
+      'Faz uma ponte entre sistemas de arquivos locais e o armazenamento da AWS.',
+      'Tem versões para arquivos (File), volumes (Volume) e fitas (Tape).',
+      'Ajuda a migrar ou estender o armazenamento local para o S3 sem reescrever aplicações.'
+    ]},
+  {id:'snowball', name:'Snowball', full:'AWS Snowball', icon:'❄️', cat:'Migração', scope:'Regional', domain:'Tecnologia', year:2015,
+    aliases:['snowball','aws snowball','amazon snowball','snow family','aws snow family'],
+    desc:'Dispositivo físico seguro para transferir grandes volumes de dados para a nuvem.',
+    tip:'Muitos terabytes ou petabytes sem internet boa = Snowball (Snow Family). Os dados viajam criptografados no dispositivo.',
+    clues:[
+      'É um dispositivo físico enviado até você para mover grandes volumes de dados para a AWS.',
+      'Serve quando a internet é lenta demais para transferir terabytes ou petabytes de dados.',
+      'Os dados viajam criptografados e são importados para o S3 depois que o equipamento é devolvido.'
+    ]},
+  {id:'datasync', name:'DataSync', full:'AWS DataSync', icon:'🔁', cat:'Migração', scope:'Regional', domain:'Tecnologia', year:2018,
+    aliases:['datasync','data sync','aws datasync','amazon datasync'],
+    desc:'Copia e sincroniza dados entre armazenamento local e serviços da AWS.',
+    tip:'Migração contínua e agendada de arquivos entre on-premises e S3, EFS ou FSx = DataSync.',
+    clues:[
+      'Move e sincroniza arquivos automaticamente entre um servidor local e o armazenamento da AWS.',
+      'Usa um agente nos ambientes locais e pode ser agendado para execuções periódicas.',
+      'Costuma ser comparado ao Snowball: este usa a rede, aquele usa um dispositivo físico.'
+    ]},
+  {id:'dms', name:'DMS', full:'AWS Database Migration Service', icon:'🚚', cat:'Migração', scope:'Regional', domain:'Tecnologia', year:2016,
+    aliases:['dms','aws dms','database migration service','aws database migration service','amazon dms'],
+    desc:'Migra bancos de dados para a AWS ou entre mecanismos, com baixo tempo de inatividade.',
+    tip:'Migração de bancos = DMS. O Schema Conversion Tool (SCT) ajuda a converter o esquema entre mecanismos diferentes.',
+    clues:[
+      'Migra bancos de dados para a nuvem mantendo a origem em funcionamento durante a cópia.',
+      'Pode converter bancos de Oracle ou SQL Server para Aurora, por exemplo.',
+      'O nome significa Database Migration Service; o Schema Conversion Tool costuma acompanhar.'
+    ]},
+  {id:'transferfamily', name:'Transfer Family', full:'AWS Transfer Family', icon:'📤', cat:'Migração', scope:'Regional', domain:'Tecnologia', year:2018,
+    aliases:['transfer family','aws transfer family','aws transfer for sftp','transferfamily','amazon transfer family'],
+    desc:'Gerencia transferências de arquivos via SFTP, FTPS e FTP diretamente no S3 ou EFS.',
+    tip:'SFTP/FTPS gerenciado = Transfer Family. Os clientes antigos continuam funcionando e os dados vão para o S3 ou EFS.',
+    clues:[
+      'Permite continuar usando clientes SFTP, FTPS ou FTP para enviar arquivos sem administrar servidores.',
+      'Os arquivos enviados vão diretamente para o Amazon S3 ou para o Amazon EFS.',
+      'O nome significa “família de transferência” e serve para trocas seguras de arquivos com parceiros.'
+    ]},
+  {id:'aurora', name:'Aurora', full:'Amazon Aurora', icon:'💠', cat:'Banco de dados', scope:'Regional', domain:'Tecnologia', year:2015,
+    aliases:['aurora','amazon aurora','aws aurora'],
+    desc:'Banco relacional compatível com MySQL e PostgreSQL, com alta performance e armazenamento replicado.',
+    tip:'Aurora = banco relacional da AWS, até 5x mais rápido que o MySQL padrão, com armazenamento que cresce automaticamente.',
+    clues:[
+      'É um banco relacional da AWS compatível com MySQL e PostgreSQL.',
+      'Costuma ser até cinco vezes mais rápido que o MySQL padrão e replica os dados em várias Zonas de Disponibilidade.',
+      'O armazenamento cresce automaticamente e o serviço é oferecido como parte do Amazon RDS.'
+    ]},
+  {id:'elasticache', name:'ElastiCache', full:'Amazon ElastiCache', icon:'🚀', cat:'Banco de dados', scope:'Regional', domain:'Tecnologia', year:2010,
+    aliases:['elasticache','elastic cache','amazon elasticache','aws elasticache'],
+    desc:'Serviço de cache em memória gerenciado, compatível com Redis e Memcached.',
+    tip:'Cache em memória para acelerar consultas = ElastiCache (Redis ou Memcached). Fica entre a aplicação e o banco.',
+    clues:[
+      'Guarda dados em memória para reduzir a latência e aliviar a carga do banco de dados.',
+      'Suporta mecanismos como Redis e Memcached.',
+      'É um cache gerenciado, não um banco de dados principal para armazenamento durável.'
+    ]},
+  {id:'neptune', name:'Neptune', full:'Amazon Neptune', icon:'🔗', cat:'Banco de dados', scope:'Regional', domain:'Tecnologia', year:2017,
+    aliases:['neptune','amazon neptune','aws neptune'],
+    desc:'Banco de dados de grafos totalmente gerenciado para relacionamentos complexos.',
+    tip:'Banco de grafos (redes sociais, detecção de fraude, grafos de conhecimento) = Neptune.',
+    clues:[
+      'É um banco de dados otimizado para armazenar relações entre entidades, como grafos.',
+      'É usado em redes sociais, mecanismos de recomendação e detecção de fraudes.',
+      'Trabalha com consultas de grafo e tem o nome de um planeta: não é relacional nem de documentos.'
+    ]},
+  {id:'docdb', name:'DocumentDB', full:'Amazon DocumentDB', icon:'📄', cat:'Banco de dados', scope:'Regional', domain:'Tecnologia', year:2019,
+    aliases:['documentdb','document db','amazon documentdb','aws documentdb'],
+    desc:'Banco de documentos gerenciado, compatível com a API do MongoDB.',
+    tip:'Documentos JSON com compatibilidade MongoDB = DocumentDB. Não é o DynamoDB (chave-valor e documento próprio).',
+    clues:[
+      'É um banco de dados de documentos compatível com a API do MongoDB.',
+      'Guarda documentos no formato JSON e escala o armazenamento automaticamente.',
+      'Ajuda a migrar aplicações MongoDB para um serviço totalmente gerenciado na AWS.'
+    ]},
+  {id:'quicksight', name:'QuickSight', full:'Amazon QuickSight', icon:'🔭', cat:'Análise de dados', scope:'Regional', domain:'Tecnologia', year:2015,
+    aliases:['quicksight','quick sight','amazon quicksight','aws quicksight'],
+    desc:'Serviço de business intelligence (BI) para criar painéis e visualizações interativas.',
+    tip:'Dashboards e visualizações para a área de negócio = QuickSight. É BI serverless, com painéis pagos por sessão.',
+    clues:[
+      'Cria painéis e gráficos interativos para a área de negócio analisar dados.',
+      'É um serviço de BI serverless, com painéis que podem ser compartilhados com a equipe.',
+      'Conecta-se a fontes como Athena, Redshift e S3 para gerar visualizações.'
+    ]},
+  {id:'emr', name:'EMR', full:'Amazon EMR', icon:'🐘', cat:'Análise de dados', scope:'Regional', domain:'Tecnologia', year:2009,
+    aliases:['emr','amazon emr','aws emr','elastic mapreduce'],
+    desc:'Processa grandes volumes de dados com frameworks como Apache Spark e Hadoop.',
+    tip:'Big data com Hadoop/Spark em clusters gerenciados = EMR (Elastic MapReduce).',
+    clues:[
+      'Executa clusters gerenciados de Hadoop, Spark e Hive para processar grandes volumes de dados.',
+      'É uma plataforma de big data que provisiona e escala os nós do cluster automaticamente.',
+      'O nome significa Elastic MapReduce e não é um data warehouse nem um serviço de BI.'
+    ]},
+  {id:'glue', name:'Glue', full:'AWS Glue', icon:'🧵', cat:'Análise de dados', scope:'Regional', domain:'Tecnologia', year:2016,
+    aliases:['glue','aws glue','amazon glue'],
+    desc:'Serviço serverless de ETL para descobrir, preparar e transformar dados.',
+    tip:'ETL serverless (extrair, transformar e carregar) = AWS Glue. Inclui o Data Catalog e o Glue Crawler.',
+    clues:[
+      'É um serviço de ETL serverless para preparar e transformar dados antes da análise.',
+      'Tem um catálogo de dados e crawlers que descobrem automaticamente o esquema das fontes.',
+      'O nome lembra “cola”: junta fontes de dados diferentes em um só lugar.'
+    ]},
+  {id:'lakeformation', name:'Lake Formation', full:'AWS Lake Formation', icon:'🏞️', cat:'Análise de dados', scope:'Regional', domain:'Tecnologia', year:2019,
+    aliases:['lake formation','lakeformation','aws lake formation','amazon lake formation'],
+    desc:'Monta e gerencia data lakes seguros no Amazon S3 em poucos passos.',
+    tip:'Criar um data lake governado no S3 = Lake Formation. Ele organiza ingestão, catálogo e permissões.',
+    clues:[
+      'Ajuda a construir e proteger um data lake no Amazon S3, com catálogo e governança.',
+      'Centraliza permissões por tabela e coluna para quem consulta os dados.',
+      'O nome significa “formação de lago” e costuma ser usado junto com o AWS Glue.'
+    ]},
+  {id:'opensearch', name:'OpenSearch', full:'Amazon OpenSearch Service', icon:'🔍', cat:'Análise de dados', scope:'Regional', domain:'Tecnologia', year:2015,
+    aliases:['opensearch','open search','amazon opensearch','aws opensearch','opensearch service','elasticsearch','amazon elasticsearch service'],
+    desc:'Busca e análise de texto completo e de logs em clusters gerenciados.',
+    tip:'Busca full-text e análise de logs = OpenSearch (antigo Amazon Elasticsearch Service).',
+    clues:[
+      'Permite pesquisar texto completo e analisar grandes volumes de logs em tempo quase real.',
+      'É um mecanismo de busca distribuído, antigo Amazon Elasticsearch Service.',
+      'Tem dashboards para explorar logs e é usado em busca de produtos e monitoramento.'
+    ]},
+  {id:'rekognition', name:'Rekognition', full:'Amazon Rekognition', icon:'👁️', cat:'IA e ML', scope:'Regional', domain:'Tecnologia', year:2016,
+    aliases:['rekognition','amazon rekognition','aws rekognition'],
+    desc:'Analisa imagens e vídeos para identificar objetos, pessoas, texto e cenas.',
+    tip:'Visão computacional pronta = Rekognition. Detecta objetos, rostos, texto e conteúdo impróprio em imagens e vídeos.',
+    clues:[
+      'Analisa imagens e vídeos para detectar objetos, pessoas, texto e atividades.',
+      'Pode reconhecer rostos e moderar conteúdo impróprio sem precisar treinar modelos.',
+      'É um serviço de visão computacional com API pronta, não uma plataforma para construir modelos.'
+    ]},
+  {id:'comprehend', name:'Comprehend', full:'Amazon Comprehend', icon:'💬', cat:'IA e ML', scope:'Regional', domain:'Tecnologia', year:2017,
+    aliases:['comprehend','amazon comprehend','aws comprehend'],
+    desc:'Usa processamento de linguagem natural para descobrir sentimentos, entidades e tópicos em textos.',
+    tip:'Análise de sentimento e entidades em textos = Comprehend. É processamento de linguagem natural (NLP).',
+    clues:[
+      'Analisa textos para descobrir sentimento, entidades, frases-chave e idioma.',
+      'Usa processamento de linguagem natural sem exigir modelos treinados pela sua equipe.',
+      'É o serviço de compreensão de texto da AWS, diferente do Polly, que fala.'
+    ]},
+  {id:'polly', name:'Polly', full:'Amazon Polly', icon:'🗣️', cat:'IA e ML', scope:'Regional', domain:'Tecnologia', year:2016,
+    aliases:['polly','amazon polly','aws polly'],
+    desc:'Converte texto em fala natural em vários idiomas e vozes.',
+    tip:'Texto → voz = Polly. O contrário (voz → texto) é o Transcribe.',
+    clues:[
+      'Transforma texto escrito em áudio falado com vozes naturais.',
+      'Tem vozes em vários idiomas e pode ser usado em acessibilidade e assistentes virtuais.',
+      'Faz o caminho oposto ao do Transcribe, que converte fala em texto.'
+    ]},
+  {id:'transcribe', name:'Transcribe', full:'Amazon Transcribe', icon:'🎙️', cat:'IA e ML', scope:'Regional', domain:'Tecnologia', year:2017,
+    aliases:['transcribe','amazon transcribe','aws transcribe'],
+    desc:'Converte áudio em texto, com suporte a vários idiomas.',
+    tip:'Voz → texto = Transcribe. Texto → voz = Polly.',
+    clues:[
+      'Converte gravações de áudio e chamadas em texto escrito.',
+      'Ajuda a gerar legendas e transcrições de reuniões, com suporte a vários idiomas.',
+      'Faz o caminho oposto ao do Polly.'
+    ]},
+  {id:'translate', name:'Translate', full:'Amazon Translate', icon:'🌍', cat:'IA e ML', scope:'Regional', domain:'Tecnologia', year:2017,
+    aliases:['translate','amazon translate','aws translate'],
+    desc:'Tradução automática de texto entre idiomas com aprendizado de máquina.',
+    tip:'Traduzir textos entre idiomas = Translate. Não é o Transcribe (voz → texto).',
+    clues:[
+      'Traduz textos entre dezenas de idiomas automaticamente.',
+      'Usa aprendizado de máquina para tradução neural, com qualidade próxima à de tradutores humanos.',
+      'É usado para localizar sites e aplicações, diferente do Transcribe, que trata de áudio.'
+    ]},
+  {id:'bedrock', name:'Bedrock', full:'Amazon Bedrock', icon:'🪄', cat:'IA e ML', scope:'Regional', domain:'Tecnologia', year:2023,
+    aliases:['bedrock','amazon bedrock','aws bedrock'],
+    desc:'Plataforma para criar aplicações de IA generativa com modelos de fundação.',
+    tip:'IA generativa e modelos de fundação = Bedrock. É serverless e oferece modelos de várias empresas.',
+    clues:[
+      'Dá acesso a modelos de fundação para criar aplicações de IA generativa.',
+      'Permite escolher modelos de empresas como Anthropic, Meta e Amazon por uma única API.',
+      'É um serviço serverless de IA generativa, não uma plataforma para treinar modelos do zero.'
+    ]},
+  {id:'directconnect', name:'Direct Connect', full:'AWS Direct Connect', icon:'🛣️', cat:'Rede', scope:'Regional', domain:'Tecnologia', year:2011,
+    aliases:['direct connect','aws direct connect','directconnect','amazon direct connect'],
+    desc:'Conexão de rede privada e dedicada entre o seu ambiente e a AWS.',
+    tip:'Conexão física privada até a AWS, sem passar pela internet = Direct Connect.',
+    clues:[
+      'Estabelece uma conexão de rede privada e dedicada entre o seu data center e a AWS.',
+      'Evita a internet pública e oferece largura de banda mais consistente.',
+      'É uma conexão física, contratada com um parceiro, e costuma levar dias ou semanas para ser instalada.'
+    ]},
+  {id:'transitgw', name:'Transit Gateway', full:'AWS Transit Gateway', icon:'🔀', cat:'Rede', scope:'Regional', domain:'Tecnologia', year:2018,
+    aliases:['transit gateway','aws transit gateway','transitgateway','amazon transit gateway'],
+    desc:'Conecta várias VPCs e redes locais por meio de um único hub central.',
+    tip:'Hub que liga muitas VPCs e redes locais em estrela = Transit Gateway. Simplifica o peering em malha.',
+    clues:[
+      'Funciona como um roteador central que interliga dezenas de VPCs e redes locais.',
+      'Simplifica a topologia em malha cheia do peering entre VPCs.',
+      'O nome significa “gateway de trânsito” e atua como hub de conectividade da sua rede.'
+    ]},
+  {id:'sitevpn', name:'Site-to-Site VPN', full:'AWS Site-to-Site VPN', icon:'🚇', cat:'Rede', scope:'Regional', domain:'Tecnologia', year:2009,
+    aliases:['site-to-site vpn','site to site vpn','aws site-to-site vpn','aws vpn','vpn','virtual private network'],
+    desc:'Cria uma conexão criptografada pela internet entre a sua rede local e a AWS.',
+    tip:'VPN criptografada pela internet = Site-to-Site VPN. É rápida de montar, mas depende da qualidade da internet.',
+    clues:[
+      'Conecta a sua rede local à VPC usando um túnel criptografado pela internet.',
+      'É mais rápida de configurar que o Direct Connect, mas a qualidade depende da internet.',
+      'Usa IPsec entre o gateway do cliente e o gateway da VPC.'
+    ]},
+  {id:'globalaccelerator', name:'Global Accelerator', full:'AWS Global Accelerator', icon:'🛰️', cat:'Rede', scope:'Global', domain:'Tecnologia', year:2018,
+    aliases:['global accelerator','aws global accelerator','globalaccelerator','amazon global accelerator'],
+    desc:'Melhora a disponibilidade e o desempenho de aplicações usando a rede global da AWS.',
+    tip:'Acelera o tráfego por pontos de presença e IPs anycast = Global Accelerator. Otimiza rede, não faz cache.',
+    clues:[
+      'Direciona o tráfego dos usuários para o ponto de presença mais próximo e depois pela rede global da AWS.',
+      'Usa dois endereços IP anycast estáticos como ponto de entrada da aplicação.',
+      'Melhora o desempenho de jogos, VoIP e aplicações globais, mas não faz cache de conteúdo como o CloudFront.'
+    ]},
+  {id:'eventbridge', name:'EventBridge', full:'Amazon EventBridge', icon:'🔔', cat:'Integração', scope:'Regional', domain:'Tecnologia', year:2019,
+    aliases:['eventbridge','event bridge','amazon eventbridge','aws eventbridge','cloudwatch events'],
+    desc:'Barramento de eventos serverless que conecta aplicações e serviços por meio de regras.',
+    tip:'Eventos de aplicações e serviços → regras → destinos = EventBridge. É o antigo CloudWatch Events.',
+    clues:[
+      'Recebe eventos de aplicações e serviços e os encaminha para destinos conforme regras.',
+      'Permite integrar aplicações usando um barramento de eventos, com filtros e agendamentos.',
+      'É a evolução do CloudWatch Events e ajuda a desacoplar sistemas orientados a eventos.'
+    ]},
+  {id:'stepfunctions', name:'Step Functions', full:'AWS Step Functions', icon:'🪜', cat:'Integração', scope:'Regional', domain:'Tecnologia', year:2016,
+    aliases:['step functions','aws step functions','stepfunctions','amazon step functions'],
+    desc:'Orquestra fluxos de trabalho com máquina de estados, conectando vários serviços.',
+    tip:'Fluxos com várias etapas e decisões = Step Functions. Você desenha o fluxo em máquina de estados.',
+    clues:[
+      'Coordena uma sequência de etapas e serviços como se fosse um fluxograma.',
+      'Usa máquinas de estado para controlar decisões, esperas e reprocessamentos.',
+      'Costuma orquestrar várias funções Lambda em um fluxo de trabalho visual.'
+    ]},
+  {id:'mq', name:'Amazon MQ', full:'Amazon MQ', icon:'📨', cat:'Integração', scope:'Regional', domain:'Tecnologia', year:2017,
+    aliases:['mq','amazon mq','aws mq','amazonmq','message broker'],
+    desc:'Broker de mensagens gerenciado para ActiveMQ e RabbitMQ.',
+    tip:'Migrar um broker ActiveMQ ou RabbitMQ existente = Amazon MQ. Para aplicações nativas da nuvem, considere SQS ou SNS.',
+    clues:[
+      'É um broker de mensagens gerenciado compatível com Apache ActiveMQ e RabbitMQ.',
+      'Facilita a migração de aplicações que já usam protocolos como JMS, AMQP e MQTT.',
+      'Diferente do SQS e do SNS, mantém a compatibilidade com brokers tradicionais.'
+    ]},
+  {id:'systemsmanager', name:'Systems Manager', full:'AWS Systems Manager', icon:'🛠️', cat:'Gerenciamento', scope:'Regional', domain:'Tecnologia', year:2015,
+    aliases:['systems manager','aws systems manager','system manager','ssm','aws ssm','amazon systems manager'],
+    desc:'Centraliza o gerenciamento operacional de instâncias, patches e parâmetros.',
+    tip:'Gerenciar instâncias e servidores sem abrir SSH = Systems Manager (Session Manager, Parameter Store, Patch Manager).',
+    clues:[
+      'Permite gerenciar instâncias EC2 e servidores locais, aplicar patches e executar comandos em lote.',
+      'Tem recursos como o Session Manager, que dá acesso a instâncias sem abrir portas SSH.',
+      'Também guarda parâmetros de configuração no Parameter Store e é conhecido pela sigla SSM.'
+    ]},
+  {id:'trustedadvisor', name:'Trusted Advisor', full:'AWS Trusted Advisor', icon:'🧐', cat:'Gerenciamento', scope:'Global', domain:'Conceitos de nuvem', year:2012,
+    aliases:['trusted advisor','aws trusted advisor','trustedadvisor','amazon trusted advisor'],
+    desc:'Avalia a conta e recomenda boas práticas de custo, segurança e desempenho.',
+    tip:'Recomendações automáticas em cinco categorias: custo, desempenho, segurança, tolerância a falhas e limites de serviço. O plano Business libera todas as verificações.',
+    clues:[
+      'Analisa a sua conta e apresenta recomendações nas áreas de custo, segurança, desempenho e tolerância a falhas.',
+      'Também verifica limites de serviço e boas práticas de excelência operacional.',
+      'No plano Business, todas as verificações ficam disponíveis; no Basic, apenas algumas.'
+    ]},
+  {id:'costexplorer', name:'Cost Explorer', full:'AWS Cost Explorer', icon:'💸', cat:'Gerenciamento', scope:'Global', domain:'Conceitos de nuvem', year:2014,
+    aliases:['cost explorer','aws cost explorer','costexplorer','amazon cost explorer'],
+    desc:'Visualiza e analisa os custos e o uso da AWS ao longo do tempo.',
+    tip:'Ver gráficos de custo, filtrar por serviço e prever gastos = Cost Explorer. Para alertas e limites, use Budgets.',
+    clues:[
+      'Mostra gráficos e relatórios de custos e uso da AWS por serviço, conta ou período.',
+      'Permite prever gastos futuros com base no histórico.',
+      'É a ferramenta de análise de custos, enquanto o Budgets cria alertas e limites.'
+    ]},
+  {id:'budgets', name:'Budgets', full:'AWS Budgets', icon:'💰', cat:'Gerenciamento', scope:'Global', domain:'Conceitos de nuvem', year:2016,
+    aliases:['budgets','aws budgets','amazon budgets','aws budget','budget'],
+    desc:'Define limites de gastos e uso e envia alertas quando o orçamento é atingido.',
+    tip:'Limite de gasto com alerta por e-mail ou SNS = Budgets. Também monitora uso e reservas.',
+    clues:[
+      'Permite definir um limite de gastos e receber alertas quando o valor se aproxima do teto.',
+      'Pode monitorar custos, uso, cobertura de Savings Plans e uso de instâncias reservadas.',
+      'É uma ferramenta de orçamento e alerta, diferente do Cost Explorer, que analisa o histórico.'
+    ]},
+  {id:'pricingcalculator', name:'Pricing Calculator', full:'AWS Pricing Calculator', icon:'💵', cat:'Gerenciamento', scope:'Global', domain:'Conceitos de nuvem', year:2019,
+    aliases:['pricing calculator','aws pricing calculator','pricingcalculator','calculadora de preços','calculadora de precos','simple monthly calculator'],
+    desc:'Estima o custo mensal de uma arquitetura antes de contratar os serviços.',
+    tip:'Simular quanto vai custar uma arquitetura = Pricing Calculator. Não é usado para gerar a fatura real.',
+    clues:[
+      'Ajuda a estimar o custo mensal de serviços e arquiteturas antes de criá-los.',
+      'Permite montar cenários e exportar a estimativa para compartilhar com a equipe.',
+      'É uma calculadora de preços, não a ferramenta que mostra os gastos já realizados.'
+    ]},
+  {id:'guardduty', name:'GuardDuty', full:'Amazon GuardDuty', icon:'🕵️', cat:'Segurança', scope:'Regional', domain:'Segurança', year:2017,
+    aliases:['guardduty','guard duty','amazon guardduty','aws guardduty'],
+    desc:'Detecta ameaças e atividades suspeitas usando machine learning e logs.',
+    tip:'Detecção de ameaças (comportamento suspeito, mineração, acesso incomum) = GuardDuty. Não precisa instalar agente.',
+    clues:[
+      'Detecta ameaças de forma contínua analisando logs de chamadas de API e de fluxo de rede.',
+      'Usa aprendizado de máquina para identificar comportamentos suspeitos, como mineração de criptomoedas.',
+      'Não bloqueia nem corrige: apenas gera achados (findings) para você investigar.'
+    ]},
+  {id:'inspector', name:'Inspector', full:'Amazon Inspector', icon:'🔬', cat:'Segurança', scope:'Regional', domain:'Segurança', year:2016,
+    aliases:['inspector','amazon inspector','aws inspector'],
+    desc:'Avalia vulnerabilidades em instâncias EC2, imagens de container e funções Lambda.',
+    tip:'Vulnerabilidades (CVEs, pacotes desatualizados) em EC2, containers e Lambda = Inspector.',
+    clues:[
+      'Verifica vulnerabilidades conhecidas e exposição de rede em instâncias EC2 e imagens de containers.',
+      'Ajuda a priorizar correções usando uma pontuação de risco e o contexto do ambiente.',
+      'É a ferramenta de varredura de vulnerabilidades, diferente do GuardDuty, que detecta ameaças em tempo real.'
+    ]},
+  {id:'macie', name:'Macie', full:'Amazon Macie', icon:'🕶️', cat:'Segurança', scope:'Regional', domain:'Segurança', year:2017,
+    aliases:['macie','amazon macie','aws macie'],
+    desc:'Descobre e protege dados sensíveis, como informações pessoais, no Amazon S3.',
+    tip:'Dados sensíveis e PII no S3 = Macie. Usa machine learning e reconhecimento de padrões para classificar e alertar.',
+    clues:[
+      'Analisa buckets do S3 para encontrar dados sensíveis, como CPF, cartão de crédito e dados pessoais.',
+      'Usa aprendizado de máquina e reconhecimento de padrões para classificar os dados.',
+      'Ajuda com privacidade e LGPD sem precisar ler manualmente cada objeto.'
+    ]},
+  {id:'securityhub', name:'Security Hub', full:'AWS Security Hub', icon:'🛡️', cat:'Segurança', scope:'Regional', domain:'Segurança', year:2018,
+    aliases:['security hub','aws security hub','securityhub','amazon security hub'],
+    desc:'Centraliza achados de segurança e verifica conformidade com padrões.',
+    tip:'Painel único com achados do GuardDuty, Inspector e Macie mais verificações de conformidade = Security Hub.',
+    clues:[
+      'Reúne os achados de segurança de vários serviços em um só painel.',
+      'Executa verificações automáticas de conformidade com padrões como CIS e PCI DSS.',
+      'É o agregador de segurança da conta, enquanto o GuardDuty detecta e o Inspector varre vulnerabilidades.'
+    ]},
+  {id:'artifact', name:'Artifact', full:'AWS Artifact', icon:'📑', cat:'Segurança', scope:'Global', domain:'Segurança', year:2016,
+    aliases:['artifact','aws artifact','amazon artifact'],
+    desc:'Fornece relatórios de conformidade e acordos legais da AWS sob demanda.',
+    tip:'Relatórios de auditoria (SOC, ISO, PCI) e acordos (NDA, BAA) = AWS Artifact. É um portal de documentos, não um serviço de proteção.',
+    clues:[
+      'É um portal para baixar relatórios de conformidade da AWS, como SOC, ISO e PCI DSS.',
+      'Também gerencia acordos e contratos, como o NDA e o BAA, entre o cliente e a AWS.',
+      'Ajuda em auditorias e processos de due diligence, mas não monitora nem protege recursos.'
+    ]},
+  {id:'acm', name:'ACM', full:'AWS Certificate Manager', icon:'🔏', cat:'Segurança', scope:'Regional', domain:'Segurança', year:2014,
+    aliases:['acm','aws acm','aws certificate manager','certificate manager','amazon acm'],
+    desc:'Provisiona, gerencia e renova certificados SSL/TLS para sites e aplicações.',
+    tip:'Certificados SSL/TLS gratuitos e renovados automaticamente para CloudFront, ELB e API Gateway = ACM.',
+    clues:[
+      'Emite e renova automaticamente certificados digitais para conexões HTTPS.',
+      'Pode ser integrado a um CloudFront ou a um Load Balancer para habilitar TLS gratuito.',
+      'O nome significa Certificate Manager: cuida de certificados, não de chaves de criptografia de dados.'
+    ]},
+  {id:'shared', name:'Responsabilidade Compartilhada', full:'Modelo de Responsabilidade Compartilhada', icon:'🤝', cat:'Conceitos', scope:'Conceitual', domain:'Conceitos de nuvem', year:2011,
+    aliases:['responsabilidade compartilhada','modelo de responsabilidade compartilhada','shared responsibility','shared responsibility model','responsabilidade compartilhada da aws'],
+    desc:'Divide as responsabilidades de segurança entre a AWS e o cliente.',
+    tip:'AWS: segurança DA nuvem (hardware, data centers, hipervisor). Cliente: segurança NA nuvem (dados, IAM, configuração, patches do SO).',
+    clues:[
+      'Define o que cabe à AWS e o que cabe ao cliente em relação à segurança.',
+      'A AWS cuida da infraestrutura física e global; o cliente cuida dos dados, acessos e da configuração.',
+      'É resumido pela frase “segurança DA nuvem” versus “segurança NA nuvem”.'
+    ]}
+];
+
+const SVC_BY_ID = Object.fromEntries(SERVICES.map(s => [s.id, s]));
+const MAX_GUESSES = 6;
+const CLUE_UNLOCK = [0, 2, 4]; // pista 1, 2 e 3 liberadas a partir de 0, 2 e 4 palpites
+(() => {
+'use strict';
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+function norm(s){
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+/* ---------- armazenamento seguro (localStorage com fallback em memória) ---------- */
+const LS_KEY = 'nuvemDoDia.v1';
+function defaultStore(){
+  return {
+    stats:{ played:0, wins:0, streak:0, maxStreak:0, dist:[0,0,0,0,0,0], lastDay:0, lastWin:false, lastFinishedDay:0 },
+    daily:null
+  };
+}
+let memoryStore = null;
+function loadStore(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return defaultStore();
+    const parsed = JSON.parse(raw);
+    const base = defaultStore();
+    const st = Object.assign(base.stats, parsed.stats || {});
+    if(!Array.isArray(st.dist) || st.dist.length !== MAX_GUESSES) st.dist = [0,0,0,0,0,0];
+    st.dist = st.dist.map(n => Math.max(0, Number(n) || 0));
+    return { stats: st, daily: parsed.daily && typeof parsed.daily === 'object' ? parsed.daily : null };
+  }catch(e){
+    return memoryStore || defaultStore();
+  }
+}
+function saveStore(){
+  memoryStore = store;
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }catch(e){ /* modo privado / file bloqueado: mantém em memória */ }
+}
+let store = loadStore();
+
+/* ---------- calendário e escolha diária ---------- */
+const EPOCH_UTC = Date.UTC(2026, 11, 23); // 23/12/2026 = desafio #001
+function localDayNumber(d = new Date()){
+  const t = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.floor((t - EPOCH_UTC) / 86400000) + 1;
+}
+function pad3(n){ return String(n).padStart(3, '0'); }
+function dateLabel(d = new Date()){
+  return d.toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric' });
+}
+function gcd(a, b){
+  a = Math.abs(a); b = Math.abs(b);
+  while(b){ const t = a % b; a = b; b = t; }
+  return a;
+}
+/* Permutação determinística: um serviço diferente por dia, sem repetir antes de dar a volta.
+   O passo (primo entre si com o total) garante que todos os serviços apareçam no ciclo. */
+function dailyServiceFor(day){
+  const n = SERVICES.length;
+  let step = 7 % n;
+  while(step < n && gcd(step, n) !== 1) step++;
+  if(step >= n || gcd(step, n) !== 1) step = 1;
+  const idx = (((day - 1) * step + 2) % n + n) % n;
+  return SERVICES[idx];
+}
+
+/* ---------- busca de serviços por nome / apelido ---------- */
+const LOOKUP = new Map();
+SERVICES.forEach(s => {
+  [s.name, s.full, ...(s.aliases || [])].forEach(a => {
+    if(a) LOOKUP.set(norm(a), s);
+  });
+});
+function findService(text){
+  const n = norm(text);
+  if(!n) return null;
+  if(LOOKUP.has(n)) return LOOKUP.get(n);
+  const noPrefix = n.replace(/^(aws|amazon)\s+/, '');
+  if(LOOKUP.has(noPrefix)) return LOOKUP.get(noPrefix);
+  return null;
+}
+
+/* ---------- estado do jogo ---------- */
+const state = {
+  mode: 'daily',           // daily | practice
+  dayNum: localDayNumber(),
+  answer: null,
+  guesses: [],
+  status: 'playing',       // playing | won | lost
+  lastUnlocked: 1
+};
+const todayAnswer = dailyServiceFor(state.dayNum);
+
+function ensureDaily(){
+  if(!store.daily || store.daily.day !== state.dayNum){
+    store.daily = { day: state.dayNum, guesses: [], status: 'playing' };
+    saveStore();
+  }
+  if(!Array.isArray(store.daily.guesses)) store.daily.guesses = [];
+  store.daily.guesses = store.daily.guesses.filter(id => SVC_BY_ID[id]);
+  if(store.daily.status !== 'won' && store.daily.status !== 'lost') store.daily.status = 'playing';
+  if(store.daily.status === 'playing' && store.daily.guesses.some(id => id === todayAnswer.id)) store.daily.status = 'won';
+  if(store.daily.status === 'playing' && store.daily.guesses.length >= MAX_GUESSES) store.daily.status = 'lost';
+  state.guesses = store.daily.guesses.map(id => SVC_BY_ID[id]).filter(Boolean);
+  state.status = store.daily.status;
+}
+ensureDaily();
+
+/* ---------- elementos ---------- */
+const el = {
+  dateChip: $('#dateChip'),
+  statStreak: $('#statStreak'),
+  statLeft: $('#statLeft'),
+  btnHub: $('#btnHub'),
+  btnHelp: $('#btnHelp'),
+  btnStats: $('#btnStats'),
+  btnA11y: $('#btnA11y'),
+  a11yPanel: $('#a11yPanel'),
+  a11yClose: $('#a11yClose'),
+  modeBadge: $('#modeBadge'),
+  boardSub: $('#boardSub'),
+  btnMode: $('#btnMode'),
+  clues: $('#clues'),
+  input: $('#guessInput'),
+  combo: $('#combo'),
+  comboPanel: $('#comboPanel'),
+  serviceMenu: $('#serviceMenu'),
+  comboEmpty: $('#comboEmpty'),
+  comboFoot: $('#comboFoot'),
+  btnGuess: $('#btnGuess'),
+  inputHint: $('#inputHint'),
+  rows: $('#guessRows'),
+  msg: $('#msg'),
+  answerCard: $('#answerCard'),
+  answerKicker: $('#answerKicker'),
+  ansIcon: $('#ansIcon'),
+  ansName: $('#ansName'),
+  ansMeta: $('#ansMeta'),
+  ansDesc: $('#ansDesc'),
+  ansTip: $('#ansTip'),
+  btnShareSide: $('#btnShareSide'),
+  helpModal: $('#helpModal'),
+  statsModal: $('#statsModal'),
+  resultModal: $('#resultModal'),
+  resKicker: $('#resKicker'),
+  resIcon: $('#resIcon'),
+  resName: $('#resName'),
+  resMeta: $('#resMeta'),
+  resDesc: $('#resDesc'),
+  resTip: $('#resTip'),
+  sharePreview: $('#sharePreview'),
+  copyNote: $('#copyNote'),
+  btnShare: $('#btnShare'),
+  btnResPractice: $('#btnResPractice'),
+  dist: $('#dist'),
+  stPlayed: $('#stPlayed'),
+  stPct: $('#stPct'),
+  stStreak: $('#stStreak'),
+  stMax: $('#stMax')
+};
+
+function setMsg(html, kind){
+  el.msg.innerHTML = html;
+  el.msg.className = 'msg' + (kind ? ' ' + kind : '');
+}
+function unlockedCount(){
+  if(state.status !== 'playing') return 3;
+  const g = state.guesses.length;
+  return 1 + (g >= 2 ? 1 : 0) + (g >= 4 ? 1 : 0);
+}
+
+/* ---------- renderização ---------- */
+function renderHeader(){
+  el.dateChip.textContent = `📅 ${dateLabel()} · Desafio #${pad3(state.dayNum)}`;
+  const s = store.stats;
+  el.statStreak.textContent = s.streak || 0;
+  const left = Math.max(0, MAX_GUESSES - state.guesses.length);
+  el.statLeft.textContent = state.status === 'playing' ? left : 0;
+  if(state.mode === 'daily'){
+    el.modeBadge.textContent = '📅 Desafio do dia';
+    el.modeBadge.classList.remove('practice');
+    el.btnMode.textContent = '🎲 Treinar aleatório';
+    el.boardSub.textContent = 'Um serviço AWS por dia · 6 tentativas';
+  } else {
+    el.modeBadge.textContent = '🎲 Treino livre';
+    el.modeBadge.classList.add('practice');
+    el.btnMode.textContent = '📅 Voltar ao desafio';
+    el.boardSub.textContent = 'Serviço aleatório · não conta nas estatísticas';
+  }
+}
+
+function renderClues(){
+  const a = state.answer;
+  const unlocked = unlockedCount();
+  el.clues.innerHTML = a.clues.map((txt, i) => {
+    if(i < unlocked){
+      const isNew = i >= state.lastUnlocked;
+      return `<div class="clue${isNew ? ' new' : ''}"><span class="clueNum">${i + 1}</span><p>${esc(txt)}</p></div>`;
+    }
+    const need = CLUE_UNLOCK[i];
+    return `<div class="clue locked"><span class="clueNum" aria-hidden="true">🔒</span><p>Pista ${i + 1} — aparece após ${need} tentativas.</p></div>`;
+  }).join('');
+  state.lastUnlocked = unlocked;
+}
+
+/* hífens invisíveis para quebrar palavras longas em blocos estreitos */
+function breakable(text){
+  return esc(text)
+    .replace(/Computação/g, 'Computa\u00ADção')
+    .replace(/Armazenamento/g, 'Armazena\u00ADmento')
+    .replace(/Tecnologia/g, 'Tecno\u00ADlogia')
+    .replace(/Gerenciamento/g, 'Gerencia\u00ADmento')
+    .replace(/Integração/g, 'Integra\u00ADção')
+    .replace(/Segurança/g, 'Segu\u00ADrança')
+    .replace(/Conceitual/g, 'Concei\u00ADtual');
+}
+
+function attrTile(label, value, status, icon){
+  const stateTxt = status === 'ok' ? 'igual à resposta' : 'diferente da resposta';
+  const ic = `<i class="ic" aria-hidden="true">${icon}</i>`;
+  return `<div class="tile ${status}" aria-label="${label}: ${esc(value)}, ${stateTxt}"><span class="tl">${label} ${ic}</span><span class="tv">${breakable(value)}</span></div>`;
+}
+
+function renderRows(){
+  const a = state.answer;
+  el.rows.innerHTML = state.guesses.map(g => {
+    const catOk = g.cat === a.cat;
+    const scopeOk = g.scope === a.scope;
+    const domOk = g.domain === a.domain;
+    const yearOk = g.year === a.year;
+    let yearTitle, yearAria, yearIcon, yearStatus;
+    if(yearOk){
+      yearStatus = 'ok'; yearIcon = '✓';
+      yearTitle = `Ano ${g.year}: igual à resposta.`;
+      yearAria = `Ano ${g.year}, igual à resposta.`;
+    } else if(a.year > g.year){
+      yearStatus = 'dir'; yearIcon = '▲';
+      yearTitle = `Você chutou ${g.year}. A resposta é mais recente.`;
+      yearAria = `Ano ${g.year}, a resposta é mais recente.`;
+    } else {
+      yearStatus = 'dir'; yearIcon = '▼';
+      yearTitle = `Você chutou ${g.year}. A resposta é mais antiga.`;
+      yearAria = `Ano ${g.year}, a resposta é mais antiga.`;
+    }
+    const yearTile = `<div class="tile ${yearStatus}" title="${yearTitle}" aria-label="${yearAria}"><span class="tl">Ano <i class="ic" aria-hidden="true">${yearIcon}</i></span><span class="tv">${g.year}</span></div>`;
+    return `<div class="guessRow">
+      <div class="who"><span class="wIcon" aria-hidden="true">${g.icon}</span><span class="wName">${esc(g.name)}</span></div>
+      <div class="tiles">
+        ${attrTile('Categoria', g.cat, catOk ? 'ok' : 'no', catOk ? '✓' : '✗')}
+        ${attrTile('Escopo', g.scope, scopeOk ? 'ok' : 'no', scopeOk ? '✓' : '✗')}
+        ${attrTile('Domínio', g.domain, domOk ? 'ok' : 'no', domOk ? '✓' : '✗')}
+        ${yearTile}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderAnswerCard(){
+  const finished = state.status !== 'playing';
+  el.answerCard.hidden = !finished;
+  if(!finished) return;
+  const a = state.answer;
+  el.answerKicker.textContent = state.mode === 'daily'
+    ? (state.status === 'won' ? '🎉 Resposta do dia' : '📖 Resposta do dia')
+    : '📖 Resposta do treino';
+  el.ansIcon.textContent = a.icon;
+  el.ansName.textContent = a.full || a.name;
+  el.ansMeta.textContent = `${a.cat} · ${a.scope} · ${a.domain} · ${a.year}`;
+  el.ansDesc.textContent = a.desc;
+  el.ansTip.textContent = a.tip;
+}
+
+function renderControls(){
+  const playing = state.status === 'playing';
+  el.input.disabled = !playing;
+  el.btnGuess.disabled = !playing;
+  if(playing){
+    el.input.placeholder = state.mode === 'daily'
+      ? 'Digite o serviço AWS… ex.: Lambda, S3, Route 53'
+      : 'Digite o serviço AWS para o treino…';
+    el.inputHint.textContent = state.mode === 'daily'
+      ? 'Digite o nome ou a sigla; use ↑ ↓ para navegar nas sugestões e Enter para escolher. Você tem 6 tentativas.'
+      : 'Modo treino: pratique à vontade. O resultado não altera suas estatísticas.';
+  } else {
+    closeMenu();
+    el.input.value = '';
+    el.input.placeholder = 'Fim de jogo — confira a resposta do dia';
+    el.inputHint.textContent = 'A partida terminou. Compartilhe o resultado ou comece um treino aleatório.';
+  }
+}
+
+function renderAll(){
+  renderHeader();
+  renderClues();
+  renderRows();
+  renderAnswerCard();
+  renderControls();
+}
+
+/* ---------- modos ---------- */
+function setDaily(){
+  state.mode = 'daily';
+  state.answer = todayAnswer;
+  ensureDaily();
+  state.lastUnlocked = unlockedCount();
+  renderAll();
+  if(state.status === 'won'){
+    setMsg(`🎉 Você já concluiu o desafio de hoje em <b>${state.guesses.length}/${MAX_GUESSES}</b>. Volte amanhã ou treine no modo aleatório.`, 'good');
+  } else if(state.status === 'lost'){
+    setMsg(`😅 O desafio de hoje já terminou. A resposta era <b>${esc(todayAnswer.full || todayAnswer.name)}</b>. Volte amanhã!`, 'bad');
+  } else {
+    setMsg('Escolha um serviço e faça seu primeiro palpite. Boa sorte! ☁️', '');
+  }
+}
+
+function setPractice(){
+  state.mode = 'practice';
+  let idx;
+  do {
+    idx = Math.floor(Math.random() * SERVICES.length);
+  } while(SERVICES.length > 1 && SERVICES[idx].id === todayAnswer.id);
+  state.answer = SERVICES[idx];
+  state.guesses = [];
+  state.status = 'playing';
+  state.lastUnlocked = 1;
+  renderAll();
+  setMsg('🎲 <b>Modo treino:</b> um serviço aleatório. Vale praticar à vontade — isso não entra nas estatísticas.', '');
+  el.input.focus();
+}
+
+/* ---------- estatísticas do diário ---------- */
+function recordDailyResult(won){
+  const s = store.stats;
+  if(s.lastFinishedDay === state.dayNum) return;
+  s.lastFinishedDay = state.dayNum;
+  s.played = (s.played || 0) + 1;
+  if(won){
+    s.wins = (s.wins || 0) + 1;
+    if(s.lastDay === state.dayNum - 1 && s.lastWin) s.streak = (s.streak || 0) + 1;
+    else s.streak = 1;
+    s.maxStreak = Math.max(s.maxStreak || 0, s.streak);
+    const idx = Math.min(MAX_GUESSES, state.guesses.length) - 1;
+    s.dist[idx] = (s.dist[idx] || 0) + 1;
+  } else {
+    s.streak = 0;
+  }
+  s.lastDay = state.dayNum;
+  s.lastWin = !!won;
+}
+
+/* ---------- compartilhar ---------- */
+function shareLine(g, a){
+  const c = g.cat === a.cat ? '🟩' : '⬜';
+  const s = g.scope === a.scope ? '🟩' : '⬜';
+  const d = g.domain === a.domain ? '🟩' : '⬜';
+  const y = g.year === a.year ? '🟩' : (a.year > g.year ? '⬆️' : '⬇️');
+  return c + s + d + y;
+}
+function buildShareText(){
+  const a = state.answer;
+  const won = state.status === 'won';
+  const header = state.mode === 'daily'
+    ? `☁️ Nuvem do Dia #${pad3(state.dayNum)} · ${dateLabel()}`
+    : '☁️ Nuvem do Dia · Treino livre';
+  const lines = state.guesses.map(g => shareLine(g, a));
+  const score = `${won ? state.guesses.length : 'X'}/${MAX_GUESSES}`;
+  return `${header}\n${lines.join('\n')}\n${score} ${won ? '🎯' : '💤'}`;
+}
+async function copyShare(btn){
+  const text = buildShareText();
+  let ok = false;
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  }catch(e){ ok = false; }
+  if(!ok){
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    }catch(e){ ok = false; }
+  }
+  if(ok){
+    el.copyNote.textContent = '✅ Resultado copiado! A grade não revela a resposta.';
+    const original = btn.textContent;
+    btn.textContent = '✅ Copiado!';
+    setTimeout(() => { btn.textContent = original; }, 1600);
+    setMsg('📋 Resultado copiado! Cole no chat ou onde quiser.', 'good');
+  } else {
+    el.copyNote.textContent = 'Não foi possível copiar automaticamente. Selecione o texto da grade acima e copie.';
+  }
+}
+
+/* ---------- modais ---------- */
+let lastFocus = null;
+function setPageInert(on){
+  [document.querySelector('.topbar'), document.querySelector('main'), document.querySelector('.foot')].forEach(x => {
+    if(x) x.inert = !!on;
+  });
+}
+function setOverlaysInert(on){
+  $$('.overlay').forEach(o => { o.inert = !!on; });
+}
+function focusablesIn(root){
+  return Array.from(root.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])'));
+}
+function trapTab(e, root){
+  if(e.key !== 'Tab') return;
+  const list = focusablesIn(root);
+  if(!list.length){ e.preventDefault(); return; }
+  const first = list[0], last = list[list.length - 1];
+  const active = document.activeElement;
+  if(e.shiftKey && (active === first || !root.contains(active))){
+    e.preventDefault(); last.focus();
+  } else if(!e.shiftKey && (active === last || !root.contains(active))){
+    e.preventDefault(); first.focus();
+  }
+}
+function openModal(id){
+  const m = document.getElementById(id);
+  if(!m) return;
+  closeMenu();
+  if(el.a11yPanel.classList.contains('open')) closeA11y();
+  $$('.overlay.open').forEach(o => o.classList.remove('open'));
+  const ae = document.activeElement;
+  lastFocus = (ae && ae !== document.body && !ae.disabled) ? ae : el.btnMode;
+  if(id === 'statsModal') renderStats();
+  m.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setPageInert(true);
+  const target = m.querySelector('.sheetActions .btn') || m.querySelector('button');
+  if(target) setTimeout(() => { try{ target.focus(); }catch(e){} }, 30);
+}
+function closeModal(id){
+  const m = document.getElementById(id);
+  if(!m || !m.classList.contains('open')) return;
+  m.classList.remove('open');
+  if(!document.querySelector('.overlay.open')){
+    document.body.style.overflow = '';
+    setPageInert(false);
+  }
+  if(lastFocus && typeof lastFocus.focus === 'function'){
+    try{ lastFocus.focus(); }catch(e){}
+  }
+  lastFocus = null;
+}
+
+/* ---------- acessibilidade ---------- */
+const A11Y_KEY = 'nuvemA11y';
+const a11y = {contrast:false, big:false, nomotion:false};
+try{ Object.assign(a11y, JSON.parse(localStorage.getItem(A11Y_KEY) || '{}')); }catch(e){}
+function applyA11y(){
+  document.body.classList.toggle('a11y-contrast', !!a11y.contrast);
+  document.body.classList.toggle('a11y-big', !!a11y.big);
+  document.body.classList.toggle('a11y-nomotion', !!a11y.nomotion);
+  $$('[data-a11y]').forEach(i => { i.checked = !!a11y[i.dataset.a11y]; });
+  try{ localStorage.setItem(A11Y_KEY, JSON.stringify(a11y)); }catch(e){}
+}
+let a11yReturnFocus = null;
+function openA11y(trigger){
+  a11yReturnFocus = trigger || document.activeElement;
+  el.a11yPanel.classList.add('open');
+  el.btnA11y.setAttribute('aria-expanded', 'true');
+  document.body.style.overflow = 'hidden';
+  setPageInert(true);
+  setOverlaysInert(true);
+  el.a11yClose.focus();
+}
+function closeA11y(){
+  if(!el.a11yPanel.classList.contains('open')) return;
+  el.a11yPanel.classList.remove('open');
+  el.btnA11y.setAttribute('aria-expanded', 'false');
+  if(!document.querySelector('.overlay.open')) document.body.style.overflow = '';
+  setPageInert(false);
+  setOverlaysInert(false);
+  if(a11yReturnFocus && typeof a11yReturnFocus.focus === 'function'){
+    try{ a11yReturnFocus.focus(); }catch(e){}
+  }
+  a11yReturnFocus = null;
+}
+
+/* ---------- voltar ao hub ---------- */
+function goHub(){
+  if(window.parent && window.parent !== window){
+    try{ window.parent.postMessage({ type:'nuvem:hub' }, '*'); return; }catch(e){}
+  }
+  window.location.href = '../index.html';
+}
+function renderStats(){
+  const s = store.stats;
+  el.stPlayed.textContent = s.played || 0;
+  el.stPct.textContent = s.played ? Math.round((s.wins / s.played) * 100) + '%' : '0%';
+  el.stStreak.textContent = s.streak || 0;
+  el.stMax.textContent = s.maxStreak || 0;
+  const max = Math.max(1, ...s.dist);
+  el.dist.innerHTML = s.dist.map((count, i) => {
+    const pct = count ? Math.max(8, Math.round((count / max) * 100)) : 0;
+    return `<div class="distRow"><span class="dn">${i + 1}</span><div class="track"><div class="fill" style="width:${pct}%"></div></div><span class="dc">${count}</span></div>`;
+  }).join('');
+}
+function openResultModal(){
+  const a = state.answer;
+  const won = state.status === 'won';
+  el.resKicker.textContent = won
+    ? `🎉 Acertou em ${state.guesses.length}/${MAX_GUESSES}!`
+    : `😅 Fim de jogo — ${state.guesses.length}/${MAX_GUESSES}`;
+  el.resIcon.textContent = a.icon;
+  el.resName.textContent = a.full || a.name;
+  el.resMeta.textContent = `${a.cat} · ${a.scope} · ${a.domain} · ${a.year}`;
+  el.resDesc.textContent = a.desc;
+  el.resTip.textContent = a.tip;
+  el.sharePreview.textContent = buildShareText();
+  el.copyNote.textContent = '';
+  el.btnShare.textContent = '📤 Compartilhar';
+  el.btnResPractice.textContent = state.mode === 'daily' ? '🎲 Treinar aleatório' : '🔁 Outro aleatório';
+  openModal('resultModal');
+}
+
+/* ---------- jogada ---------- */
+function submitGuess(){
+  if(state.status !== 'playing') return;
+  closeMenu();
+  const raw = el.input.value;
+  if(!raw.trim()){
+    setMsg('Digite o nome de um serviço AWS para chutar. Ex.: <b>S3</b>, <b>Lambda</b>, <b>Route 53</b>.', 'warn');
+    el.input.focus();
+    return;
+  }
+  const svc = findService(raw);
+  if(!svc){
+    setMsg(`Não reconheci <b>“${esc(raw.trim().slice(0, 40))}”</b>. Escolha um serviço da lista de sugestões.`, 'warn');
+    el.input.select();
+    el.input.focus();
+    return;
+  }
+  if(state.guesses.some(g => g.id === svc.id)){
+    setMsg(`Você já tentou <b>${esc(svc.name)}</b>. Escolha outro serviço.`, 'warn');
+    el.input.select();
+    el.input.focus();
+    return;
+  }
+
+  // libera a próxima pista antes de atualizar o estado, para animar só as novas
+  state.lastUnlocked = unlockedCount();
+  state.guesses.push(svc);
+  el.input.value = '';
+
+  const won = svc.id === state.answer.id;
+  if(won) state.status = 'won';
+  else if(state.guesses.length >= MAX_GUESSES) state.status = 'lost';
+
+  if(state.mode === 'daily'){
+    store.daily.guesses.push(svc.id);
+    store.daily.status = state.status;
+    if(state.status !== 'playing') recordDailyResult(won);
+    saveStore();
+  }
+
+  renderAll();
+
+  if(won){
+    setMsg(`🎉 <b>Acertou!</b> O serviço ${state.mode === 'daily' ? 'do dia' : 'deste treino'} é <b>${esc(svc.full || svc.name)}</b>.`, 'good');
+    openResultModal();
+  } else if(state.status === 'lost'){
+    const a = state.answer;
+    setMsg(`😅 <b>Fim de jogo!</b> A resposta era <b>${esc(a.full || a.name)}</b>.`, 'bad');
+    openResultModal();
+  } else {
+    const left = MAX_GUESSES - state.guesses.length;
+    const g = state.guesses.length;
+    let extra = '';
+    if(g === 2) extra = ' 🔓 <b>Pista 2 liberada.</b>';
+    else if(g === 4) extra = ' 🔓 <b>Pista 3 liberada.</b>';
+    if(left === 1){
+      setMsg(`Boa tentativa!${extra} ⚠️ <b>Última tentativa!</b>`, 'warn');
+    } else {
+      setMsg(`Boa tentativa!${extra} Restam <b>${left}</b> tentativas.`, '');
+    }
+    el.input.focus();
+  }
+}
+
+/* ---------- menu de sugestões (combobox) ---------- */
+let menuItems = [];
+let menuActive = -1;
+let menuOpen = false;
+let menuNavigated = false;
+let pointerFocus = false;
+
+function filterServices(query){
+  const nq = norm(query);
+  const out = [];
+  const VENDOR = /^(amazon|aws)\s+/i;
+  const stripVendor = t => String(t || '').replace(VENDOR, '');
+  for(const s of SERVICES){
+    if(!nq){ out.push({ s, rank:0, via:'' }); continue; }
+    // nomes "sem o fornecedor" e apelidos comuns têm prioridade; nomes completos com Amazon/AWS entram depois
+    const primary = [stripVendor(s.name), stripVendor(s.full), ...(s.aliases || []).filter(a => !VENDOR.test(a))];
+    const secondary = [s.full, ...(s.aliases || []).filter(a => VENDOR.test(a))];
+    let best = 99, via = '';
+    const check = (f, extra) => {
+      const nf = norm(f);
+      if(!nf) return;
+      let r = 99;
+      if(nf === nq) r = 0;
+      else if(nf.startsWith(nq)) r = 1;
+      else if(nf.split(/[\s/-]+/).some(w => w.startsWith(nq))) r = 2;
+      else if(nf.includes(nq)) r = 3;
+      if(r < 99 && r < 3) r += extra;
+      if(r < best){ best = r; via = f; }
+    };
+    primary.forEach(f => check(f, 0));
+    secondary.forEach(f => check(f, 1));
+    if(best < 99) out.push({ s, rank:best, via });
+  }
+  if(nq) out.sort((a, b) => a.rank - b.rank || a.s.name.localeCompare(b.s.name, 'pt-BR', { sensitivity:'base' }));
+  return out;
+}
+
+function highlightMatch(text, query){
+  const raw = String(text == null ? '' : text);
+  const nq = norm(query);
+  if(!nq) return esc(raw);
+  const i = norm(raw).indexOf(nq);
+  if(i < 0) return esc(raw);
+  return esc(raw.slice(0, i)) + '<mark>' + esc(raw.slice(i, i + nq.length)) + '</mark>' + esc(raw.slice(i + nq.length));
+}
+
+function canOpenMenu(){
+  return state.status === 'playing' && !el.input.disabled;
+}
+
+function renderMenu(query){
+  const res = filterServices(query);
+  const nq = norm(query);
+  menuItems = res.map(x => x.s);
+  menuActive = res.length ? 0 : -1;
+  menuNavigated = false;
+  el.comboPanel.hidden = false;
+  menuOpen = true;
+  el.input.setAttribute('aria-expanded', 'true');
+  if(res.length){
+    el.comboEmpty.hidden = true;
+    el.serviceMenu.hidden = false;
+    el.serviceMenu.innerHTML = res.map((it, i) => {
+      const s = it.s;
+      const title = s.full || s.name;
+      const showVia = nq && norm(title).indexOf(nq) < 0 && it.via && norm(it.via) !== nq;
+      const metaExtra = showVia ? ` · ${highlightMatch(it.via, query)}` : '';
+      return `<li class="comboOpt" role="option" id="svcOpt-${i}" data-idx="${i}" aria-selected="${i === 0 ? 'true' : 'false'}">` +
+        `<span class="coIcon" aria-hidden="true">${s.icon}</span>` +
+        `<span class="coText"><span class="coName">${highlightMatch(title, query)}</span>` +
+        `<span class="coMeta">${esc(s.cat)} · ${esc(s.scope)}${metaExtra}</span></span></li>`;
+    }).join('');
+    el.serviceMenu.scrollTop = 0;
+    el.input.setAttribute('aria-activedescendant', 'svcOpt-0');
+    if(!nq && res.length === SERVICES.length){
+      el.comboFoot.innerHTML = `<span>${SERVICES.length} serviços no catálogo</span><span>Digite para filtrar</span>`;
+    } else {
+      el.comboFoot.innerHTML = `<span>${res.length} de ${SERVICES.length} serviços</span><span>↑ ↓ navegar · Enter escolher</span>`;
+    }
+  } else {
+    el.serviceMenu.hidden = true;
+    el.serviceMenu.innerHTML = '';
+    el.comboEmpty.hidden = false;
+    const qShort = esc(String(query).trim().slice(0, 32));
+    el.comboEmpty.innerHTML = `Nenhum serviço encontrado para <b>“${qShort}”</b>.<br>Tente outro nome ou sigla — ex.: S3, Lambda, EKS, CloudFront.`;
+    el.input.removeAttribute('aria-activedescendant');
+    el.comboFoot.innerHTML = `<span>0 de ${SERVICES.length} serviços</span><span>Esc fecha</span>`;
+  }
+}
+
+function openMenu(){
+  if(!canOpenMenu()) return;
+  renderMenu(el.input.value);
+}
+
+function closeMenu(){
+  if(!menuOpen) return;
+  menuOpen = false;
+  menuActive = -1;
+  menuNavigated = false;
+  menuItems = [];
+  el.comboPanel.hidden = true;
+  el.input.setAttribute('aria-expanded', 'false');
+  el.input.removeAttribute('aria-activedescendant');
+}
+
+function paintActive(scroll){
+  const opts = el.serviceMenu.children;
+  for(let i = 0; i < opts.length; i++){
+    opts[i].setAttribute('aria-selected', i === menuActive ? 'true' : 'false');
+  }
+  if(menuActive >= 0 && opts[menuActive]){
+    el.input.setAttribute('aria-activedescendant', opts[menuActive].id);
+    if(scroll){
+      const o = opts[menuActive];
+      const top = o.offsetTop, bot = top + o.offsetHeight;
+      if(top < el.serviceMenu.scrollTop) el.serviceMenu.scrollTop = Math.max(0, top - 6);
+      else if(bot > el.serviceMenu.scrollTop + el.serviceMenu.clientHeight) el.serviceMenu.scrollTop = bot - el.serviceMenu.clientHeight + 6;
+    }
+  } else {
+    el.input.removeAttribute('aria-activedescendant');
+  }
+}
+
+function moveActive(delta){
+  const n = menuItems.length;
+  if(!menuOpen || !n) return;
+  menuNavigated = true;
+  menuActive = (menuActive + delta + n) % n;
+  paintActive(true);
+}
+
+function chooseActive(){
+  const svc = menuItems[menuActive];
+  if(!svc) return false;
+  const label = svc.name;
+  closeMenu();
+  el.input.value = label;
+  try{ el.input.focus(); el.input.setSelectionRange(label.length, label.length); }catch(e){}
+  return true;
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', e => {
+  if(menuOpen && e.target !== el.input && !el.combo.contains(e.target)) closeMenu();
+  const closer = e.target.closest('[data-close]');
+  if(closer){
+    closeModal(closer.dataset.close);
+    return;
+  }
+  if(e.target.classList && e.target.classList.contains('overlay')){
+    closeModal(e.target.id);
+    return;
+  }
+  if(e.target === el.a11yPanel){
+    closeA11y();
+  }
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){
+    const open = document.querySelector('.overlay.open');
+    if(open){ closeModal(open.id); return; }
+    if(el.a11yPanel.classList.contains('open')) closeA11y();
+    return;
+  }
+  if(e.key === 'Tab'){
+    const open = document.querySelector('.overlay.open');
+    if(open){ trapTab(e, open); return; }
+    if(el.a11yPanel.classList.contains('open')) trapTab(e, el.a11yPanel);
+  }
+});
+el.btnHub.addEventListener('click', goHub);
+el.btnHelp.addEventListener('click', () => openModal('helpModal'));
+el.btnStats.addEventListener('click', () => openModal('statsModal'));
+el.btnA11y.addEventListener('click', e => openA11y(e.currentTarget));
+el.a11yClose.addEventListener('click', closeA11y);
+$$('[data-a11y]').forEach(i => i.addEventListener('change', () => { a11y[i.dataset.a11y] = i.checked; applyA11y(); }));
+el.btnMode.addEventListener('click', () => { if(state.mode === 'daily') setPractice(); else setDaily(); });
+el.btnGuess.addEventListener('click', submitGuess);
+el.input.addEventListener('mousedown', () => { pointerFocus = true; });
+el.input.addEventListener('blur', () => { pointerFocus = false; });
+el.input.addEventListener('focus', () => {
+  if(pointerFocus || el.input.value.trim()){ pointerFocus = false; openMenu(); }
+});
+el.input.addEventListener('click', () => { if(!menuOpen) openMenu(); });
+el.input.addEventListener('input', () => { if(canOpenMenu()) renderMenu(el.input.value); });
+el.input.addEventListener('keydown', e => {
+  if(e.isComposing) return;
+  if(e.key === 'ArrowDown'){
+    e.preventDefault();
+    if(!menuOpen) openMenu();
+    else moveActive(1);
+    return;
+  }
+  if(e.key === 'ArrowUp'){
+    e.preventDefault();
+    if(!menuOpen){
+      openMenu();
+      if(menuOpen && menuItems.length){ menuNavigated = true; menuActive = menuItems.length - 1; paintActive(true); }
+    } else {
+      moveActive(-1);
+    }
+    return;
+  }
+  if(e.key === 'Home' && menuOpen && menuItems.length){ e.preventDefault(); menuNavigated = true; menuActive = 0; paintActive(true); return; }
+  if(e.key === 'End' && menuOpen && menuItems.length){ e.preventDefault(); menuNavigated = true; menuActive = menuItems.length - 1; paintActive(true); return; }
+  if(e.key === 'Escape'){
+    if(menuOpen){ e.preventDefault(); e.stopPropagation(); closeMenu(); }
+    return;
+  }
+  if(e.key === 'Tab'){ closeMenu(); return; }
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    if(menuOpen && menuActive >= 0 && (menuNavigated || !findService(el.input.value))){
+      chooseActive();
+      return;
+    }
+    closeMenu();
+    submitGuess();
+  }
+});
+el.serviceMenu.addEventListener('mousedown', e => { e.preventDefault(); });
+el.serviceMenu.addEventListener('click', e => {
+  const o = e.target.closest ? e.target.closest('.comboOpt') : null;
+  if(!o) return;
+  menuActive = Number(o.dataset.idx);
+  chooseActive();
+});
+el.btnShare.addEventListener('click', () => copyShare(el.btnShare));
+el.btnShareSide.addEventListener('click', () => copyShare(el.btnShareSide));
+el.btnResPractice.addEventListener('click', () => {
+  closeModal('resultModal');
+  setPractice();
+});
+
+/* ---------- inicialização ---------- */
+applyA11y();
+setDaily();
+
+})();
+</script>
+</body>
+</html>
