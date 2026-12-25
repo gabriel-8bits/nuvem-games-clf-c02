@@ -2,6 +2,23 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [4.0.0] - 2026-12-25
+
+### Adicionado
+
+- **Hub redesenhado (`index.html`):** nova identidade visual com hero, busca instantânea sem diferenciar acentos, chips de filtro por setor (com contagem), estado vazio e contador de resultados ao vivo.
+- **Links reais e deep link:** cada card virou um `<a>` para `jogos/<slug>.html` (funciona sem JavaScript e permite abrir em nova aba com Ctrl/Cmd/clique); o hub intercepta o clique e abre no palco, atualiza a URL para `#jogo=<slug>` e o título da aba, e suporta voltar/avançar do navegador e carregar um jogo direto pelo link.
+- **Palco com barra própria:** botão "Todos os jogos", nome do jogo aberto e dica de progresso; o jogo anterior continua sendo pausado e retomado via `postMessage` (`nuvem:pause` / `nuvem:resume`).
+- **Progresso de exploração:** marcação "✓ explorado" nos cards e contador `X/23` no topo, salvos em `localStorage` (`nuvemGamesVisited`).
+- **SEO e compartilhamento:** título e meta description otimizados, canonical, Open Graph e Twitter Card, favicon SVG inline, JSON-LD (`WebSite` + `ItemList` com as 23 atividades), `robots.txt` e `sitemap.xml` com as 24 URLs.
+- **Acessibilidade reforçada:** HTML semântico (um `h1`, setores em `h2`, cards em `h3`), busca com rótulo e atalho `/`, chips com `aria-pressed`, resultados em `aria-live`, diálogo de acessibilidade com `inert`, foco preso e fechamento por `Esc`/clique no fundo, e foco levado ao palco ao abrir um jogo.
+
+### Alterado
+
+- **Visual do hub:** layout mobile-first com tokens de espaçamento, cartões com emoji em destaque, tags, CTA em gradiente, foco visível e respeito a `prefers-reduced-motion`, `prefers-contrast` e `forced-colors`.
+- **Navegação:** a faixa de 23 abas foi substituída pela busca e pelos filtros por setor; o retorno ao hub é feito pelo botão do palco, pela marca ou pela mensagem `nuvem:hub` enviada pelos jogos.
+- **Documentação:** README e estrutura de arquivos atualizados para o novo hub e os arquivos de SEO.
+
 ## [3.8.0] - 2026-12-24
 
 ### Adicionado

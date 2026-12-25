@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gabriel-8bits.github.io/nuvem-games-clf-c02/sitemap.xml

@@ -43,6 +43,8 @@ Cada jogo é um HTML autocontido (sem build, sem backend e sem dependências ext
 
 O hub agrupa os jogos por setor (Simulados & Provas, Arcade & Simulação, Quiz & Lógica, Criação & IA, Ritmo & Música, Idiomas & Comunicação e Carreira & Transferência) a partir do atributo `data-sector` de cada card. Ao trocar de jogo, voltar ao hub ou ocultar a aba do navegador, o jogo anterior é pausado por completo — áudio, timers, cronômetros, animações e voz — e só retoma quando é reaberto, mantendo o progresso.
 
+O hub foi redesenhado na versão 4.0: cada card é um link real (`jogos/<slug>.html`) que abre no palco sem sair da página, com busca sem acento, filtros por setor, deep link `#jogo=<slug>`, marcação de jogos já explorados (`nuvemGamesVisited`) e título da aba atualizado. Traz ainda metatags Open Graph/Twitter, JSON-LD (`WebSite` + `ItemList` com as 23 atividades), `robots.txt` e `sitemap.xml`.
+
 ### 🏰 Nuvem Masmorra
 
 - **Exploração procedural:** três andares — Cripta de Custos, Catacumbas de Segurança e Núcleo de Arquitetura — com salas e corredores gerados a cada run, névoa de guerra e permadeath. Cada passo é um turno: os inimigos se movem depois de você.
@@ -140,6 +142,8 @@ nuvem-games-clf-c02/
 │   ├── nuvem-fronteira.html
 │   ├── nuvem-simulados.html
 │   └── nuvem-do-dia.html
+├── robots.txt              ← libera indexação e aponta o sitemap
+├── sitemap.xml             ← 24 URLs (hub + jogos)
 ├── .nojekyll               ← desativa o processamento Jekyll no GitHub Pages
 ├── CHANGELOG.md
 └── README.md
