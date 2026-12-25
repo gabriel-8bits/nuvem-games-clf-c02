@@ -17,7 +17,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 
 - **Visual do hub:** layout mobile-first com tokens de espaçamento, cartões com emoji em destaque, tags, CTA em gradiente, foco visível e respeito a `prefers-reduced-motion`, `prefers-contrast` e `forced-colors`.
 - **Navegação:** a faixa de 23 abas foi substituída pela busca e pelos filtros por setor; o retorno ao hub é feito pelo botão do palco, pela marca ou pela mensagem `nuvem:hub` enviada pelos jogos.
-- **Documentação:** README e estrutura de arquivos atualizados para o novo hub e os arquivos de SEO.
+- **Documentação:** README e estrutura de arquivos atualizados para o novo hub e os arquivos de SEO; removidas as instruções de publicação e referências de hospedagem.
 
 ## [3.8.0] - 2026-12-24
 

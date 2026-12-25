@@ -144,7 +144,6 @@ nuvem-games-clf-c02/
 │   └── nuvem-do-dia.html
 ├── robots.txt              ← libera indexação e aponta o sitemap
 ├── sitemap.xml             ← 24 URLs (hub + jogos)
-├── .nojekyll               ← desativa o processamento Jekyll no GitHub Pages
 ├── CHANGELOG.md
 └── README.md
 ```
@@ -160,28 +159,9 @@ Não precisa de servidor nem instalação.
 
 ---
 
-## 🌐 Publicação (GitHub Pages)
+## 🔄 Atualizações
 
-O site é publicado direto da branch `main`:
-
-1. **Settings → Pages**.
-2. Em **Source**, escolha **Deploy from a branch**.
-3. Branch `main`, pasta `/ (root)`.
-4. O endereço fica `https://gabriel-8bits.github.io/nuvem-games-clf-c02/`.
-
-O arquivo de entrada precisa se chamar `index.html`, e os jogos ficam em `jogos/` para manter a raiz limpa.
-
----
-
-## 🔄 Atualizar a versão publicada
-
-```bash
-git add .
-git commit -m "tipo(escopo): descrição objetiva"
-git push
-```
-
-O GitHub Pages republica sozinho em cerca de 1 minuto. As versões ficam registradas no `CHANGELOG.md`.
+As mudanças são versionadas em commits e registradas no `CHANGELOG.md`. O arquivo de entrada é o `index.html`, e os jogos ficam em `jogos/` para manter a raiz limpa.
 
 ---
 
